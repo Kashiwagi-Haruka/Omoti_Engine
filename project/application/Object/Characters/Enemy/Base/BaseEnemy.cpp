@@ -151,7 +151,11 @@ void BaseEnemy::UpdatePresentation(bool updateAdhesion, float deltaTime, bool is
 
 	// 前の模様が消えてから、次の模様に切り替える。
 	if (hasOverlayAttribute && overlayProgress_ == 0.0f && overlayAttribute_ != currentAttribute) {
-		object_->SetOverlayTexture(currentAttribute == Attribute::Fire ? "Resources/2d/ObjectOverlayEffect/Effect/FireOverlay.png" : "Resources/2d/ObjectOverlayEffect/Effect/iceFlower.png");
+		const bool isFire = currentAttribute == Attribute::Fire;
+
+		object_->SetOverlayTexture(isFire ? "Resources/2d/ObjectOverlayEffect/Effect/FireOverlay.png" : "Resources/2d/ObjectOverlayEffect/Effect/iceFlower.png");
+		object_->SetOverlayBlendMode(isFire ? Object3d::OverlayBlendMode::Screen : Object3d::OverlayBlendMode::Add);
+
 		overlayAttribute_ = currentAttribute;
 	}
 

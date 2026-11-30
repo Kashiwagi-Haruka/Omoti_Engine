@@ -471,7 +471,10 @@ void Object3d::SetOverlayAmount(float amount) {
 	assert(overlayData_);
 	overlayData_->amount = std::clamp(amount, 0.0f, 1.0f);
 }
-
+void Object3d::SetOverlayBlendMode(OverlayBlendMode mode) {
+	assert(overlayData_);
+	overlayData_->blendMode = static_cast<int32_t>(mode);
+}
 void Object3d::CreateResources() {
 	transformResource_ = Object3dCommon::GetInstance()->CreateBufferResource(sizeof(TransformationMatrix));
 	cameraResource_ = Object3dCommon::GetInstance()->CreateBufferResource(sizeof(CameraForGpu));

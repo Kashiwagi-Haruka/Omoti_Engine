@@ -20,7 +20,16 @@ class Camera;
 struct SkinCluster;
 
 class Object3d {
+public:
+	enum class OverlayBlendMode : int32_t {
+		Normal = 0,
+		Add = 1,
+		Subtract = 2,
+		Multiply = 3,
+		Screen = 4,
+	};
 
+private:
 	struct alignas(256) TransformationMatrix {
 		Matrix4x4 WVP; // 64 バイト
 		Matrix4x4 DirectionalLightWVP;
@@ -46,8 +55,11 @@ class Object3d {
 		Vector2 size = {1.0f, 1.0f};
 
 		float noiseScale = 4.0f;
-		float padding[3] = {};
+		int32_t blendMode = static_cast<int32_t>(OverlayBlendMode::Normal);
+		float padding[2] = {};
 	};
+
+	static_assert(sizeof(OverlaySettings) == 48);
 
 	static_assert(sizeof(OverlaySettings) == 48);
 
@@ -135,6 +147,7 @@ void SetOverlayNoiseTexture(std::string NoiseTextureName);
 void SetOverlayEnabled(bool enabled);
 void SetOverlayPlacement(Vector2 center, Vector2 size);
 void SetOverlayAmount(float amount);
+void SetOverlayBlendMode(OverlayBlendMode mode);
 
 Vector4 GetColor() const;
 bool IsLightingEnabled() const;
