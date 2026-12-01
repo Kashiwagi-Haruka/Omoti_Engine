@@ -12,12 +12,6 @@
 #include <algorithm>
 #include <cmath>
 namespace {
-AABB MakeAabb(const Vector3& center, const Vector3& halfSize) {
-	AABB aabb;
-	aabb.min = {center.x - halfSize.x, center.y - halfSize.y, center.z - halfSize.z};
-	aabb.max = {center.x + halfSize.x, center.y + halfSize.y, center.z + halfSize.z};
-	return aabb;
-}
 bool IsNormalAttackComboStep(int comboStep) { return comboStep >= 1 && comboStep <= 4; }
 int CalculateAttributeReactionDamage(const Parameter& playerParameter) {
 	const float reactionDamage = (playerParameter.AttributeAffinity * 0.1f) * playerParameter.Attack;
@@ -41,8 +35,6 @@ bool CollisionManager::HandleGameSceneCollisions(
 	bool didNormalAttackHitEnemy = false;
 	BaseEnemy* normalAttackHitEnemy = nullptr;
 	bool didPlayerAttackHitEnemy = false;
-	AABB playerAabb = MakeAabb(player.GetPosition(), player.GetScale());
-	AABB houseAabb = MakeAabb(house.GetPosition(), house.GetScale());
 	auto tryEnemyFlinch = [](BaseEnemy* target) {
 		if (!target->IsAttacking()) {
 			target->Stun();
@@ -55,8 +47,8 @@ bool CollisionManager::HandleGameSceneCollisions(
 		}
 
 		Vector3 enemyPos = enemy->GetPosition();
-		AABB enemyAabb = MakeAabb(enemyPos, enemy->GetScale());
-		bool hitPlayerBody = player.GetIsAlive() && RigidBody::isCollision(enemyAabb, playerAabb);
+		AABB enemyAabb = enemy->GetEnemyAabb();
+		bool hitPlayerBody = player.GetIsAlive() && RigidBody::isCollision(enemyAabb, player.GetPlayerAabb());
 		if (hitPlayerBody) {
 			Vector3 toEnemy = enemyPos - player.GetPosition();
 			toEnemy.y = 0.0f;
@@ -73,9 +65,9 @@ bool CollisionManager::HandleGameSceneCollisions(
 			correctedPos.y = enemyPos.y;
 			enemy->SetPosition(correctedPos);
 			enemyPos = correctedPos;
-			enemyAabb = MakeAabb(enemyPos, enemy->GetScale());
+			enemyAabb = RigidBody::MakeAABB(enemyPos, enemy->GetScale()*0.5f);
 		}
-		bool hitHouseBody = RigidBody::isCollision(enemyAabb, houseAabb);
+		bool hitHouseBody = RigidBody::isCollision(enemyAabb, house.GetHouseAabb());
 		if (hitHouseBody) {
 			Vector3 toEnemy = enemyPos - house.GetPosition();
 			toEnemy.y = 0.0f;
@@ -90,7 +82,7 @@ bool CollisionManager::HandleGameSceneCollisions(
 			correctedPos.y = enemyPos.y;
 			enemy->SetPosition(correctedPos);
 			enemyPos = correctedPos;
-			enemyAabb = MakeAabb(enemyPos, enemy->GetScale());
+			enemyAabb = RigidBody::MakeAABB(enemyPos, enemy->GetScale()*0.5f);
 		}
 
 		const Attribute playerAttackAttribute = player.GetCurrentAttribute();
@@ -98,7 +90,7 @@ bool CollisionManager::HandleGameSceneCollisions(
 		if (player.GetIsAlive() && player.GetSword()->IsAttacking()) {
 			Vector3 swordPos = player.GetSword()->GetPosition();
 			float swordHit = player.GetSword()->GetHitSize();
-			AABB swordAabb = MakeAabb(swordPos, {swordHit, swordHit, swordHit});
+			AABB swordAabb = RigidBody::MakeAABB(swordPos, {swordHit, swordHit, swordHit});
 			bool hitSword = RigidBody::isCollision(swordAabb, enemyAabb);
 			if (hitSword && enemy->CanTakeDamage()) {
 				didPlayerAttackHitEnemy = true;
@@ -128,7 +120,7 @@ bool CollisionManager::HandleGameSceneCollisions(
 		}
 
 		if (player.GetIsAlive() && player.GetSkill() && player.GetSkill()->IsDamaging()) {
-			AABB skillAabb = MakeAabb(player.GetSkill()->GetDamagePosition(), player.GetSkill()->GetDamageScale());
+			AABB skillAabb = RigidBody::MakeAABB(player.GetSkill()->GetDamagePosition(), player.GetSkill()->GetDamageScale());
 			bool hitSkill = RigidBody::isCollision(skillAabb, enemyAabb);
 			int skillDamageId = player.GetSkill()->GetSkillDamageId();
 			if (hitSkill && enemy->GetLastSkillDamageId() != skillDamageId) {
@@ -148,7 +140,7 @@ bool CollisionManager::HandleGameSceneCollisions(
 		}
 
 		if (player.GetIsAlive() && player.GetSpecial() && player.GetSpecial()->IsDamaging()) {
-			const AABB specialAabb = MakeAabb(player.GetSpecial()->GetDamagePosition(), player.GetSpecial()->GetDamageScale());
+			const AABB specialAabb = RigidBody::MakeAABB(player.GetSpecial()->GetDamagePosition(), player.GetSpecial()->GetDamageScale());
 			const int specialDamageId = player.GetSpecial()->GetDamageId();
 			if (RigidBody::isCollision(specialAabb, enemyAabb) && enemy->GetLastSkillDamageId() != specialDamageId) {
 				if (enemy->CanTakeDamage()) {
@@ -173,7 +165,7 @@ bool CollisionManager::HandleGameSceneCollisions(
 			if (enemy->GetLastSkillDamageId() != rainDamageId && enemy->CanTakeDamage()) {
 				const Vector3 rainDamageScale = player.GetSpecial()->GetRainDamageScale();
 				for (const Transform& rainTransform : player.GetSpecial()->GetRainDamageTransforms()) {
-					if (!RigidBody::isCollision(MakeAabb(rainTransform.translate, rainDamageScale), enemyAabb)) {
+					if (!RigidBody::isCollision(RigidBody::MakeAABB(rainTransform.translate, rainDamageScale), enemyAabb)) {
 						continue;
 					}
 					didPlayerAttackHitEnemy = true;
@@ -194,9 +186,9 @@ bool CollisionManager::HandleGameSceneCollisions(
 			}
 		}
 		if (enemy->IsAttackHitActive()) {
-			AABB enemyAttackAabb = MakeAabb(enemy->GetAttackPosition(), {enemy->GetAttackHitSize(), enemy->GetAttackHitSize(), enemy->GetAttackHitSize()});
-			const bool hitPlayer = RigidBody::isCollision(enemyAttackAabb, playerAabb);
-			const bool hitHouse = RigidBody::isCollision(enemyAttackAabb, houseAabb);
+			AABB enemyAttackAabb = RigidBody::MakeAABB(enemy->GetAttackPosition(), {enemy->GetAttackHitSize(), enemy->GetAttackHitSize(), enemy->GetAttackHitSize()});
+			const bool hitPlayer = RigidBody::isCollision(enemyAttackAabb, player.GetPlayerAabb());
+			const bool hitHouse = RigidBody::isCollision(enemyAttackAabb, house.GetHouseAabb());
 			if ((hitPlayer || hitHouse) && enemy->ConsumeAttackHit()) {
 				if (hitPlayer) {
 					player.Damage(1);
@@ -207,12 +199,12 @@ bool CollisionManager::HandleGameSceneCollisions(
 		}
 	}
 	if (boss && boss->GetIsAlive()) {
-		AABB bossAabb = MakeAabb(boss->GetPosition(), boss->GetScale());
+		AABB bossAabb = RigidBody::MakeAABB(boss->GetPosition(), boss->GetScale());
 
 		if (player.GetIsAlive() && player.GetSword()->IsAttacking()) {
 			Vector3 swordPos = player.GetSword()->GetPosition();
 			float swordHit = player.GetSword()->GetHitSize();
-			AABB swordAabb = MakeAabb(swordPos, {swordHit, swordHit, swordHit});
+			AABB swordAabb = RigidBody::MakeAABB(swordPos, {swordHit, swordHit, swordHit});
 			bool hitSword = RigidBody::isCollision(swordAabb, bossAabb);
 			if (hitSword && boss->CanTakeDamage()) {
 				didPlayerAttackHitEnemy = true;
@@ -225,7 +217,7 @@ bool CollisionManager::HandleGameSceneCollisions(
 		}
 
 		if (player.GetIsAlive() && player.GetSkill() && player.GetSkill()->IsDamaging()) {
-			AABB skillAabb = MakeAabb(player.GetSkill()->GetDamagePosition(), player.GetSkill()->GetDamageScale());
+			AABB skillAabb = RigidBody::MakeAABB(player.GetSkill()->GetDamagePosition(), player.GetSkill()->GetDamageScale());
 			bool hitSkill = RigidBody::isCollision(skillAabb, bossAabb);
 			int skillDamageId = player.GetSkill()->GetSkillDamageId();
 			if (hitSkill && boss->GetLastSkillDamageId() != skillDamageId) {
@@ -239,7 +231,7 @@ bool CollisionManager::HandleGameSceneCollisions(
 		}
 
 		if (player.GetIsAlive() && player.GetSpecial() && player.GetSpecial()->IsDamaging()) {
-			const AABB specialAabb = MakeAabb(player.GetSpecial()->GetDamagePosition(), player.GetSpecial()->GetDamageScale());
+			const AABB specialAabb = RigidBody::MakeAABB(player.GetSpecial()->GetDamagePosition(), player.GetSpecial()->GetDamageScale());
 			const int specialDamageId = player.GetSpecial()->GetDamageId();
 			if (RigidBody::isCollision(specialAabb, bossAabb) && boss->GetLastSkillDamageId() != specialDamageId && boss->CanTakeDamage()) {
 				didPlayerAttackHitEnemy = true;
@@ -256,7 +248,7 @@ bool CollisionManager::HandleGameSceneCollisions(
 			if (boss->GetLastSkillDamageId() != rainDamageId && boss->CanTakeDamage()) {
 				const Vector3 rainDamageScale = player.GetSpecial()->GetRainDamageScale();
 				for (const Transform& rainTransform : player.GetSpecial()->GetRainDamageTransforms()) {
-					if (!RigidBody::isCollision(MakeAabb(rainTransform.translate, rainDamageScale), bossAabb)) {
+					if (!RigidBody::isCollision(RigidBody::MakeAABB(rainTransform.translate, rainDamageScale), bossAabb)) {
 						continue;
 					}
 					didPlayerAttackHitEnemy = true;
@@ -274,13 +266,13 @@ bool CollisionManager::HandleGameSceneCollisions(
 			AABB bossAttackAabb{};
 			if (boss->IsChargeAttackHitActive()) {
 				const Vector3 chargeHitSize = boss->GetChargeAttackHitSize();
-				bossAttackAabb = MakeAabb(boss->GetPosition(), chargeHitSize);
+				bossAttackAabb = RigidBody::MakeAABB(boss->GetPosition(), chargeHitSize);
 			} else {
 				const float hitSize = boss->GetAttackHitSize();
-				bossAttackAabb = MakeAabb(boss->GetAttackPosition(), {hitSize, hitSize, hitSize});
+				bossAttackAabb = RigidBody::MakeAABB(boss->GetAttackPosition(), {hitSize, hitSize, hitSize});
 			}
-			const bool hitPlayer = RigidBody::isCollision(bossAttackAabb, playerAabb);
-			const bool hitHouse = RigidBody::isCollision(bossAttackAabb, houseAabb);
+			const bool hitPlayer = RigidBody::isCollision(bossAttackAabb, player.GetPlayerAabb());
+			const bool hitHouse = RigidBody::isCollision(bossAttackAabb, house.GetHouseAabb());
 			if ((hitPlayer || hitHouse) && boss->ConsumeAttackHit()) {
 				const int damage = boss->GetAttackDamage();
 				if (hitPlayer) {

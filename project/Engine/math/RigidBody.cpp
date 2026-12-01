@@ -124,5 +124,19 @@ void DrawAABB(const AABB& aabb, const Matrix4x4& viewProjectionMatrix, const Mat
 	//	Novice::DrawLine(static_cast<int>(v0.x), static_cast<int>(v0.y), static_cast<int>(v1.x), static_cast<int>(v1.y), color);
 	// }
 }
-
+AABB MakeAABB(const Vector3& center, const Vector3& halfSize)
+{
+	return {
+	    {
+         center.x - halfSize.x,
+         center.y - halfSize.y,
+         center.z - halfSize.z,
+	     },
+	    {
+         center.x + halfSize.x,
+         center.y + halfSize.y,
+         center.z + halfSize.z,
+	     },
+	};
+}
 } // namespace RigidBody
