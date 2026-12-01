@@ -56,6 +56,16 @@ public:
 	const std::u32string& GetCharacterNameByIndex(int characterIndex) const;
 	/// 所持キャラクターのインデックスからプレイアブル識別名を取得する。
 	std::string GetPlayableNameByIndex(int characterIndex) const;
+	void ConfirmComposition();
+
+	Attribute GetActiveMemberAttribute() const;
+	void SetActiveMemberAttribute(Attribute attribute);
+
+	const BaseParameter& GetActiveBaseParameter() const { return confirmedBaseParameters_[activeSlotIndex_]; }
+
+	const Parameter& GetActiveCombatParameter() const { return confirmedCombatParameters_[activeSlotIndex_]; }
+
+	float GetMoveSpeedMultiplier() const { return moveSpeedMultiplier_; }
 
 private:
 	/// 所持しているプレイアブルキャラクター実体の一覧。
@@ -76,4 +86,7 @@ private:
 	int activeSlotIndex_ = 0;
 	/// 操作キャラクターの切り替えが発生したことを通知するフラグ。
 	bool characterSwitchTriggered_ = false;
+	std::array<BaseParameter, kMaxMembersCount> confirmedBaseParameters_{};
+	std::array<Parameter, kMaxMembersCount> confirmedCombatParameters_{};
+	float moveSpeedMultiplier_ = 1.0f;
 };

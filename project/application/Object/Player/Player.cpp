@@ -10,6 +10,7 @@
 #include <numbers>
 #include "Object3d/Object3dCommon.h"
 #include "PlayCommand/PlayCommand.h"
+#include "Team/Team.h"
 #ifdef USE_IMGUI
 #include <imgui.h>
 #endif // USE_IMGUI
@@ -84,22 +85,44 @@ void Player::SetCharacterType(const std::string& characterName) {
 	if (models_) {
 		models_->SetCharacterType(characterName);
 		currentCharacterName_ = characterName;
+
+		if (team_ && IsSizuku() && team_->GetActiveCharacterName() == characterName) {
+			models_->SetCurrentAttribute(team_->GetActiveMemberAttribute());
+		}
 	}
 	if (attack_) {
 		attack_->SetCharacterName(characterName);
 	}
 }
-Attribute Player::GetCurrentAttribute() const { return /*models_ ? */ models_->GetCurrentAttribute() /* : Attribute::None*/; }
+
+Attribute Player::GetCurrentAttribute() const { return models_->GetCurrentAttribute(); }
 
 void Player::SetCurrentAttribute(Attribute attribute) {
 	if (models_ && IsSizuku()) {
 		models_->SetCurrentAttribute(attribute);
+
+		if (team_ && team_->GetActiveCharacterName() == currentCharacterName_) {
+			team_->SetActiveMemberAttribute(attribute);
+		}
 	}
 }
-const BaseParameter& Player::GetCurrentBaseParameter() const { return models_->GetCurrentBaseParameter(); }
-const Parameter& Player::GetCurrentCombatParameter() const { return models_->GetCurrentParameter(); }
-void Player::Move() {
 
+const BaseParameter& Player::GetCurrentBaseParameter() const {
+	if (team_ && team_->GetHasMember(team_->GetActiveSlot())) {
+		return team_->GetActiveBaseParameter();
+	}
+	return models_->GetCurrentBaseParameter();
+}
+
+const Parameter& Player::GetCurrentCombatParameter() const {
+	if (team_ && team_->GetHasMember(team_->GetActiveSlot())) {
+		return team_->GetActiveCombatParameter();
+	}
+	return models_->GetCurrentParameter();
+}
+void Player::Move() {
+	const float speedMultiplier = team_ ? team_->GetMoveSpeedMultiplier() : 1.0f;
+	const float maxMoveSpeed = parameters_.accelationMax * speedMultiplier;
 	if (attackApproachActive_) {
 		if (!attack_->IsAttacking() || attack_->IsFallingAttacking() || attack_->isSkillAttacking() || attack_->isSpecialAttacking()) {
 			attackApproachActive_ = false;
@@ -208,7 +231,7 @@ void Player::Move() {
 		if (currentSpeed < 0.0f) {
 			currentSpeed = 0.0f;
 		}
-		const float nextSpeed = std::min(parameters_.accelationMax, currentSpeed + accel);
+		const float nextSpeed = std::min(maxMoveSpeed, currentSpeed + accel);
 		velocity_.x = inputDirection.x * nextSpeed;
 		velocity_.z = inputDirection.z * nextSpeed;
 		// 入力方向から目標角度を計算
@@ -256,8 +279,8 @@ void Player::Move() {
 		}
 	}
 
-	velocity_.x = std::clamp(velocity_.x, -parameters_.accelationMax, parameters_.accelationMax);
-	velocity_.z = std::clamp(velocity_.z, -parameters_.accelationMax, parameters_.accelationMax);
+	velocity_.x = std::clamp(velocity_.x, -maxMoveSpeed, maxMoveSpeed);
+	velocity_.z = std::clamp(velocity_.z, -maxMoveSpeed, maxMoveSpeed);
 	if (dashGauge_ <= 0.0f) {
 		dashGauge_ = 0.0f;
 		isDash = false;

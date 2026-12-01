@@ -68,6 +68,7 @@ void Team::Initialize() {
 	}
 	activeSlotIndex_ = 0;
 	characterSwitchTriggered_ = false;
+	ConfirmComposition();
 }
 
 void Team::Update() {
@@ -240,4 +241,97 @@ int Team::GetMemberHPMax(int slotIndex) const {
 		return 0;
 	}
 	return memberHPMax_[slotIndex];
+}
+Attribute Team::GetActiveMemberAttribute() const {
+	if (!GetHasMember(activeSlotIndex_)) {
+		return Attribute::None;
+	}
+
+	const int characterIndex = teamMemberCharacterIndices_[activeSlotIndex_];
+	return ownedCharacters_[characterIndex]->GetAttribute();
+}
+
+void Team::SetActiveMemberAttribute(Attribute attribute) {
+	if (!GetHasMember(activeSlotIndex_)) {
+		return;
+	}
+
+	const int characterIndex = teamMemberCharacterIndices_[activeSlotIndex_];
+	ownedCharacters_[characterIndex]->SetAttribute(attribute);
+}
+
+void Team::ConfirmComposition() {
+	constexpr auto kFirstElement = static_cast<std::size_t>(Attribute::Fire);
+	constexpr auto kElementEnd = static_cast<std::size_t>(Attribute::MAXATTRIBUTE);
+	std::array<int, kElementEnd> attributeCounts{};
+
+	int occupiedCount = 0;
+	int distinctAttributeCount = 0;
+
+	for (int slot = 0; slot < kMaxMembersCount; ++slot) {
+		if (!occupiedSlots_[slot]) {
+			continue;
+		}
+
+		++occupiedCount;
+		const int characterIndex = teamMemberCharacterIndices_[slot];
+		const auto previousSlotsEnd = teamMemberCharacterIndices_.begin() + slot;
+		if (std::find(teamMemberCharacterIndices_.begin(), previousSlotsEnd, characterIndex) != previousSlotsEnd) {
+			continue;
+		}
+
+		const auto attributeIndex = static_cast<std::size_t>(ownedCharacters_[characterIndex]->GetAttribute());
+		if (attributeIndex >= kFirstElement && attributeIndex < kElementEnd) {
+			if (++attributeCounts[attributeIndex] == 1) {
+				++distinctAttributeCount;
+			}
+		}
+	}
+
+	const auto hasPair = [&attributeCounts](Attribute attribute) { return attributeCounts[static_cast<std::size_t>(attribute)] >= 2; };
+
+	const float attackMultiplier = hasPair(Attribute::Fire) ? 1.20f : 1.0f;
+	const int hpPercent = hasPair(Attribute::Ice) ? 110 : 100;
+	const float criticalRateBonus = hasPair(Attribute::Thunder) ? 0.05f : 0.0f;
+	moveSpeedMultiplier_ = hasPair(Attribute::Wind) ? 1.10f : 1.0f;
+
+	const int affinityPairCount = static_cast<int>(hasPair(Attribute::Imaginary)) + static_cast<int>(hasPair(Attribute::Quantum));
+	const float affinityMultiplier = 1.0f + 0.10f * affinityPairCount;
+
+	const bool allAttributesDifferent = occupiedCount >= 2 && distinctAttributeCount == occupiedCount;
+
+	for (int slot = 0; slot < kMaxMembersCount; ++slot) {
+		if (!occupiedSlots_[slot]) {
+			confirmedBaseParameters_[slot] = {};
+			confirmedCombatParameters_[slot] = {};
+			continue;
+		}
+
+		const auto& character = *ownedCharacters_[teamMemberCharacterIndices_[slot]];
+		BaseParameter base = character.GetBaseParameter();
+		Parameter combat = character.GetParameter();
+
+		base.Attack *= attackMultiplier;
+		combat.Attack *= attackMultiplier;
+		combat.Speed *= moveSpeedMultiplier_;
+		combat.CriticalRate = std::clamp(combat.CriticalRate + criticalRateBonus, 0.0f, 1.0f);
+		combat.AttributeAffinity *= affinityMultiplier;
+
+		if (allAttributesDifferent) {
+			for (std::size_t index = kFirstElement; index < kElementEnd; ++index) {
+				combat.AttributeDamageRate[index] += 0.10f;
+			}
+		}
+
+		const double boostedHP = static_cast<double>(combat.HP) * hpPercent / 100.0;
+		const int newMaxHP = std::max(1, static_cast<int>(std::ceil(boostedHP)));
+		const bool wasAtFullHP = memberHP_[slot] > 0 && memberHP_[slot] == memberHPMax_[slot];
+
+		memberHPMax_[slot] = newMaxHP;
+		memberHP_[slot] = wasAtFullHP ? newMaxHP : std::min(memberHP_[slot], newMaxHP);
+		combat.HP = static_cast<float>(newMaxHP);
+
+		confirmedBaseParameters_[slot] = base;
+		confirmedCombatParameters_[slot] = combat;
+	}
 }
