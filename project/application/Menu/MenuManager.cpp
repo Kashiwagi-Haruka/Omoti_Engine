@@ -1,5 +1,5 @@
 #include "MenuManager.h"
-
+#include "Team/Team.h"
 #include "Input.h"
 #include "PlayCommand/PlayCommand.h"
 #include "SpriteCommon.h"
@@ -166,9 +166,9 @@ void MenuManager::Draw() {
 
 void MenuManager::Close() {
 	if (menuType_ == Menu::TeamDisplay) {
+		team_->ConfirmComposition();
 		UnloadTeamDisplay();
 	}
-
 	if (menuType_ == Menu::HelpDisplay) {
 		helpDisplay_->Close();
 

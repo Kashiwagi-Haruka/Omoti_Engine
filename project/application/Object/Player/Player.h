@@ -17,6 +17,7 @@ class Camera;
 class PlayerBullet;
 class Field;
 class BaseEnemy;
+class Team;
 
 class Player {
 
@@ -92,6 +93,7 @@ Vector3 movementLimitCenter_{0.0f, 2.5f, 0.0f};
 	BaseEnemy* lockOnTarget_ = nullptr;
 
 	AABB playerAabb_;
+	Team* team_ = nullptr;
 
 	// 攻撃中のみロックオン対象へ体の正面を維持する。
 	void FaceLockOnTarget();
@@ -173,6 +175,7 @@ public:
 	const BaseParameter& GetCurrentBaseParameter() const;
 	const Parameter& GetCurrentCombatParameter() const;
 	bool DidStartNormalAttack() const { return attack_->DidStartNormalAttack(); }
+	void SetTeam(Team* team) { team_ = team; }
 
 private:
 	std::string currentCharacterName_ = "Sizuku";

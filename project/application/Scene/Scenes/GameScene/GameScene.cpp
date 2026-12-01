@@ -145,6 +145,7 @@ void GameScene::Initialize() {
 	gameOverDelayTimer_ = 0.0f;
 	nextSceneName.clear();
 	team_->Initialize();
+	player->SetTeam(team_.get());
 	uimanager->SetTeam(team_.get());
 	uimanager->SetPlayer(player.get());
 	uimanager->Initialize();
