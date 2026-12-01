@@ -86,6 +86,7 @@ void Boss::Initialize(Camera* camera, const Vector3& position) {
 	object_->SetCamera(camera_);
 	object_->SetColor(kDefaultColor);
 	object_->Update();
+	bossAabb_ = RigidBody::MakeAABB(basePosition_, object_->GetTransform().scale * 0.5f);
 #ifdef _DEBUG
 	debugBox_ = std::make_unique<Object3d>();
 	debugBox_->Initialize();
@@ -258,6 +259,7 @@ bool inAttackRange = false;
 	if (skeleton_) {
 		skeleton_->SetObjectMatrix(object_->GetWorldMatrix());
 	}
+	bossAabb_ = RigidBody::MakeAABB(basePosition_, object_->GetTransform().scale * 0.5f);
 #ifdef _DEBUG
 	skeleton_->DrawBones(camera_, {1, 1, 1, 1}, {1, 1, 0, 1});
 	if (debugBox_) {

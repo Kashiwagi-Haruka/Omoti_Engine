@@ -6,6 +6,7 @@
 #include "Object/Characters/Enemy/EnemyStun.h"
 #include "Object/Characters/Enemy/HPBar/EnemyHPBar.h"
 #include "Object/Characters/Enemy/LockOn/LockOnEnemy.h"
+#include "RigidBody.h"
 #include "Transform.h"
 #include "Vector3.h"
 
@@ -55,8 +56,11 @@ public:
 	Attribute GetLastReactionPreviousAttribute() const;
 	Attribute GetLastReactionAppliedAttribute() const;
 
+	AABB GetEnemyAabb() const { return enemyAabb_; }
+
 	const BaseParameter& GetBaseParameter() const { return baseParameter_; }
 	const Parameter& GetParameter() const { return parameter_; }
+
 
 protected:
 	BaseEnemy(std::string modelName, const Vector3& initialScale);
@@ -104,6 +108,8 @@ private:
 	float deathTimer_ = 0.0f;
 	float deathDuration_ = 0.45f;
 	float deathTargetRotateZ_ = 1.57f;
+
+	AABB enemyAabb_{};
 
 	std::unique_ptr<Object3d> object_;
 	std::unique_ptr<EnemyStun> enemyStun_;

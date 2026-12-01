@@ -11,6 +11,8 @@
 #include "PlayerModels.h"
 #include "PlayerKey/PlayerKey.h"
 #include "Attack/PlayerAttack.h"
+#include "RigidBody.h"
+
 class Camera;
 class PlayerBullet;
 class Field;
@@ -88,6 +90,9 @@ Vector3 movementLimitCenter_{0.0f, 2.5f, 0.0f};
 	float attackApproachRange_ = 10.0f;
 	float attackApproachSpeed_ = 0.35f;
 	BaseEnemy* lockOnTarget_ = nullptr;
+
+	AABB playerAabb_;
+
 	// 攻撃中のみロックオン対象へ体の正面を維持する。
 	void FaceLockOnTarget();
 
@@ -121,8 +126,8 @@ public:
 	Vector3 GetSkillPosition() { return attack_->GetSkillDamagePosition(); }
 	Parameters GetParameters() { return parameters_; }
 	void SetParameters(const Parameters& p) { parameters_ = p; }
-	Vector3 GetRotate() { return transform_.rotate; }
-	Vector3 GetScale() { return transform_.scale; }
+	Vector3 GetRotate() const{ return transform_.rotate; }
+	Vector3 GetScale() const{ return transform_.scale; }
 	void Damage(int amount) {
 		if (attack_ && attack_->isSpecialAttacking()) {
 			return;
@@ -159,6 +164,7 @@ public:
 	bool IsFallingAttack() const { return attack_->IsFallingAttacking(); } // 落下攻撃中か
 	bool IsSpecialAttacking() const { return attack_ && attack_->isSpecialAttacking(); }
 	Object3d* GetCharacterObject3d() { return models_ ? models_->GetCharacterObject3d() : nullptr; }
+	AABB GetPlayerAabb() const { return playerAabb_; }
 
 	void SetCharacterType(const std::string& characterName);
 	Attribute GetCurrentAttribute() const;

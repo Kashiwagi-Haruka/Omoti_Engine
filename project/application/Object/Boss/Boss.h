@@ -3,6 +3,7 @@
 #include "Animation/Skeleton.h"
 #include "Animation/SkinCluster.h"
 #include "Transform.h"
+#include "RigidBody.h"
 #include "Vector3.h"
 #include <memory>
 #include <vector>
@@ -116,7 +117,9 @@ class Boss {
 	// スケルトン
 	std::unique_ptr<Skeleton> skeleton_; 
 	// スキンクラスター
-	SkinCluster skinCluster_{};          
+	SkinCluster skinCluster_{};       
+
+	AABB bossAabb_;
 #ifdef _DEBUG
 	// デバッグ用のボックスオブジェクト
 	std::unique_ptr<Object3d> debugBox_; 
@@ -249,6 +252,8 @@ public:
 	/// </summary>
 	/// <returns></returns>
 	bool IsChargeAttackHitActive() const { return isChargeAttack_ && IsAttackHitActive(); }
+
+	AABB GetBossAabb() const { return bossAabb_; }
 
 	/// <summary>
 	/// 攻撃のダメージ量を取得する
