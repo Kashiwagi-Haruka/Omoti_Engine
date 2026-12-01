@@ -43,6 +43,7 @@ void House::Initialize(Camera* camera) {
         .translate{0, 0, 0}
     };
 	HouseHP::GetInstance()->SetHP(hp_);
+	houseAabb_ = RigidBody::MakeAABB(position_, object_->GetTransform().scale * 0.5f);
 }
 void House::Damage(int amount) {
 	hp_ = std::max(0, hp_ - amount);
@@ -77,6 +78,8 @@ void House::Update(Camera* camera) {
 	hpbar_->SetWorldMatrix(BarW);
 	hpbar_->SetEnableLighting(false);
 	hpbar_->Update();
+
+	houseAabb_ = RigidBody::MakeAABB(position_, object_->GetTransform().scale * 0.5f);
 }
 
 void House::SetCamera(Camera* camera) {

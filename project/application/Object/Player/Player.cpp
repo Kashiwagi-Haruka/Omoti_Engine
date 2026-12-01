@@ -59,6 +59,7 @@ void Player::Initialize(Camera* camera) {
 	isDashGaugeRecovery_ = false;
 	attackApproachActive_ = false;
 	lockOnTarget_ = nullptr;
+	playerAabb_ = AABB(transform_.translate - Vector3{0.5f, 1.0f, 0.5f}, transform_.translate + Vector3{0.5f, 1.0f, 0.5f});
 }
 
 void Player::SetAttackApproachTarget(const Vector3& target) {
@@ -412,6 +413,8 @@ void Player::Update() {
 	attack_->SetTransform(transform_);
 	attack_->UpdateAttachments();
 	parameters_.hpMax_ = parameters_.hpMax_ * (1 + parameters_.HPUp);
+
+	playerAabb_ = RigidBody::MakeAABB(transform_.translate, transform_.scale * 0.5f);
 
 	// 死
 	if (hp_ <= 0) {

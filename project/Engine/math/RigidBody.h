@@ -49,7 +49,7 @@ bool isCollision(const AABB& aabb, const Sphere& sphere);
 bool isCollision(const AABB& aabb, const Segment& segment);
 void DrawAABB(const AABB& aabb, const Matrix4x4& viewProjectionMatrix, const Matrix4x4& viewportMatrix, uint32_t color);
 // halfSize には各軸の非負の半サイズを渡す。
-inline AABB MakeAABB(const Vector3& center, const Vector3& halfSize) {
+AABB MakeAABB(const Vector3& center, const Vector3& halfSize) {
 	return {
 	    {
          center.x - halfSize.x,

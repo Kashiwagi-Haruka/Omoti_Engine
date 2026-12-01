@@ -87,6 +87,8 @@ void BaseEnemy::Initialize(Camera* camera, Vector3 position) {
 	lockOnEnemy_->SetCamera(camera_);
 	lockOnEnemy_->SetPosition(position);
 	lockOnEnemy_->Initialize();
+
+	RigidBody::MakeAABB(transform_.translate, object_->GetTransform().scale * 0.5f);
 }
 
 void BaseEnemy::SetCamera(Camera* camera) {
@@ -151,7 +153,11 @@ void BaseEnemy::UpdatePresentation(bool updateAdhesion, float deltaTime, bool is
 
 	// 前の模様が消えてから、次の模様に切り替える。
 	if (hasOverlayAttribute && overlayProgress_ == 0.0f && overlayAttribute_ != currentAttribute) {
-		object_->SetOverlayTexture(currentAttribute == Attribute::Fire ? "Resources/2d/ObjectOverlayEffect/Effect/FireOverlay.png" : "Resources/2d/ObjectOverlayEffect/Effect/iceFlower.png");
+		const bool isFire = currentAttribute == Attribute::Fire;
+
+		object_->SetOverlayTexture(isFire ? "Resources/2d/ObjectOverlayEffect/Effect/FireOverlay.png" : "Resources/2d/ObjectOverlayEffect/Effect/iceFlower.png");
+		object_->SetOverlayBlendMode(isFire ? Object3d::OverlayBlendMode::Screen : Object3d::OverlayBlendMode::Add);
+
 		overlayAttribute_ = currentAttribute;
 	}
 
@@ -178,6 +184,8 @@ void BaseEnemy::UpdatePresentation(bool updateAdhesion, float deltaTime, bool is
 	lockOnEnemy_->SetCamera(camera_);
 	lockOnEnemy_->SetPosition(transform_.translate);
 	lockOnEnemy_->Update();
+
+	enemyAabb_ = RigidBody::MakeAABB(transform_.translate, object_->GetTransform().scale * 0.5f);
 }
 
 void BaseEnemy::Update(const Vector3& housePosition, const Vector3& houseScale, const Vector3& playerPosition, bool isPlayerAlive) {
@@ -244,6 +252,8 @@ void BaseEnemy::Update(const Vector3& housePosition, const Vector3& houseScale, 
 	UpdatePresentation(true, deltaTime, isMoving);
 
 	enemyAttack_->Update();
+
+	enemyAabb_ = RigidBody::MakeAABB(transform_.translate, object_->GetTransform().scale * 0.5f);
 
 	if (hp_ <= 0) {
 		StartDeathAnimation();

@@ -99,8 +99,10 @@ struct OverlaySettings
     float2 size;
 
     float noiseScale;
-    float3 padding;
+    int blendMode;
+    float2 padding;
 };
+
 ConstantBuffer<Material> gMaterial : register(b0);
 ConstantBuffer<DirectionalLight> gDirectionalLight : register(b3);
 ConstantBuffer<Camera> gCamera : register(b4);
@@ -220,35 +222,33 @@ PixelShaderOutput main(Object3dVertexShaderOutput input)
     float4 textureColor = gTexture.Sample(gSampler, transformedUV.xy);
     if (gOverlay.enabled != 0)
     {
-    // 元テクスチャのUV変換と独立して配置する
+        // 元テクスチャのUV変換と独立して配置する。
         float2 overlayUV = CalculateOverlayUV(
-        input.texcoord,
-        gOverlay.center,
-        gOverlay.size
-    );
+            input.texcoord,
+            gOverlay.center,
+            gOverlay.size
+        );
 
-        float4 overlayColor =
-        gOverlayTexture.Sample(gSampler, overlayUV);
-
+        float4 overlayColor = gOverlayTexture.Sample(gSampler, overlayUV);
         float noise = gOverlayNoiseTexture.Sample(
-        gSampler,
-        overlayUV * gOverlay.noiseScale
-    ).r;
+            gSampler,
+            overlayUV * gOverlay.noiseScale
+        );
 
         float mask = CalculateDissolveMask(
-        noise,
-        gOverlay.amount,
-        gOverlay.softness
-    );
-
+            noise,
+            gOverlay.amount,
+            gOverlay.softness
+        );
         mask *= CalculateOverlayBounds(overlayUV);
 
         textureColor.rgb = BlendOverlay(
-        textureColor.rgb,
-        overlayColor,
-        mask,
-        gOverlay.opacity
-    );
+            textureColor.rgb,
+            overlayColor,
+            mask,
+            gOverlay.opacity,
+            gOverlay.blendMode
+        );
     }
     if (gMaterial.enableLighting != 0)
     {
