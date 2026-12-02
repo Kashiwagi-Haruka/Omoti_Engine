@@ -3,6 +3,7 @@
 #include "Vector3.h"
 #include <string>
 #include <vector>
+
 class BaseEnemy;
 class EnemyManager;
 class House;
@@ -23,7 +24,7 @@ public:
 	void AddColider(std::string name, AABB aabb);
 
 	/// <summary>
-	///	vectorコライダーを追加する
+	/// vectorコライダーを追加する
 	/// </summary>
 	/// <param name="name"> コライダーの名前 </param>
 	/// <param name="aabb"> AABBox </param>

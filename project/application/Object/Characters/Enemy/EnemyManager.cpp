@@ -485,3 +485,16 @@ float EnemyManager::GetWaveProgress() const {
 	const float totalCount = static_cast<float>(enemies.size());
 	return 1.0f - aliveCount / totalCount;
 }
+void EnemyManager::ShowDamageAt(const Vector3& position, int damage, Attribute attribute) {
+	auto damageText = std::make_unique<Damage>();
+	damageText->Initialize(camera_);
+
+	const Vector3 offset = kDamageTextTargetOffsets[static_cast<std::size_t>(nextDamageTextOffsetIndex_)];
+	nextDamageTextOffsetIndex_ = (nextDamageTextOffsetIndex_ + 1) % static_cast<int>(kDamageTextTargetOffsets.size());
+
+	damageText->SetPosition(position + offset);
+	damageText->SetScale({kDamageTextMinScale, kDamageTextMinScale, kDamageTextMinScale});
+	damageText->SetAttribute(attribute);
+	damageText->SetDamageValue(damage);
+	damageTexts.push_back({nullptr, std::move(damageText), {}});
+}
