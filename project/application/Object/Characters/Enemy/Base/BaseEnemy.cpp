@@ -148,6 +148,8 @@ void BaseEnemy::TryStartAttack(float cooldown) {
 void BaseEnemy::UpdatePresentation(bool updateAdhesion, float deltaTime, bool isMoving) {
 	constexpr float kOverlayFadeSeconds = 0.25f;
 	constexpr float kOverlayMaxAmount = 0.5f;
+	constexpr char kIceOverlayTexture[] = "Resources/2d/ObjectOverlayEffect/Effect/iceFlower.png";
+	constexpr char kFireOverlayTexture[] = "Resources/2d/ObjectOverlayEffect/Effect/FireOverlay.png";
 
 	UpdateModelAnimation(deltaTime, isMoving);
 
@@ -157,49 +159,36 @@ void BaseEnemy::UpdatePresentation(bool updateAdhesion, float deltaTime, bool is
 		adhesion_->Update();
 	}
 
-	const Attribute currentAttribute = isDying_ ? Attribute::None : adhesion_->GetCurrentAttribute();
-	const bool hasOverlayAttribute = currentAttribute == Attribute::Fire || currentAttribute == Attribute::Ice;
-
-	// 前の模様が消えてから、次の模様に切り替える。
-	if (hasOverlayAttribute && overlayProgress_ == 0.0f && overlayAttribute_ != currentAttribute) {
-		const bool frozen = !isDying_ && IsReactionFrozen();
-		const Attribute currentAttribute = isDying_ ? Attribute::None : adhesion_->GetCurrentAttribute();
-
-		if (frozen) {
-			if (overlayAttribute_ != Attribute::Ice) {
-				object_->SetOverlayTexture("Resources/2d/ObjectOverlayEffect/Effect/iceFlower.png");
-				object_->SetOverlayBlendMode(Object3d::OverlayBlendMode::Add);
-				overlayAttribute_ = Attribute::Ice;
-			}
-			overlayProgress_ = 1.0f;
-			object_->SetOverlayAmount(1.0f);
-		} else {
-			const bool hasOverlay = currentAttribute == Attribute::Fire || currentAttribute == Attribute::Ice;
-
-			if (hasOverlay && overlayProgress_ == 0.0f && overlayAttribute_ != currentAttribute) {
-				const bool isFire = currentAttribute == Attribute::Fire;
-				object_->SetOverlayTexture(isFire ? "Resources/2d/ObjectOverlayEffect/Effect/FireOverlay.png" : "Resources/2d/ObjectOverlayEffect/Effect/iceFlower.png");
-				object_->SetOverlayBlendMode(isFire ? Object3d::OverlayBlendMode::Screen : Object3d::OverlayBlendMode::Add);
-				overlayAttribute_ = currentAttribute;
-			}
-
-			const bool fadeIn = hasOverlay && currentAttribute == overlayAttribute_;
-			const float step = deltaTime / kOverlayFadeSeconds;
-			overlayProgress_ = std::clamp(overlayProgress_ + (fadeIn ? step : -step), 0.0f, 1.0f);
-			object_->SetOverlayAmount(kOverlayMaxAmount * overlayProgress_);
+	if (!isDying_ && IsReactionFrozen()) {
+		if (overlayAttribute_ != Attribute::Ice) {
+			object_->SetOverlayTexture(kIceOverlayTexture);
+			overlayAttribute_ = Attribute::Ice;
 		}
-	}
 
-	const bool shouldFadeIn = hasOverlayAttribute && currentAttribute == overlayAttribute_;
-	const float progressStep = deltaTime / kOverlayFadeSeconds;
-
-	if (shouldFadeIn) {
-		overlayProgress_ = std::min(overlayProgress_ + progressStep, 1.0f);
+		object_->SetOverlayBlendMode(Object3d::OverlayBlendMode::Normal);
+		overlayProgress_ = 1.0f;
+		object_->SetOverlayAmount(1.0f);
 	} else {
-		overlayProgress_ = std::max(overlayProgress_ - progressStep, 0.0f);
-	}
+		const Attribute currentAttribute = isDying_ ? Attribute::None : adhesion_->GetCurrentAttribute();
+		const bool hasOverlay = currentAttribute == Attribute::Fire || currentAttribute == Attribute::Ice;
 
-	object_->SetOverlayAmount(Function::Lerp(0.0f, kOverlayMaxAmount, overlayProgress_));
+		if (hasOverlay && overlayProgress_ == 0.0f && overlayAttribute_ != currentAttribute) {
+			const bool isFire = currentAttribute == Attribute::Fire;
+			object_->SetOverlayTexture(isFire ? kFireOverlayTexture : kIceOverlayTexture);
+			overlayAttribute_ = currentAttribute;
+		}
+
+		if (overlayAttribute_ == Attribute::Fire) {
+			object_->SetOverlayBlendMode(Object3d::OverlayBlendMode::Screen);
+		} else if (overlayAttribute_ == Attribute::Ice) {
+			object_->SetOverlayBlendMode(Object3d::OverlayBlendMode::Add);
+		}
+
+		const bool shouldFadeIn = hasOverlay && currentAttribute == overlayAttribute_;
+		const float step = deltaTime / kOverlayFadeSeconds;
+		overlayProgress_ = std::clamp(overlayProgress_ + (shouldFadeIn ? step : -step), 0.0f, 1.0f);
+		object_->SetOverlayAmount(kOverlayMaxAmount * overlayProgress_);
+	}
 
 	object_->SetCamera(camera_);
 	object_->SetTransform(transform_);
