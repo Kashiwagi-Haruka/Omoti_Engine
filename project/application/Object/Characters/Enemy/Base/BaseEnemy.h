@@ -16,6 +16,7 @@
 class Camera;
 class Object3d;
 struct EnemyParameter;
+class EnemyFreezingEffect;
 
 class BaseEnemy {
 public:
@@ -134,4 +135,5 @@ private:
 	std::unique_ptr<Adhesion> adhesion_;
 	std::unique_ptr<EnemyHPBar> hpBar_;
 	std::unique_ptr<LockOnEnemy> lockOnEnemy_;
+	std::unique_ptr<EnemyFreezingEffect> freezingEffect_;
 };
