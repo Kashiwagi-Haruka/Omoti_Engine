@@ -53,6 +53,7 @@ public:
 	void SetWaveDelay(float delay) { waveDelay_ = delay; }
 	void ForceStartWave(int waveNumber);
 	void ForceBossPhase();
+	void ShowDamageAt(const Vector3& position, int damage, Attribute attribute);
 
 	std::vector<std::unique_ptr<BaseEnemy>>& GetEnemies() { return enemies; }
 

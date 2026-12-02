@@ -18,7 +18,7 @@ constexpr float kLineLength = 12.0f;
 constexpr float kLineHalfWidth = 0.55f;
 constexpr float kLightningSeconds = 0.35f;
 constexpr float kMeltMultiplier = 1.5f;
-constexpr char kWhiteTexture[] = "Resources/3d/human/white.png";
+constexpr char kWhiteTexture[] = "Resources/2d/white2x2.png";
 
 enum class AreaEffect : unsigned {
 	Spread,
@@ -26,6 +26,7 @@ enum class AreaEffect : unsigned {
 	Knockback,
 	FireBurst,
 	IceThunder,
+	ImaginaryThunder,
 };
 
 bool IsPair(Attribute first, Attribute second, Attribute a, Attribute b) { return (first == a && second == b) || (first == b && second == a); }
@@ -81,12 +82,14 @@ void EnemyReactions::ApplyPlayerHit(EnemyManager& manager, BaseEnemy& enemy, int
 		return;
 	}
 
+	Attribute damagePreviousAttribute = Attribute::None;
 	if (enemy.AddAdhesionAttribute(applied)) {
 		const Attribute previous = enemy.GetLastReactionPreviousAttribute();
 		const Vector3 position = enemy.GetPosition();
 
 		if (IsPair(previous, applied, Attribute::Fire, Attribute::Ice)) {
 			damage = static_cast<int>(std::round(damage * kMeltMultiplier));
+			damagePreviousAttribute = previous;
 		} else {
 			pendingReactions_.push_back({
 			    &enemy,
@@ -101,7 +104,7 @@ void EnemyReactions::ApplyPlayerHit(EnemyManager& manager, BaseEnemy& enemy, int
 	}
 
 	enemy.SetHPSubtract(damage);
-	manager.OnEnemyDamaged(&enemy, damage, applied, critical);
+	manager.OnEnemyDamaged(&enemy, damage, applied, critical, damagePreviousAttribute);
 }
 
 void EnemyReactions::DealReactionDamage(EnemyManager& manager, BaseEnemy& target, int damage, Attribute applied, Attribute previous) {
@@ -148,11 +151,13 @@ void EnemyReactions::Resolve(EnemyManager& manager) {
 			continue;
 		}
 		if (IsPair(previous, applied, A::Imaginary, A::Thunder)) {
-			Transform strike{};
-			strike.scale = {0.35f, 8.0f, 0.35f};
-			strike.translate = {origin.x, reaction.groundY + 4.0f, origin.z};
-			ShowLightning(strike);
-			DealReactionDamage(manager, source, reaction.damage, A::Thunder, A::Imaginary);
+			if (claimEffect(source, AreaEffect::ImaginaryThunder)) {
+				Transform strike{};
+				strike.scale = {0.35f, 8.0f, 0.35f};
+				strike.translate = {origin.x, reaction.groundY + 4.0f, origin.z};
+				ShowLightning(strike);
+				DealReactionDamage(manager, source, reaction.damage, A::Thunder, A::Imaginary);
+			}
 			continue;
 		}
 		if (IsPair(previous, applied, A::Imaginary, A::Quantum)) {
