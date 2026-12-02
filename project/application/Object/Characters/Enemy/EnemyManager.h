@@ -2,6 +2,7 @@
 
 #include "EnemyFactory.h"
 #include "EnemyHitEffect.h"
+#include "EnemyReactions.h"
 #include "Object/Damage/Damage.h"
 #include "StageEnemyLayout.h"
 
@@ -29,6 +30,8 @@ public:
 	void Clear();
 
 	void OnEnemyDamaged(BaseEnemy* enemy, int damage = 1, Attribute attribute = Attribute::None, bool isCritical = false, Attribute reactionPreviousAttribute = Attribute::None);
+	void ApplyPlayerHit(BaseEnemy& enemy, int damage, Attribute applied, bool critical, int reactionDamage, const Vector3& attackerPosition);
+	void ResolveAttributeReactions();
 
 	void StartNextWave();
 	void SpawnWaveEnemies();
@@ -68,6 +71,7 @@ private:
 	std::vector<std::unique_ptr<BaseEnemy>> enemies;
 	std::vector<HitEffectEntry> hitEffects;
 	std::vector<DamageTextEntry> damageTexts;
+	EnemyReactions reactions_;
 	Camera* camera_ = nullptr;
 	int nextDamageTextOffsetIndex_ = 0;
 

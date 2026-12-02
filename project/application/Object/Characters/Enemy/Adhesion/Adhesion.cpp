@@ -289,3 +289,16 @@ void Adhesion::Draw() {
 	AttributePlane_->Draw();
 	Object3dCommon::GetInstance()->DrawCommon();
 }
+void Adhesion::SetSpreadAttribute(Attribute attribute) {
+	if (attribute <= Attribute::None || attribute >= Attribute::MAXATTRIBUTE || currentAttribute_ == attribute) {
+		return;
+	}
+
+	currentAttribute_ = attribute;
+	attributeBitMask_ = 1u << static_cast<uint32_t>(attribute);
+	lastReactionPreviousAttribute_ = Attribute::None;
+	lastReactionAppliedAttribute_ = Attribute::None;
+	isComparisonDisplayActive_ = false;
+	comparisonDisplayTimer_ = 0.0f;
+	RefreshAttributeTexture();
+}

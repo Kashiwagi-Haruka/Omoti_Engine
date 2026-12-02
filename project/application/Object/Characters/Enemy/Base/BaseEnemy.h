@@ -61,6 +61,17 @@ public:
 	const BaseParameter& GetBaseParameter() const { return baseParameter_; }
 	const Parameter& GetParameter() const { return parameter_; }
 
+	void SetSpreadAttribute(Attribute attribute) { adhesion_->SetSpreadAttribute(attribute); }
+
+	void FreezeFromReaction();
+	bool IsReactionFrozen() const { return freezeSeconds_ > 0.0f; }
+
+	void StartReactionBurn(int damage);
+	int AdvanceReactionBurn(float deltaTime);
+	int GetReactionBurnDamage() const { return burnDamage_; }
+
+	void SetReactionMoveRate(float rate) { reactionMoveRate_ = rate; }
+	void ApplyReactionKnockback(const Vector3& origin);
 
 protected:
 	BaseEnemy(std::string modelName, const Vector3& initialScale);
@@ -108,6 +119,12 @@ private:
 	float deathTimer_ = 0.0f;
 	float deathDuration_ = 0.45f;
 	float deathTargetRotateZ_ = 1.57f;
+
+	float freezeSeconds_ = 0.0f;
+	float reactionMoveRate_ = 1.0f;
+	float burnTickSeconds_ = 0.0f;
+	int burnTicksLeft_ = 0;
+	int burnDamage_ = 0;
 
 	AABB enemyAabb_{};
 

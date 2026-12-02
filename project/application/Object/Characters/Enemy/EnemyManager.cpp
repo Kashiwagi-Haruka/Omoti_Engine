@@ -1,7 +1,7 @@
 #define NOMINMAX
 #include "EnemyManager.h"
-#include "GameBase.h"
 #include "Function.h "
+#include "GameBase.h"
 #include "Object3d/Object3dCommon.h"
 
 #include <algorithm>
@@ -89,6 +89,7 @@ void PushAwayXZ(Vector3& position, const Vector3& otherPosition, float minDistan
 } // namespace
 
 void EnemyManager::Clear() {
+	reactions_.Clear();
 	hitEffects.clear();
 	damageTexts.clear();
 	enemies.clear();
@@ -196,6 +197,8 @@ void EnemyManager::Update(Camera* camera, const Vector3& housePos, const Vector3
 	}
 
 	if (!isMovementPaused) {
+		reactions_.Update(*this, GameBase::GetInstance()->GetDeltaTime());
+
 		for (const auto& enemy : enemies) {
 			if (enemy->GetIsAlive() || enemy->IsDying()) {
 				enemy->SetCamera(camera);
@@ -309,8 +312,9 @@ void EnemyManager::ResolveOverlaps(const Vector3& playerPos, bool isPlayerAlive)
 				continue;
 			}
 
+			const bool frozenA = enemyA->IsReactionFrozen();
 			Vector3 positionA = enemyA->GetPosition();
-			if (isPlayerAlive) {
+			if (isPlayerAlive && !frozenA) {
 				PushAwayXZ(positionA, playerPos, playerMinDistance, positionA - playerPos);
 			}
 
@@ -335,27 +339,34 @@ void EnemyManager::ResolveOverlaps(const Vector3& playerPos, bool isPlayerAlive)
 					distanceSq = 1.0f;
 				}
 
+				const bool frozenB = enemyB->IsReactionFrozen();
 				const float distance = std::sqrt(distanceSq);
-				const float pushDistance = (enemyMinDistance - distance) * 0.5f;
+				const float pushDistance = enemyMinDistance - distance;
 				const Vector3 push{
 				    delta.x / distance * pushDistance,
 				    0.0f,
 				    delta.z / distance * pushDistance,
 				};
-				positionA += push;
-				positionB -= push;
 
-				if (isPlayerAlive) {
-					PushAwayXZ(positionB, playerPos, playerMinDistance, positionB - playerPos);
+				if (!frozenA) {
+					positionA += push * (frozenB ? 1.0f : 0.5f);
 				}
 
-				enemyB->SetPosition(positionB);
+				if (!frozenB) {
+					positionB -= push * (frozenA ? 1.0f : 0.5f);
+					if (isPlayerAlive) {
+						PushAwayXZ(positionB, playerPos, playerMinDistance, positionB - playerPos);
+					}
+					enemyB->SetPosition(positionB);
+				}
 			}
 
-			if (isPlayerAlive) {
-				PushAwayXZ(positionA, playerPos, playerMinDistance, positionA - playerPos);
+			if (!frozenA) {
+				if (isPlayerAlive) {
+					PushAwayXZ(positionA, playerPos, playerMinDistance, positionA - playerPos);
+				}
+				enemyA->SetPosition(positionA);
 			}
-			enemyA->SetPosition(positionA);
 		}
 	}
 }
@@ -374,10 +385,13 @@ void EnemyManager::CheckWaveComplete() {
 		entry.enemy = nullptr;
 	}
 
+	reactions_.DiscardPending();
 	enemies.clear();
 }
 
 void EnemyManager::Draw() {
+	reactions_.Draw(camera_);
+
 	for (const auto& enemy : enemies) {
 		if (enemy->GetIsAlive() || enemy->IsDying()) {
 			enemy->Draw();
@@ -424,6 +438,12 @@ void EnemyManager::OnEnemyDamaged(BaseEnemy* enemy, int damage, Attribute attrib
 	damageText->SetDamageValue(damage);
 	damageTexts.push_back({enemy, std::move(damageText), targetOffset});
 }
+
+void EnemyManager::ApplyPlayerHit(BaseEnemy& enemy, int damage, Attribute applied, bool critical, int reactionDamage, const Vector3& attackerPosition) {
+	reactions_.ApplyPlayerHit(*this, enemy, damage, applied, critical, reactionDamage, attackerPosition);
+}
+
+void EnemyManager::ResolveAttributeReactions() { reactions_.Resolve(*this); }
 
 void EnemyManager::ForceStartWave(int waveNumber) {
 	Clear();
