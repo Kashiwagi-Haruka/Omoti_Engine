@@ -666,6 +666,7 @@
     <ClCompile Include="application\Object\Characters\Enemy\Base\Parameter\EnemyParameter.cpp" />
     <ClCompile Include="application\Scene\Scenes\TutorialScene\TutorialProgressWindow\TutorialProgressWindow.cpp" />
     <ClCompile Include="application\Object\Characters\Enemy\EnemyReactions.cpp" />
+    <ClCompile Include="application\Object\Characters\Enemy\Base\EnemyFreezingEffect.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Camera\Camera.h">
@@ -1335,6 +1336,7 @@
     <ClInclude Include="application\Scene\Scenes\TutorialScene\TutorialProgressWindow\TutorialProgressWindow.h" />
     <ClInclude Include="application\CameraController\TargetOrbitCamera.h" />
     <ClInclude Include="application\Object\Characters\Enemy\EnemyReactions.h" />
+    <ClInclude Include="application\Object\Characters\Enemy\Base\EnemyFreezingEffect.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />

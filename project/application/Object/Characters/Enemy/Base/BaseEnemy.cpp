@@ -1,6 +1,6 @@
 #define NOMINMAX
 #include "BaseEnemy.h"
-
+#include "EnemyFreezingEffect.h"
 #include "Function.h"
 #include "GameBase.h"
 #include "Object3d/Object3d.h"
@@ -15,6 +15,7 @@ namespace {
 const Vector4 kDamageInvincibleColor{1.0f, 0.0f, 0.0f, 1.0f};
 const Vector4 kDefaultColor{1.0f, 1.0f, 1.0f, 1.0f};
 const Vector4 kDeathColor{1.0f, 0.2f, 0.2f, 1.0f};
+const float kReactionFreezeDuration = 1.2f;
 } // namespace
 
 BaseEnemy::BaseEnemy(std::string modelName, const Vector3& initialScale)
@@ -297,6 +298,11 @@ void BaseEnemy::Draw() {
 			enemyStun_->Draw();
 		}
 		adhesion_->Draw();
+
+		if (IsReactionFrozen() && freezingEffect_) {
+			const float elapsedSeconds = kReactionFreezeDuration - freezeSeconds_;
+			freezingEffect_->Draw(camera_, transform_.translate, elapsedSeconds);
+		}
 	}
 }
 
@@ -368,7 +374,11 @@ void BaseEnemy::FreezeFromReaction() {
 		return;
 	}
 
-	freezeSeconds_ = 1.2f;
+	if (!freezingEffect_) {
+		freezingEffect_ = std::make_unique<EnemyFreezingEffect>();
+	}
+
+	freezeSeconds_ = kReactionFreezeDuration;
 	isBackStepping_ = false;
 	backStepTimer_ = 0.0f;
 	enemyAttack_->Cancel();
