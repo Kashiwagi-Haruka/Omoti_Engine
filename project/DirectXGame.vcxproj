@@ -220,6 +220,7 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
     <ClCompile Include="application\UI\Attribute\AttributeUI.cpp" />
     <ClCompile Include="application\Scene\Scenes\CharacterScene\CharacterScene.cpp" />
     <ClCompile Include="application\CameraController\LockOnCamera\AutoLockOnCamera\AutoLockOnCamera.cpp" />
+    <ClCompile Include="application\Object\Characters\Enemy\EnemyReactions.cpp" />
     <ClCompile Include="Engine\math\Easing.cpp" />
     <ClCompile Include="Engine\Editor\EditorTool\Command\EditorCommand.cpp" />
     <ClCompile Include="Engine\Audio\AudioMixer.cpp" />
@@ -469,6 +470,7 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
     <ClInclude Include="application\UI\Attribute\AttributeUI.h" />
     <ClInclude Include="application\Scene\Scenes\CharacterScene\CharacterScene.h" />
     <ClInclude Include="application\CameraController\LockOnCamera\AutoLockOnCamera\AutoLockOnCamera.h" />
+    <ClInclude Include="application\Object\Characters\Enemy\EnemyReactions.h" />
     <ClInclude Include="Engine\math\Easing.h" />
     <ClInclude Include="Engine\Editor\EditorTool\Command\EditorCommand.h" />
     <ClInclude Include="Engine\Audio\AudioMixer.h" />

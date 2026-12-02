@@ -139,4 +139,9 @@ public:
 	/// </summary>
 	void Draw();
 	Attribute GetCurrentAttribute() const { return currentAttribute_; }
+	/// <summary>
+	/// 拡散属性をセットする
+	/// </summary>
+	/// <param name="attribute"></param>
+	void SetSpreadAttribute(Attribute attribute);
 };

@@ -52,7 +52,11 @@ void BaseEnemy::Initialize(Camera* camera, Vector3 position) {
 	backStepStart_ = position;
 	backStepTarget_ = position;
 	deathTimer_ = 0.0f;
-
+	freezeSeconds_ = 0.0f;
+	reactionMoveRate_ = 1.0f;
+	burnTickSeconds_ = 0.0f;
+	burnTicksLeft_ = 0;
+	burnDamage_ = 0;
 	transform_ = {
 	    .scale = initialScale_,
 	    .rotate = {0.0f, 0.0f, 0.0f},
@@ -103,10 +107,15 @@ void BaseEnemy::SetCamera(Camera* camera) {
 }
 
 void BaseEnemy::SetPosition(const Vector3& position) {
+	if (IsReactionFrozen() && !isDying_) {
+		return;
+	}
+
 	transform_.translate = position;
 	object_->SetTransform(transform_);
 	adhesion_->SetTransform(transform_);
 	lockOnEnemy_->SetPosition(position);
+	enemyAabb_ = RigidBody::MakeAABB(position, object_->GetTransform().scale * 0.5f);
 }
 
 void BaseEnemy::SetLockOn(bool lockOn) {
@@ -124,7 +133,7 @@ void BaseEnemy::MoveToward(const Vector3& target, float speed) {
 	const Vector3 direction = Function::Normalize(offset);
 	transform_.rotate.y = std::atan2(direction.x, direction.z);
 	if (!IsAttacking()) {
-		transform_.translate += direction * speed;
+		transform_.translate += direction * (speed * reactionMoveRate_);
 	}
 }
 
@@ -153,12 +162,32 @@ void BaseEnemy::UpdatePresentation(bool updateAdhesion, float deltaTime, bool is
 
 	// 前の模様が消えてから、次の模様に切り替える。
 	if (hasOverlayAttribute && overlayProgress_ == 0.0f && overlayAttribute_ != currentAttribute) {
-		const bool isFire = currentAttribute == Attribute::Fire;
+		const bool frozen = !isDying_ && IsReactionFrozen();
+		const Attribute currentAttribute = isDying_ ? Attribute::None : adhesion_->GetCurrentAttribute();
 
-		object_->SetOverlayTexture(isFire ? "Resources/2d/ObjectOverlayEffect/Effect/FireOverlay.png" : "Resources/2d/ObjectOverlayEffect/Effect/iceFlower.png");
-		object_->SetOverlayBlendMode(isFire ? Object3d::OverlayBlendMode::Screen : Object3d::OverlayBlendMode::Add);
+		if (frozen) {
+			if (overlayAttribute_ != Attribute::Ice) {
+				object_->SetOverlayTexture("Resources/2d/ObjectOverlayEffect/Effect/iceFlower.png");
+				object_->SetOverlayBlendMode(Object3d::OverlayBlendMode::Add);
+				overlayAttribute_ = Attribute::Ice;
+			}
+			overlayProgress_ = 1.0f;
+			object_->SetOverlayAmount(1.0f);
+		} else {
+			const bool hasOverlay = currentAttribute == Attribute::Fire || currentAttribute == Attribute::Ice;
 
-		overlayAttribute_ = currentAttribute;
+			if (hasOverlay && overlayProgress_ == 0.0f && overlayAttribute_ != currentAttribute) {
+				const bool isFire = currentAttribute == Attribute::Fire;
+				object_->SetOverlayTexture(isFire ? "Resources/2d/ObjectOverlayEffect/Effect/FireOverlay.png" : "Resources/2d/ObjectOverlayEffect/Effect/iceFlower.png");
+				object_->SetOverlayBlendMode(isFire ? Object3d::OverlayBlendMode::Screen : Object3d::OverlayBlendMode::Add);
+				overlayAttribute_ = currentAttribute;
+			}
+
+			const bool fadeIn = hasOverlay && currentAttribute == overlayAttribute_;
+			const float step = deltaTime / kOverlayFadeSeconds;
+			overlayProgress_ = std::clamp(overlayProgress_ + (fadeIn ? step : -step), 0.0f, 1.0f);
+			object_->SetOverlayAmount(kOverlayMaxAmount * overlayProgress_);
+		}
 	}
 
 	const bool shouldFadeIn = hasOverlayAttribute && currentAttribute == overlayAttribute_;
@@ -217,8 +246,16 @@ void BaseEnemy::Update(const Vector3& housePosition, const Vector3& houseScale, 
 
 	damageInvincibleTimer_ = std::max(0.0f, damageInvincibleTimer_ - deltaTime);
 	object_->SetColor(damageInvincibleTimer_ > 0.0f ? kDamageInvincibleColor : kDefaultColor);
-
+	if (IsReactionFrozen()) {
+		freezeSeconds_ = std::max(0.0f, freezeSeconds_ - deltaTime);
+		if (IsReactionFrozen()) {
+			enemyAttack_->Update();
+			UpdatePresentation(true, deltaTime, false);
+			return;
+		}
+	}
 	if (isBackStepping_) {
+
 		backStepTimer_ += deltaTime;
 		const float progress = std::clamp(backStepTimer_ / backStepDuration_, 0.0f, 1.0f);
 		transform_.translate = Function::Lerp(backStepStart_, backStepTarget_, progress);
@@ -301,7 +338,7 @@ void BaseEnemy::Stun() {
 }
 
 void BaseEnemy::ApplyFinalComboBackStep() {
-	if (!isAlive_ || isDying_) {
+	if (!isAlive_ || isDying_ || IsReactionFrozen()) {
 		return;
 	}
 
@@ -337,3 +374,57 @@ bool BaseEnemy::AddAdhesionAttribute(Attribute attribute) { return adhesion_->Ad
 Attribute BaseEnemy::GetLastReactionPreviousAttribute() const { return adhesion_->GetLastReactionPreviousAttribute(); }
 
 Attribute BaseEnemy::GetLastReactionAppliedAttribute() const { return adhesion_->GetLastReactionAppliedAttribute(); }
+void BaseEnemy::FreezeFromReaction() {
+	if (!isAlive_ || isDying_ || IsReactionFrozen()) {
+		return;
+	}
+
+	freezeSeconds_ = 1.2f;
+	isBackStepping_ = false;
+	backStepTimer_ = 0.0f;
+	enemyAttack_->Cancel();
+	UpdatePresentation(false, 0.0f, false);
+}
+
+void BaseEnemy::StartReactionBurn(int damage) {
+	if (burnTicksLeft_ != 0) {
+		return;
+	}
+
+	burnDamage_ = damage;
+	burnTickSeconds_ = 0.5f;
+	burnTicksLeft_ = 3;
+}
+
+int BaseEnemy::AdvanceReactionBurn(float deltaTime) {
+	if (burnTicksLeft_ == 0) {
+		return 0;
+	}
+
+	burnTickSeconds_ -= deltaTime;
+	int ticks = 0;
+	while (burnTicksLeft_ > 0 && burnTickSeconds_ <= 0.0f) {
+		burnTickSeconds_ += 0.5f;
+		--burnTicksLeft_;
+		++ticks;
+	}
+	return ticks;
+}
+
+void BaseEnemy::ApplyReactionKnockback(const Vector3& origin) {
+	if (!isAlive_ || isDying_ || IsReactionFrozen() || isBackStepping_) {
+		return;
+	}
+
+	Vector3 direction = transform_.translate - origin;
+	direction.y = 0.0f;
+	if (Function::LengthSquared(direction) < 0.0001f) {
+		direction = {1.0f, 0.0f, 0.0f};
+	}
+
+	backStepStart_ = transform_.translate;
+	backStepTarget_ = backStepStart_ + Function::Normalize(direction) * 2.5f;
+	backStepTimer_ = 0.0f;
+	isBackStepping_ = true;
+	enemyAttack_->Cancel();
+}
