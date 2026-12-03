@@ -29,7 +29,7 @@ struct EmitterSphere
     uint emit;
     float lifeTime;
     float3 acceleration;
-    float pad0;
+    float upwardSpeed;
     float3 particleScale;
     float4 beforeColor;
     float4 afterColor;

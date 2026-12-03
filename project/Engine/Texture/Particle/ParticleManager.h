@@ -58,7 +58,7 @@ public:
 	void CreateParticleGroupIfMissing(const std::string& name, const std::string& textureFilePath);
 	void Emit(
 	    const std::string& name, const Transform& transform, uint32_t count, const Vector3& accel, const AABB& area, float life, const Vector4& beforeColor, const Vector4& afterColor,
-	    float emissionAngle, float emissionSpeed = 1.0f);
+	    float emissionAngle, float emissionSpeed = 1.0f, float upwardSpeed = 0.0f);
 	void SetBlendMode(BlendMode mode);
 
 	void Update();
@@ -76,7 +76,7 @@ private:
 		uint32_t emit = 0;
 		float lifeTime = 120.0f;
 		Vector3 acceleration{0.0f, 0.0f, 0.0f};
-		float pad = 0.0f;
+		float upwardSpeed = 0.0f;
 		Vector3 particleScale{1.0f, 1.0f, 1.0f};
 		Vector4 beforeColor{1.0f, 1.0f, 1.0f, 1.0f};
 		Vector4 afterColor{1.0f, 1.0f, 1.0f, 0.0f};

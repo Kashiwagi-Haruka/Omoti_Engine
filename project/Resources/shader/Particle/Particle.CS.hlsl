@@ -62,6 +62,7 @@ void main(uint3 DTid : SV_DispatchThreadID)
                 planarDirection = float2(1.0f, 0.0f);
             }
             planarDirection = normalize(planarDirection);
+
             float3 emissionRight = gEmitter.emissionRight;
             float3 emissionUp = gEmitter.emissionUp;
             if (length(emissionRight) < 0.0001f)
@@ -80,11 +81,18 @@ void main(uint3 DTid : SV_DispatchThreadID)
             {
                 emissionUp = normalize(emissionUp);
             }
-            float3 randomDirection = normalize((emissionRight * planarDirection.x) + (emissionUp * planarDirection.y));
+
+            float3 randomDirection = normalize(
+                (emissionRight * planarDirection.x) + (emissionUp * planarDirection.y));
+            float3 velocity = randomDirection * gEmitter.emissionSpeed;
+            if (gEmitter.upwardSpeed > 0.0f)
+            {
+                velocity.y = abs(velocity.y) + gEmitter.upwardSpeed;
+            }
 
             gParticles[emitIndex].scale = gEmitter.particleScale;
             gParticles[emitIndex].translate = gEmitter.translate + randomDirection * randomLength;
-            gParticles[emitIndex].velocity = randomDirection * gEmitter.emissionSpeed;
+            gParticles[emitIndex].velocity = velocity;
             gParticles[emitIndex].lifeTime = gEmitter.lifeTime;
             gParticles[emitIndex].currentTime = 0.0f;
             gParticles[emitIndex].beforeColor = gEmitter.beforeColor;
