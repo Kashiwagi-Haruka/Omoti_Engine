@@ -138,12 +138,17 @@ void Adhesion::ApplyBillboardTransform(Primitive* primitive, const Transform& tr
 		return;
 	}
 
-	if (!camera_) {
+	const Camera* activeCamera = camera_;
+	if (!activeCamera) {
+		activeCamera = Object3dCommon::GetInstance()->GetDefaultCamera();
+	}
+
+	if (!activeCamera) {
 		primitive->SetTransform(transform);
 		return;
 	}
 
-	Matrix4x4 billboardMatrix = Function::Inverse(camera_->GetViewMatrix());
+	Matrix4x4 billboardMatrix = Function::Inverse(activeCamera->GetViewMatrix());
 	billboardMatrix.m[3][0] = 0.0f;
 	billboardMatrix.m[3][1] = 0.0f;
 	billboardMatrix.m[3][2] = 0.0f;
@@ -159,23 +164,14 @@ void Adhesion::RefreshComparisonTransform() {
 		return;
 	}
 
-	Transform leftTransform = baseTransform_;
-	leftTransform.translate.x -= 0.7f;
-	leftTransform.translate.y += 1.75f;
-	leftTransform.scale = {kComparisonPlaneScale, kComparisonPlaneScale, kComparisonPlaneScale};
-	ApplyBillboardTransform(preAttributePlane_.get(), leftTransform);
-
-	constexpr float kReactionPlaneScale = 2.0f * kComparisonPlaneScale;
 	Transform reactionTransform = baseTransform_;
 	reactionTransform.translate.y += 1.75f;
-	reactionTransform.scale = {kReactionPlaneScale, kReactionPlaneScale, kReactionPlaneScale};
+	reactionTransform.scale = {
+	    kComparisonPlaneScale,
+	    kComparisonPlaneScale,
+	    kComparisonPlaneScale,
+	};
 	ApplyBillboardTransform(AttributeReactionPlane_.get(), reactionTransform);
-
-	Transform rightTransform = baseTransform_;
-	rightTransform.translate.x += 0.7f;
-	rightTransform.translate.y += 1.75f;
-	rightTransform.scale = {kComparisonPlaneScale, kComparisonPlaneScale, kComparisonPlaneScale};
-	ApplyBillboardTransform(AttributePlane_.get(), rightTransform);
 }
 
 void Adhesion::SetTransform(const Transform& transform) {
