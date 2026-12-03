@@ -83,6 +83,7 @@ enum class ReactionParticle : std::size_t {
 	Slow,
 	FireQuantum,
 	Spread,
+	Melt,
 };
 
 struct ReactionParticleSettings {
@@ -95,13 +96,14 @@ struct ReactionParticleSettings {
 	float speed;
 };
 
-constexpr std::array<ReactionParticleSettings, 5> kReactionParticles{
+constexpr std::array<ReactionParticleSettings, 6> kReactionParticles{
     {
      {"EnemyReaction.Explosion", "Resources/2d/Effect/Exprosion.png", 1, 5.0f, 0.0f, 0.35f, 0.0f},
      {"EnemyReaction.Burn", "Resources/2d/Effect/FireEffect.png", 4, 1.1f, 0.45f, 0.45f, 1.0f},
      {"EnemyReaction.Slow", "Resources/2d/Effect/ImaginaryIceEffect.png", 2, 0.9f, 0.35f, 0.18f, 0.45f},
      {"EnemyReaction.FireQuantum", "Resources/2d/Effect/FireQuantum.png", 8, 1.8f, 0.45f, 0.48f, 6.0f},
      {"EnemyReaction.Spread", "Resources/2d/Effect/WingEffect.png", 14, 1.15f, 0.5f, 0.65f, 9.0f},
+     {"EnemyReaction.Melt", "Resources/2d/Effect/IceFireEffect.png", 6, 0.65f, 0.20f, 0.75f, 2.0f},
      }
 };
 
@@ -148,6 +150,9 @@ void EnemyReactions::ApplyPlayerHit(EnemyManager& manager, BaseEnemy& enemy, int
 			damage = static_cast<int>(std::round(damage * kMeltMultiplier));
 			damagePreviousAttribute = previous;
 
+			constexpr float kMeltSpawnHeight = 0.25f;
+			const Vector3 meltOrigin{position.x, groundY + kMeltSpawnHeight, position.z};
+			EmitReactionParticle(ReactionParticle::Melt, meltOrigin);
 			ShowGroundPulse({position.x, groundY, position.z}, 1.25f, {1.0f, 0.70f, 0.28f, 0.60f});
 		} else {
 			pendingReactions_.push_back({
