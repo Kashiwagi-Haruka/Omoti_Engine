@@ -144,11 +144,25 @@ void HelpDisplay::Open() {
 		Initialize();
 	}
 
+	auto* input = Input::GetInstance();
+	input->SetIsCursorStability(false);
+	input->SetIsCursorVisible(false);
+
+	const Rect cursorRect{
+	    std::clamp(input->GetMouseX(), 0.0f, kScreenWidth - 1.0f),
+	    std::clamp(input->GetMouseY(), 0.0f, kScreenHeight - 1.0f),
+	    30.0f,
+	    30.0f,
+	};
+
+	if (!cursor_) {
+		const auto handle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/Cursor.png");
+		cursor_ = MakeSprite(handle, cursorRect, kWhite);
+	} else {
+		PlaceSprite(*cursor_, cursorRect);
+	}
+
 	isOpen_ = true;
-
-	Input::GetInstance()->SetIsCursorStability(false);
-	Input::GetInstance()->SetIsCursorVisible(true);
-
 	UpdateLayout();
 }
 
@@ -167,6 +181,7 @@ void HelpDisplay::Finalize() {
 	background_.reset();
 	backButton_.reset();
 	detailImage_.reset();
+	cursor_.reset();
 
 	backText_.reset();
 	detailTitle_.reset();
@@ -181,10 +196,8 @@ void HelpDisplay::Finalize() {
 	listScroll_ = 0.0f;
 	detailScroll_ = 0.0f;
 	detailContentHeight_ = 0.0f;
-
-	// フォント・テクスチャ自体は、
-	// エンジンの各Managerが管理する。
 }
+
 
 void HelpDisplay::Update() {
 	if (!initialized_ || !isOpen_) {
@@ -192,42 +205,51 @@ void HelpDisplay::Update() {
 	}
 
 	auto* input = Input::GetInstance();
+	input->SetIsCursorStability(false);
+	input->SetIsCursorVisible(false);
 
-	const Vector2 mouse{input->GetMouseX(), input->GetMouseY()};
+	constexpr float kCursorSpeed = 10.0f;
+	constexpr float kPadScrollSpeed = 8.0f;
 
-	const bool clicked = input->TriggerMouseButton(Input::MouseButton::kLeft);
+	const auto mouseMove = input->GetMouseMove();
+	Vector2 pointer = cursor_->GetPosition();
+	pointer.x += mouseMove.x + input->GetJoyStickLX() * kCursorSpeed;
+	pointer.y += mouseMove.y - input->GetJoyStickLY() * kCursorSpeed;
+	pointer.x = std::clamp(pointer.x, 0.0f, kScreenWidth - 1.0f);
+	pointer.y = std::clamp(pointer.y, 0.0f, kScreenHeight - 1.0f);
+	cursor_->SetPosition(pointer);
+	cursor_->Update();
 
-	if (input->TriggerKey(DIK_ESCAPE) || (clicked && backRect_.Contains(mouse))) {
+	const bool confirmed = input->TriggerMouseButton(Input::MouseButton::kLeft) || input->TriggerButton(Input::PadButton::kButtonA);
+
+	if (input->TriggerKey(DIK_ESCAPE) || (confirmed && backRect_.Contains(pointer))) {
 		Close();
 		return;
 	}
 
-	if (clicked) {
+	if (confirmed) {
 		for (std::size_t i = 0; i < tabs_.size(); ++i) {
-			if (GetTabRect(i).Contains(mouse)) {
+			if (GetTabRect(i).Contains(pointer)) {
 				SelectTab(i);
 				break;
 			}
 		}
 	}
 
-	// Inputのホイール値は生のlZなので、
-	// 標準の1ノッチである120で割る。
 	const float wheel = input->GetMouseWheelDelta() / static_cast<float>(WHEEL_DELTA);
+	const float padScroll = input->GetJoyStickRY() * kPadScrollSpeed;
 
-	if (wheel != 0.0f) {
-		if (listRect_.Contains(mouse)) {
-			listScroll_ = std::clamp(listScroll_ - wheel * kScrollSpeed, 0.0f, GetMaxListScroll());
-		} else if (detailRect_.Contains(mouse)) {
-			detailScroll_ = std::clamp(detailScroll_ - wheel * kScrollSpeed, 0.0f, GetMaxDetailScroll());
-		}
+	if (listRect_.Contains(pointer)) {
+		listScroll_ = std::clamp(listScroll_ - wheel * kScrollSpeed - padScroll, 0.0f, GetMaxListScroll());
+	} else {
+		const float detailWheel = detailRect_.Contains(pointer) ? wheel : 0.0f;
+		detailScroll_ = std::clamp(detailScroll_ - detailWheel * kScrollSpeed - padScroll, 0.0f, GetMaxDetailScroll());
 	}
 
-	if (clicked && listRect_.Contains(mouse) && selectedTab_ < tabs_.size()) {
+	if (confirmed && listRect_.Contains(pointer) && selectedTab_ < tabs_.size()) {
 		const auto& items = tabs_[selectedTab_].items;
-
 		for (std::size_t i = 0; i < items.size(); ++i) {
-			if (GetItemRect(i).Contains(mouse)) {
+			if (GetItemRect(i).Contains(pointer)) {
 				SelectItem(i);
 				break;
 			}
@@ -404,7 +426,6 @@ void HelpDisplay::Draw() {
 		auto& tab = tabs_[i];
 
 		SetClip(rect);
-
 		DrawSprite(*tab.background);
 		tab.titleText->Draw();
 	}
@@ -414,18 +435,14 @@ void HelpDisplay::Draw() {
 
 		for (std::size_t i = 0; i < items.size(); ++i) {
 			const Rect rect = GetItemRect(i);
-
 			const float top = std::max(rect.y, listRect_.y);
-
 			const float bottom = std::min(rect.y + rect.height, listRect_.y + listRect_.height);
 
 			if (bottom <= top) {
 				continue;
 			}
 
-			// 白い画像と見出しを同じ領域で切り抜く。
 			SetClip({listRect_.x, top, listRect_.width, bottom - top});
-
 			DrawSprite(*items[i].background);
 			items[i].titleText->Draw();
 		}
@@ -442,10 +459,8 @@ void HelpDisplay::Draw() {
 		detailText_->Draw();
 	}
 
-	// 次の描画へクリッピングやフォント用PSOを残さない。
 	ResetClip();
-
-	SpriteCommon::GetInstance()->DrawCommon();
+	DrawSprite(*cursor_);
 }
 
 std::unique_ptr<Sprite> HelpDisplay::MakeSprite(uint32_t textureHandle, const Rect& rect, const Vector4& color) {

@@ -1,9 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <FxCompile Include="Resources\shader\FullScreenCopy\CopyImage.PS.hlsl">
-      <Filter>Resources</Filter>
-    </FxCompile>
     <FxCompile Include="Resources\shader\FullScreenCopy\CopyImage.VS.hlsl">
       <Filter>Resources</Filter>
     </FxCompile>
@@ -87,6 +84,9 @@
     </FxCompile>
     <FxCompile Include="Resources\shader\Object3d\PS_Shader\SpecialGaugeEmissive.PS.hlsl">
       <Filter>Resources</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\FullScreenCopy\CopyImage.PS.hlsl">
+      <Filter>Resources\PS</Filter>
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1340,13 +1340,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />
-    <None Include="Resources\shader\FullScreenCopy\CopyImage.hlsli">
-      <Filter>Resources</Filter>
-    </None>
     <None Include="Resources\shader\Particle\Particle.hlsli">
-      <Filter>Resources</Filter>
-    </None>
-    <None Include="Resources\shader\Object3d\Object3d.hlsli">
       <Filter>Resources</Filter>
     </None>
     <None Include="Resources\shader\Sprite\Sprite.hlsli">
@@ -1355,11 +1349,17 @@
     <None Include="Resources\shader\Skybox\Skybox.hlsli">
       <Filter>Resources</Filter>
     </None>
-    <None Include="Resources\shader\Object3d\hlsliCommon\Dissolve.hlsli">
-      <Filter>Resources</Filter>
-    </None>
     <None Include="Resources\shader\Object3d\hlsliCommon\Overlay.hlsli">
       <Filter>Resources</Filter>
+    </None>
+    <None Include="Resources\shader\FullScreenCopy\CopyImage.hlsli">
+      <Filter>Resources\hlsli</Filter>
+    </None>
+    <None Include="Resources\shader\Object3d\hlsliCommon\Dissolve.hlsli">
+      <Filter>Resources\hlsli</Filter>
+    </None>
+    <None Include="Resources\shader\Object3d\Object3d.hlsli">
+      <Filter>Resources\hlsli</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
@@ -1680,6 +1680,12 @@
     </Filter>
     <Filter Include="Engine\Editor\Data\Audio">
       <UniqueIdentifier>{17e5ad5e-cf6b-4790-b360-8dade2520b27}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resources\hlsli">
+      <UniqueIdentifier>{edf6a26d-e1af-47f2-bb78-1d4000bf0a4d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resources\PS">
+      <UniqueIdentifier>{0aaa328f-76d9-4183-ae84-10804903573d}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

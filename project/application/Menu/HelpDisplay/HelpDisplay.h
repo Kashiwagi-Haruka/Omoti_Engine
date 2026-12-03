@@ -74,7 +74,7 @@ private:
 	std::unique_ptr<Sprite> background_;
 	std::unique_ptr<Sprite> backButton_;
 	std::unique_ptr<Sprite> detailImage_;
-
+	std::unique_ptr<Sprite> cursor_;
 	std::unique_ptr<Text> backText_;
 	std::unique_ptr<Text> detailTitle_;
 	std::unique_ptr<Text> detailText_;
@@ -118,4 +118,5 @@ private:
 	static void ResetClip();
 
 	static void DrawSprite(Sprite& sprite);
+
 };
