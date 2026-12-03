@@ -21,14 +21,14 @@ constexpr float kMeltMultiplier = 1.5f;
 constexpr char kWhiteTexture[] = "Resources/2d/white2x2.png";
 
 enum class AreaEffect : unsigned {
-	Spread,
-	QuantumThunder,
-	Knockback,
-	FireBurst,
-	IceThunder,
-	ImaginaryThunder,
+    Spread,
+    QuantumThunder,
+    Knockback,
+    FireBurst,
+    IceThunder,
+    ImaginaryThunder,
+    ImaginaryQuantum,
 };
-
 bool IsPair(Attribute first, Attribute second, Attribute a, Attribute b) { return (first == a && second == b) || (first == b && second == a); }
 
 bool IsLiving(const BaseEnemy& enemy) { return enemy.GetIsAlive() && !enemy.IsDying() && enemy.GetHP() > 0; }
@@ -86,16 +86,19 @@ void EnemyReactions::ApplyPlayerHit(EnemyManager& manager, BaseEnemy& enemy, int
 	if (enemy.AddAdhesionAttribute(applied)) {
 		const Attribute previous = enemy.GetLastReactionPreviousAttribute();
 		const Vector3 position = enemy.GetPosition();
+		const float groundY = position.y - enemy.GetScale().y * 0.5f;
 
 		if (IsPair(previous, applied, Attribute::Fire, Attribute::Ice)) {
 			damage = static_cast<int>(std::round(damage * kMeltMultiplier));
 			damagePreviousAttribute = previous;
+
+			ShowGroundPulse({position.x, groundY, position.z}, 1.25f, {1.0f, 0.70f, 0.28f, 0.60f});
 		} else {
 			pendingReactions_.push_back({
 			    &enemy,
 			    position,
 			    attackerPosition,
-			    position.y - enemy.GetScale().y * 0.5f,
+			    groundY,
 			    previous,
 			    applied,
 			    reactionDamage,
@@ -117,24 +120,25 @@ void EnemyReactions::DealReactionDamage(EnemyManager& manager, BaseEnemy& target
 }
 
 void EnemyReactions::Resolve(EnemyManager& manager) {
-	std::unordered_map<BaseEnemy*, unsigned> appliedEffects;
-	auto claimEffect = [&appliedEffects](BaseEnemy& target, AreaEffect effect) {
-		const unsigned bit = 1u << static_cast<unsigned>(effect);
-		unsigned& mask = appliedEffects[&target];
+	using A = Attribute;
+	using EffectMasks = std::unordered_map<BaseEnemy*, unsigned>;
 
-		if ((mask & bit) != 0) {
-			return false;
-		}
+	EffectMasks sourceEffects;
+	EffectMasks targetEffects;
+	const auto claimEffect = [](EffectMasks& effects, BaseEnemy& enemy, AreaEffect effect) {
+		const unsigned bit = 1u << static_cast<unsigned>(effect);
+		unsigned& mask = effects[&enemy];
+		const bool first = (mask & bit) == 0;
 		mask |= bit;
-		return true;
+		return first;
 	};
 
 	for (const PendingReaction& reaction : pendingReactions_) {
-		using A = Attribute;
+		BaseEnemy& source = *reaction.source;
 		const A previous = reaction.previous;
 		const A applied = reaction.applied;
 		const Vector3& origin = reaction.position;
-		BaseEnemy& source = *reaction.source;
+		const Vector3 ground{origin.x, reaction.groundY, origin.z};
 
 		if (IsPair(previous, applied, A::Fire, A::Imaginary)) {
 			if (IsLiving(source)) {
@@ -147,67 +151,92 @@ void EnemyReactions::Resolve(EnemyManager& manager) {
 			continue;
 		}
 		if (IsPair(previous, applied, A::Imaginary, A::Ice)) {
-			PlaceSlowField({origin.x, reaction.groundY + 0.04f, origin.z});
+			PlaceSlowField({ground.x, ground.y + 0.04f, ground.z});
 			continue;
 		}
 		if (IsPair(previous, applied, A::Imaginary, A::Thunder)) {
-			if (claimEffect(source, AreaEffect::ImaginaryThunder)) {
+			if (claimEffect(sourceEffects, source, AreaEffect::ImaginaryThunder)) {
 				Transform strike{};
 				strike.scale = {0.35f, 8.0f, 0.35f};
-				strike.translate = {origin.x, reaction.groundY + 4.0f, origin.z};
-				ShowLightning(strike);
+				strike.translate = {ground.x, ground.y + 4.0f, ground.z};
+				ShowVisual(Primitive::Cylinder, strike, {0.77f, 0.84f, 1.0f, 0.95f});
 				DealReactionDamage(manager, source, reaction.damage, A::Thunder, A::Imaginary);
 			}
 			continue;
 		}
 		if (IsPair(previous, applied, A::Imaginary, A::Quantum)) {
-			DealReactionDamage(manager, source, reaction.damage, applied, previous);
+			if (claimEffect(sourceEffects, source, AreaEffect::ImaginaryQuantum)) {
+				DealReactionDamage(manager, source, reaction.damage, applied, previous);
+			}
 			continue;
 		}
+		if (IsPair(previous, applied, A::Ice, A::Thunder)) {
+			if (!claimEffect(sourceEffects, source, AreaEffect::IceThunder)) {
+				continue;
+			}
 
-		const Vector3 direction = HorizontalDirection(reaction.attackerPosition, origin);
-		const bool line = IsPair(previous, applied, A::Ice, A::Thunder);
-		if (line) {
+			const Vector3 direction = HorizontalDirection(reaction.attackerPosition, origin);
 			Transform bolt{};
 			bolt.scale = {2.0f * kLineHalfWidth, 2.0f * kLineHalfWidth, kLineLength};
 			bolt.rotate.y = std::atan2(direction.x, direction.z);
 			bolt.translate = origin + direction * (kLineLength * 0.5f);
-			ShowLightning(bolt);
+			ShowVisual(Primitive::Box, bolt, {0.60f, 0.90f, 1.0f, 0.85f});
+
+			for (const auto& ownedEnemy : manager.GetEnemies()) {
+				BaseEnemy& target = *ownedEnemy;
+				if (IsLiving(target) && HitsLightningLine(target, origin, direction) && claimEffect(targetEffects, target, AreaEffect::IceThunder)) {
+					DealReactionDamage(manager, target, reaction.damage, A::Thunder, A::Ice);
+				}
+			}
+			continue;
 		}
+
+		AreaEffect effect;
+		float radius = kAreaRadius;
+		Vector4 color{};
+		if (previous == A::Wind || applied == A::Wind) {
+			effect = AreaEffect::Spread;
+			color = {0.45f, 1.0f, 0.70f, 0.38f};
+		} else if (IsPair(previous, applied, A::Quantum, A::Thunder)) {
+			effect = AreaEffect::QuantumThunder;
+			color = {0.68f, 0.40f, 1.0f, 0.48f};
+		} else if (IsPair(previous, applied, A::Fire, A::Quantum)) {
+			effect = AreaEffect::Knockback;
+			radius = kKnockbackRadius;
+			color = {1.0f, 0.60f, 0.25f, 0.48f};
+		} else if (IsPair(previous, applied, A::Fire, A::Thunder)) {
+			effect = AreaEffect::FireBurst;
+			color = {1.0f, 0.32f, 0.10f, 0.48f};
+		} else {
+			continue;
+		}
+
+		if (!claimEffect(sourceEffects, source, effect)) {
+			continue;
+		}
+		ShowGroundPulse(ground, radius, color);
 
 		for (const auto& ownedEnemy : manager.GetEnemies()) {
 			BaseEnemy& target = *ownedEnemy;
-			if (!IsLiving(target)) {
+			if (&target == &source || !IsLiving(target) || !WithinRadius(target.GetPosition(), origin, radius) || !claimEffect(targetEffects, target, effect)) {
 				continue;
 			}
 
-			if (line) {
-				if (HitsLightningLine(target, origin, direction) && claimEffect(target, AreaEffect::IceThunder)) {
-					DealReactionDamage(manager, target, reaction.damage, A::Thunder, A::Ice);
-				}
-				continue;
-			}
-
-			if (&target == &source || !WithinRadius(target.GetPosition(), origin, kAreaRadius)) {
-				continue;
-			}
-
-			if (previous == A::Wind || applied == A::Wind) {
-				if (claimEffect(target, AreaEffect::Spread)) {
-					target.SetSpreadAttribute(previous == A::Wind ? applied : previous);
-				}
-			} else if (IsPair(previous, applied, A::Quantum, A::Thunder)) {
-				if (claimEffect(target, AreaEffect::QuantumThunder)) {
-					DealReactionDamage(manager, target, reaction.damage, applied, previous);
-				}
-			} else if (IsPair(previous, applied, A::Fire, A::Quantum)) {
-				if (WithinRadius(target.GetPosition(), origin, kKnockbackRadius) && claimEffect(target, AreaEffect::Knockback)) {
-					target.ApplyReactionKnockback(origin);
-				}
-			} else if (IsPair(previous, applied, A::Fire, A::Thunder)) {
-				if (claimEffect(target, AreaEffect::FireBurst)) {
-					DealReactionDamage(manager, target, reaction.damage, A::Fire);
-				}
+			switch (effect) {
+			case AreaEffect::Spread:
+				target.SetSpreadAttribute(previous == A::Wind ? applied : previous);
+				break;
+			case AreaEffect::QuantumThunder:
+				DealReactionDamage(manager, target, reaction.damage, applied, previous);
+				break;
+			case AreaEffect::Knockback:
+				target.ApplyReactionKnockback(origin);
+				break;
+			case AreaEffect::FireBurst:
+				DealReactionDamage(manager, target, reaction.damage, A::Fire);
+				break;
+			default:
+				break;
 			}
 		}
 	}
@@ -217,35 +246,45 @@ void EnemyReactions::Resolve(EnemyManager& manager) {
 
 void EnemyReactions::PlaceSlowField(const Vector3& center) {
 	for (const auto& field : slowFields_) {
-		if (field.visual && WithinRadius(field.center, center, 0.1f)) {
+		if (field.visual && std::abs(field.center.y - center.y) <= 0.1f && WithinRadius(field.center, center, 0.1f)) {
 			return;
 		}
 	}
 
 	SlowField& field = slowFields_[nextSlowField_];
 	if (!field.visual) {
-		field.visual = MakeVisual(Primitive::Circle, {0.55f, 0.35f, 1.0f, 0.35f});
+		field.visual = MakeVisual(Primitive::Cylinder, {0.55f, 0.35f, 1.0f, 0.35f});
 	}
 	field.center = center;
 	nextSlowField_ = (nextSlowField_ + 1) % slowFields_.size();
 }
 
-void EnemyReactions::ShowLightning(const Transform& transform) {
-	auto available = std::find_if(lightningVisuals_.begin(), lightningVisuals_.end(), [](const LightningVisual& bolt) { return bolt.seconds <= 0.0f; });
+void EnemyReactions::ShowVisual(Primitive::PrimitiveName shape, const Transform& transform, const Vector4& color) {
+	auto available = std::find_if(timedVisuals_.begin(), timedVisuals_.end(), [shape](const TimedVisual& entry) { return entry.seconds <= 0.0f && entry.shape == shape; });
 
-	if (available == lightningVisuals_.end()) {
-		lightningVisuals_.push_back({});
-		available = lightningVisuals_.end() - 1;
-		available->visual = MakeVisual(Primitive::Box, {0.73f, 0.85f, 1.0f, 0.9f});
+	if (available == timedVisuals_.end()) {
+		timedVisuals_.emplace_back();
+		available = timedVisuals_.end() - 1;
+		available->shape = shape;
+		available->visual = MakeVisual(shape, color);
 	}
 
 	available->seconds = kLightningSeconds;
 	available->transform = transform;
+	available->color = color;
+}
+
+void EnemyReactions::ShowGroundPulse(const Vector3& ground, float radius, const Vector4& color) {
+	Transform pulse{};
+	pulse.scale = {2.0f * radius, 2.0f * radius, 1.0f};
+	pulse.rotate.x = std::numbers::pi_v<float> * 0.5f;
+	pulse.translate = {ground.x, ground.y + 0.08f, ground.z};
+	ShowVisual(Primitive::Circle, pulse, color);
 }
 
 void EnemyReactions::Update(EnemyManager& manager, float deltaTime) {
-	for (auto& bolt : lightningVisuals_) {
-		bolt.seconds = std::max(0.0f, bolt.seconds - deltaTime);
+	for (auto& entry : timedVisuals_) {
+		entry.seconds = std::max(0.0f, entry.seconds - deltaTime);
 	}
 
 	for (const auto& ownedEnemy : manager.GetEnemies()) {
@@ -264,6 +303,9 @@ void EnemyReactions::Update(EnemyManager& manager, float deltaTime) {
 		const int ticks = enemy.AdvanceReactionBurn(deltaTime);
 		for (int tick = 0; tick < ticks && IsLiving(enemy); ++tick) {
 			DealReactionDamage(manager, enemy, enemy.GetReactionBurnDamage(), Attribute::Fire, Attribute::Imaginary);
+		}
+		if (ticks > 0) {
+			ShowGroundPulse({position.x, feetY, position.z}, 0.9f, {1.0f, 0.40f, 0.12f, 0.62f});
 		}
 	}
 }
@@ -284,16 +326,29 @@ void EnemyReactions::Draw(Camera* camera) {
 		}
 
 		Transform transform{};
-		transform.scale = {2.0f * kSlowRadius, 2.0f * kSlowRadius, 1.0f};
-		transform.rotate.x = std::numbers::pi_v<float> * 0.5f;
+		transform.scale = {2.0f * kSlowRadius, 0.06f, 2.0f * kSlowRadius};
 		transform.translate = field.center;
 		DrawVisual(*field.visual, camera, transform);
 	}
 
-	for (const auto& bolt : lightningVisuals_) {
-		if (bolt.seconds > 0.0f) {
-			DrawVisual(*bolt.visual, camera, bolt.transform);
+	for (const auto& entry : timedVisuals_) {
+		if (entry.seconds <= 0.0f) {
+			continue;
 		}
+
+		const float remaining = entry.seconds / kLightningSeconds;
+		Vector4 color = entry.color;
+		color.w *= remaining;
+
+		Transform transform = entry.transform;
+		if (entry.shape == Primitive::Circle) {
+			const float expansion = 1.0f - 0.30f * remaining;
+			transform.scale.x *= expansion;
+			transform.scale.y *= expansion;
+		}
+
+		entry.visual->SetColor(color);
+		DrawVisual(*entry.visual, camera, transform);
 	}
 
 	common->SetBlendMode(previousBlendMode);
@@ -304,7 +359,7 @@ void EnemyReactions::Clear() {
 	DiscardPending();
 	slowFields_ = {};
 	nextSlowField_ = 0;
-	lightningVisuals_.clear();
+	timedVisuals_.clear();
 }
 
 void EnemyReactions::DiscardPending() { pendingReactions_.clear(); }
