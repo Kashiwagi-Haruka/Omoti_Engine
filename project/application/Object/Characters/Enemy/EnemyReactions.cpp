@@ -106,22 +106,30 @@ constexpr std::array<ReactionParticleSettings, 5> kReactionParticles{
 };
 
 void EmitReactionParticle(ReactionParticle kind, const Vector3& position) {
+	constexpr float kSizeMultiplier = 2.0f;
+	constexpr float kMinimumRiseSpeed = 0.75f;
+	constexpr float kRiseSpeedRatio = 0.5f;
+
 	const auto& effect = kReactionParticles[static_cast<std::size_t>(kind)];
 	auto* particles = ParticleManager::GetInstance();
 	TextureManager::GetInstance()->LoadTextureName(effect.texture);
 	particles->CreateParticleGroupIfMissing(effect.group, effect.texture);
 
+	const float size = effect.size * kSizeMultiplier;
 	Transform transform{};
 	transform.translate = position;
-	transform.scale = {effect.size, effect.size, 1.0f};
+	transform.scale = {size, size, 1.0f};
 
 	const float radius = effect.spawnRadius;
 	const AABB area{
 	    {-radius, -radius, -radius},
         {radius,  radius,  radius }
     };
+
+	const float riseSpeed = std::max(kMinimumRiseSpeed, effect.speed * kRiseSpeedRatio);
 	particles->Emit(
-	    effect.group, transform, effect.count, {0.0f, 0.0f, 0.0f}, area, effect.lifetime, {1.0f, 1.0f, 1.0f, 1.0f}, {1.0f, 1.0f, 1.0f, 0.0f}, 2.0f * std::numbers::pi_v<float>, effect.speed);
+	    effect.group, transform, effect.count, {0.0f, 0.0f, 0.0f}, area, effect.lifetime, {1.0f, 1.0f, 1.0f, 1.0f}, {1.0f, 1.0f, 1.0f, 0.0f}, 2.0f * std::numbers::pi_v<float>, effect.speed,
+	    riseSpeed);
 }
 } // namespace
 
@@ -355,6 +363,8 @@ void EnemyReactions::ShowLightningStrike(const Vector3& ground) {
 }
 
 void EnemyReactions::DrawVisual(CameraVisuals& visuals, VisualKind kind, Camera* camera, const Transform& transform, const Vector4& color) {
+	constexpr float kSizeMultiplier = 2.0f;
+
 	auto& primitive = visuals[camera];
 	if (!primitive) {
 		auto shape = Primitive::Plane;
@@ -372,8 +382,20 @@ void EnemyReactions::DrawVisual(CameraVisuals& visuals, VisualKind kind, Camera*
 		primitive->SetEnableLighting(false);
 	}
 
+	Transform visualTransform = transform;
+	visualTransform.scale.x *= kSizeMultiplier;
+	visualTransform.scale.y *= kSizeMultiplier;
+
+	const float halfLengthIncrease = (visualTransform.scale.y - transform.scale.y) * 0.5f;
+	if (kind == VisualKind::LightningStrike) {
+		visualTransform.translate.y += halfLengthIncrease;
+	} else if (kind == VisualKind::LightningLine) {
+		visualTransform.translate.x += std::sin(transform.rotate.y) * halfLengthIncrease;
+		visualTransform.translate.z += std::cos(transform.rotate.y) * halfLengthIncrease;
+	}
+
 	primitive->SetCamera(camera);
-	primitive->SetTransform(transform);
+	primitive->SetTransform(visualTransform);
 	primitive->SetColor(color);
 	primitive->Update();
 	primitive->Draw();

@@ -235,7 +235,7 @@ void ParticleManager::Draw(const std::string& name, Camera* camera) {
 
 void ParticleManager::Emit(
     const std::string& name, const Transform& transform, uint32_t count, const Vector3& accel, const AABB& area, float life, const Vector4& beforeColor, const Vector4& afterColor, float emissionAngle,
-    float emissionSpeed) {
+    float emissionSpeed, float upwardSpeed) {
 	if (!isParticleInitialized_) {
 		InitializeParticlesByCompute();
 	}
@@ -243,6 +243,7 @@ void ParticleManager::Emit(
 	if (!emitterData_ || !perFrameData_ || !updateEmitterData_) {
 		return;
 	}
+
 	auto group = particleGroups.find(name);
 	if (group == particleGroups.end()) {
 		return;
@@ -253,6 +254,7 @@ void ParticleManager::Emit(
 	emitterData_->count = std::min(count, kMaxParticles_);
 	emitterData_->lifeTime = std::max(life, dxCommon_->GetDeltaTime());
 	emitterData_->acceleration = accel;
+	emitterData_->upwardSpeed = upwardSpeed;
 	emitterData_->particleScale = transform.scale;
 	emitterData_->beforeColor = beforeColor;
 	emitterData_->afterColor = afterColor;
@@ -261,13 +263,13 @@ void ParticleManager::Emit(
 	emitterData_->groupId = group->second.groupId;
 	emitterData_->emissionRight = {1.0f, 0.0f, 0.0f};
 	emitterData_->emissionUp = {0.0f, 1.0f, 0.0f};
+
 	if (camera_) {
 		Matrix4x4 billboardMatrix = Function::Inverse(camera_->GetViewMatrix());
 		emitterData_->emissionRight = {billboardMatrix.m[0][0], billboardMatrix.m[0][1], billboardMatrix.m[0][2]};
 		emitterData_->emissionUp = {billboardMatrix.m[1][0], billboardMatrix.m[1][1], billboardMatrix.m[1][2]};
 	}
 	emitterData_->emit = 1;
-
 
 	perFrameData_->time = 0.0f;
 	perFrameData_->deltaTime = dxCommon_->GetDeltaTime();
@@ -282,7 +284,6 @@ void ParticleManager::Emit(
 		barrier.Transition.pResource = particleResource_.Get();
 		barrier.Transition.StateBefore = particleResourceState_;
 		barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
-		barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
 		dxCommon_->GetCommandList()->ResourceBarrier(1, &barrier);
 		particleResourceState_ = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
 	}
@@ -293,7 +294,6 @@ void ParticleManager::Emit(
 		barrier.Transition.pResource = freeListIndexResource_.Get();
 		barrier.Transition.StateBefore = freeListIndexResourceState_;
 		barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
-		barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
 		dxCommon_->GetCommandList()->ResourceBarrier(1, &barrier);
 		freeListIndexResourceState_ = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
 	}
@@ -304,7 +304,6 @@ void ParticleManager::Emit(
 		barrier.Transition.pResource = freeListResource_.Get();
 		barrier.Transition.StateBefore = freeListResourceState_;
 		barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
-		barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
 		dxCommon_->GetCommandList()->ResourceBarrier(1, &barrier);
 		freeListResourceState_ = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
 	}
@@ -326,7 +325,6 @@ void ParticleManager::Emit(
 	uavBarriers[2].Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
 	uavBarriers[2].UAV.pResource = freeListResource_.Get();
 	dxCommon_->GetCommandList()->ResourceBarrier(3, uavBarriers);
-
 }
 
 void ParticleManager::Finalize() {

@@ -165,9 +165,10 @@ void Adhesion::RefreshComparisonTransform() {
 	leftTransform.scale = {kComparisonPlaneScale, kComparisonPlaneScale, kComparisonPlaneScale};
 	ApplyBillboardTransform(preAttributePlane_.get(), leftTransform);
 
+	constexpr float kReactionPlaneScale = 2.0f * kComparisonPlaneScale;
 	Transform reactionTransform = baseTransform_;
 	reactionTransform.translate.y += 1.75f;
-	reactionTransform.scale = {kComparisonPlaneScale, kComparisonPlaneScale, kComparisonPlaneScale};
+	reactionTransform.scale = {kReactionPlaneScale, kReactionPlaneScale, kReactionPlaneScale};
 	ApplyBillboardTransform(AttributeReactionPlane_.get(), reactionTransform);
 
 	Transform rightTransform = baseTransform_;
