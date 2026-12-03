@@ -6,7 +6,7 @@
 #include "Vector3.h"
 
 namespace {
-constexpr char kTexturePath[] = "Resources/2d/Effect/freezingEffect[.png";
+constexpr char kTexturePath[] = "Resources/2d/Effect/freezingEffect.png";
 constexpr float kIntervalSeconds = 0.12f;
 constexpr float kLifetimeSeconds = 0.54f;
 constexpr float kRiseSpeed = 3.0f;
