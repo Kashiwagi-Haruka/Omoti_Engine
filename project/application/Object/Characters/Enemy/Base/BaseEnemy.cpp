@@ -106,7 +106,7 @@ void BaseEnemy::SetCamera(Camera* camera) {
 	lockOnEnemy_->SetCamera(camera);
 	enemyAttack_->SetCamera(camera);
 }
-
+void BaseEnemy::SetHPBarVerticalOffset(float offset) { hpBar_->SetVerticalOffset(offset); }
 void BaseEnemy::SetPosition(const Vector3& position) {
 	if (IsReactionFrozen() && !isDying_) {
 		return;

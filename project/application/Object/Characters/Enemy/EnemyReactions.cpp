@@ -3,6 +3,9 @@
 #include "Function.h"
 #include "EnemyManager.h"
 #include "Object3d/Object3dCommon.h"
+#include "Camera.h"
+#include "TextureManager.h"
+#include "ParticleManager.h"
 
 #include <algorithm>
 #include <cmath>
@@ -69,11 +72,56 @@ std::unique_ptr<Primitive> MakeVisual(Primitive::PrimitiveName shape, const Vect
 	return visual;
 }
 
-void DrawVisual(Primitive& visual, Camera* camera, const Transform& transform) {
-	visual.SetCamera(camera);
-	visual.SetTransform(transform);
-	visual.Update();
-	visual.Draw();
+constexpr char kThunderTexture[] = "Resources/2d/Effect/ThunderEffect.png";
+constexpr char kIceFieldTexture[] = "Resources/2d/Effect/ImaginaryIceField.png";
+constexpr float kHalfPi = std::numbers::pi_v<float> * 0.5f;
+constexpr float kSlowParticleInterval = 0.12f;
+
+enum class ReactionParticle : std::size_t {
+	Explosion,
+	Burn,
+	Slow,
+	FireQuantum,
+	Spread,
+};
+
+struct ReactionParticleSettings {
+	const char* group;
+	const char* texture;
+	unsigned count;
+	float size;
+	float spawnRadius;
+	float lifetime;
+	float speed;
+};
+
+constexpr std::array<ReactionParticleSettings, 5> kReactionParticles{
+    {
+     {"EnemyReaction.Explosion", "Resources/2d/Effect/Exprosion.png", 1, 5.0f, 0.0f, 0.35f, 0.0f},
+     {"EnemyReaction.Burn", "Resources/2d/Effect/FireEffect.png", 4, 1.1f, 0.45f, 0.45f, 1.0f},
+     {"EnemyReaction.Slow", "Resources/2d/Effect/ImaginaryIceEffect.png", 2, 0.9f, 0.35f, 0.18f, 0.45f},
+     {"EnemyReaction.FireQuantum", "Resources/2d/Effect/FireQuantum.png", 8, 1.8f, 0.45f, 0.48f, 6.0f},
+     {"EnemyReaction.Spread", "Resources/2d/Effect/WingEffect.png", 14, 1.15f, 0.5f, 0.65f, 9.0f},
+     }
+};
+
+void EmitReactionParticle(ReactionParticle kind, const Vector3& position) {
+	const auto& effect = kReactionParticles[static_cast<std::size_t>(kind)];
+	auto* particles = ParticleManager::GetInstance();
+	TextureManager::GetInstance()->LoadTextureName(effect.texture);
+	particles->CreateParticleGroupIfMissing(effect.group, effect.texture);
+
+	Transform transform{};
+	transform.translate = position;
+	transform.scale = {effect.size, effect.size, 1.0f};
+
+	const float radius = effect.spawnRadius;
+	const AABB area{
+	    {-radius, -radius, -radius},
+        {radius,  radius,  radius }
+    };
+	particles->Emit(
+	    effect.group, transform, effect.count, {0.0f, 0.0f, 0.0f}, area, effect.lifetime, {1.0f, 1.0f, 1.0f, 1.0f}, {1.0f, 1.0f, 1.0f, 0.0f}, 2.0f * std::numbers::pi_v<float>, effect.speed);
 }
 } // namespace
 
@@ -146,30 +194,32 @@ void EnemyReactions::Resolve(EnemyManager& manager) {
 			}
 			continue;
 		}
+
 		if (IsPair(previous, applied, A::Quantum, A::Ice)) {
 			source.FreezeFromReaction();
 			continue;
 		}
+
 		if (IsPair(previous, applied, A::Imaginary, A::Ice)) {
 			PlaceSlowField({ground.x, ground.y + 0.04f, ground.z});
 			continue;
 		}
+
 		if (IsPair(previous, applied, A::Imaginary, A::Thunder)) {
 			if (claimEffect(sourceEffects, source, AreaEffect::ImaginaryThunder)) {
-				Transform strike{};
-				strike.scale = {0.35f, 8.0f, 0.35f};
-				strike.translate = {ground.x, ground.y + 4.0f, ground.z};
-				ShowVisual(Primitive::Cylinder, strike, {0.77f, 0.84f, 1.0f, 0.95f});
+				ShowLightningStrike(ground);
 				DealReactionDamage(manager, source, reaction.damage, A::Thunder, A::Imaginary);
 			}
 			continue;
 		}
+
 		if (IsPair(previous, applied, A::Imaginary, A::Quantum)) {
 			if (claimEffect(sourceEffects, source, AreaEffect::ImaginaryQuantum)) {
 				DealReactionDamage(manager, source, reaction.damage, applied, previous);
 			}
 			continue;
 		}
+
 		if (IsPair(previous, applied, A::Ice, A::Thunder)) {
 			if (!claimEffect(sourceEffects, source, AreaEffect::IceThunder)) {
 				continue;
@@ -177,10 +227,10 @@ void EnemyReactions::Resolve(EnemyManager& manager) {
 
 			const Vector3 direction = HorizontalDirection(reaction.attackerPosition, origin);
 			Transform bolt{};
-			bolt.scale = {2.0f * kLineHalfWidth, 2.0f * kLineHalfWidth, kLineLength};
-			bolt.rotate.y = std::atan2(direction.x, direction.z);
+			bolt.scale = {2.0f * kLineHalfWidth, kLineLength, 1.0f};
+			bolt.rotate = {-kHalfPi, std::atan2(direction.x, direction.z), 0.0f};
 			bolt.translate = origin + direction * (kLineLength * 0.5f);
-			ShowVisual(Primitive::Box, bolt, {0.60f, 0.90f, 1.0f, 0.85f});
+			ShowVisual(VisualKind::LightningLine, bolt, {1.0f, 1.0f, 1.0f, 1.0f});
 
 			for (const auto& ownedEnemy : manager.GetEnemies()) {
 				BaseEnemy& target = *ownedEnemy;
@@ -193,20 +243,15 @@ void EnemyReactions::Resolve(EnemyManager& manager) {
 
 		AreaEffect effect;
 		float radius = kAreaRadius;
-		Vector4 color{};
 		if (previous == A::Wind || applied == A::Wind) {
 			effect = AreaEffect::Spread;
-			color = {0.45f, 1.0f, 0.70f, 0.38f};
 		} else if (IsPair(previous, applied, A::Quantum, A::Thunder)) {
 			effect = AreaEffect::QuantumThunder;
-			color = {0.68f, 0.40f, 1.0f, 0.48f};
 		} else if (IsPair(previous, applied, A::Fire, A::Quantum)) {
 			effect = AreaEffect::Knockback;
 			radius = kKnockbackRadius;
-			color = {1.0f, 0.60f, 0.25f, 0.48f};
 		} else if (IsPair(previous, applied, A::Fire, A::Thunder)) {
 			effect = AreaEffect::FireBurst;
-			color = {1.0f, 0.32f, 0.10f, 0.48f};
 		} else {
 			continue;
 		}
@@ -214,7 +259,23 @@ void EnemyReactions::Resolve(EnemyManager& manager) {
 		if (!claimEffect(sourceEffects, source, effect)) {
 			continue;
 		}
-		ShowGroundPulse(ground, radius, color);
+
+		switch (effect) {
+		case AreaEffect::Spread:
+			EmitReactionParticle(ReactionParticle::Spread, origin);
+			break;
+		case AreaEffect::QuantumThunder:
+			ShowLightningStrike(ground);
+			break;
+		case AreaEffect::Knockback:
+			EmitReactionParticle(ReactionParticle::FireQuantum, origin);
+			break;
+		case AreaEffect::FireBurst:
+			EmitReactionParticle(ReactionParticle::Explosion, origin);
+			break;
+		default:
+			break;
+		}
 
 		for (const auto& ownedEnemy : manager.GetEnemies()) {
 			BaseEnemy& target = *ownedEnemy;
@@ -226,9 +287,13 @@ void EnemyReactions::Resolve(EnemyManager& manager) {
 			case AreaEffect::Spread:
 				target.SetSpreadAttribute(previous == A::Wind ? applied : previous);
 				break;
-			case AreaEffect::QuantumThunder:
+			case AreaEffect::QuantumThunder: {
+				Vector3 targetGround = target.GetPosition();
+				targetGround.y -= target.GetScale().y * 0.5f;
+				ShowLightningStrike(targetGround);
 				DealReactionDamage(manager, target, reaction.damage, applied, previous);
 				break;
+			}
 			case AreaEffect::Knockback:
 				target.ApplyReactionKnockback(origin);
 				break;
@@ -243,30 +308,30 @@ void EnemyReactions::Resolve(EnemyManager& manager) {
 
 	DiscardPending();
 }
-
 void EnemyReactions::PlaceSlowField(const Vector3& center) {
 	for (const auto& field : slowFields_) {
-		if (field.visual && std::abs(field.center.y - center.y) <= 0.1f && WithinRadius(field.center, center, 0.1f)) {
+		if (field.active && std::abs(field.center.y - center.y) <= 0.1f && WithinRadius(field.center, center, 0.1f)) {
 			return;
 		}
 	}
 
 	SlowField& field = slowFields_[nextSlowField_];
-	if (!field.visual) {
-		field.visual = MakeVisual(Primitive::Cylinder, {0.55f, 0.35f, 1.0f, 0.35f});
-	}
 	field.center = center;
+	field.active = true;
 	nextSlowField_ = (nextSlowField_ + 1) % slowFields_.size();
 }
+EnemyReactions::TimedVisual::TimedVisual() = default;
 
-void EnemyReactions::ShowVisual(Primitive::PrimitiveName shape, const Transform& transform, const Vector4& color) {
-	auto available = std::find_if(timedVisuals_.begin(), timedVisuals_.end(), [shape](const TimedVisual& entry) { return entry.seconds <= 0.0f && entry.shape == shape; });
+EnemyReactions::TimedVisual::TimedVisual(EnemyReactions::TimedVisual&&) = default;
+
+EnemyReactions::TimedVisual& EnemyReactions::TimedVisual::operator=(EnemyReactions::TimedVisual&&) = default;
+void EnemyReactions::ShowVisual(VisualKind kind, const Transform& transform, const Vector4& color) {
+	auto available = std::find_if(timedVisuals_.begin(), timedVisuals_.end(), [kind](const TimedVisual& entry) { return entry.seconds <= 0.0f && entry.kind == kind; });
 
 	if (available == timedVisuals_.end()) {
 		timedVisuals_.emplace_back();
 		available = timedVisuals_.end() - 1;
-		available->shape = shape;
-		available->visual = MakeVisual(shape, color);
+		available->kind = kind;
 	}
 
 	available->seconds = kLightningSeconds;
@@ -277,14 +342,52 @@ void EnemyReactions::ShowVisual(Primitive::PrimitiveName shape, const Transform&
 void EnemyReactions::ShowGroundPulse(const Vector3& ground, float radius, const Vector4& color) {
 	Transform pulse{};
 	pulse.scale = {2.0f * radius, 2.0f * radius, 1.0f};
-	pulse.rotate.x = std::numbers::pi_v<float> * 0.5f;
+	pulse.rotate.x = kHalfPi;
 	pulse.translate = {ground.x, ground.y + 0.08f, ground.z};
-	ShowVisual(Primitive::Circle, pulse, color);
+	ShowVisual(VisualKind::GroundPulse, pulse, color);
+}
+
+void EnemyReactions::ShowLightningStrike(const Vector3& ground) {
+	Transform strike{};
+	strike.scale = {3.2f, 8.0f, 1.0f};
+	strike.translate = {ground.x, ground.y + 4.0f, ground.z};
+	ShowVisual(VisualKind::LightningStrike, strike, {1.0f, 1.0f, 1.0f, 1.0f});
+}
+
+void EnemyReactions::DrawVisual(CameraVisuals& visuals, VisualKind kind, Camera* camera, const Transform& transform, const Vector4& color) {
+	auto& primitive = visuals[camera];
+	if (!primitive) {
+		auto shape = Primitive::Plane;
+		const char* texture = kThunderTexture;
+
+		if (kind == VisualKind::SlowField) {
+			texture = kIceFieldTexture;
+		} else if (kind == VisualKind::GroundPulse) {
+			shape = Primitive::Circle;
+			texture = kWhiteTexture;
+		}
+
+		primitive = std::make_unique<Primitive>();
+		primitive->Initialize(shape, texture);
+		primitive->SetEnableLighting(false);
+	}
+
+	primitive->SetCamera(camera);
+	primitive->SetTransform(transform);
+	primitive->SetColor(color);
+	primitive->Update();
+	primitive->Draw();
 }
 
 void EnemyReactions::Update(EnemyManager& manager, float deltaTime) {
 	for (auto& entry : timedVisuals_) {
 		entry.seconds = std::max(0.0f, entry.seconds - deltaTime);
+	}
+
+	slowParticleTimer_ -= deltaTime;
+	const bool emitSlowParticles = slowParticleTimer_ <= 0.0f;
+	if (emitSlowParticles) {
+		slowParticleTimer_ = kSlowParticleInterval;
 	}
 
 	for (const auto& ownedEnemy : manager.GetEnemies()) {
@@ -296,16 +399,22 @@ void EnemyReactions::Update(EnemyManager& manager, float deltaTime) {
 		const Vector3 position = enemy.GetPosition();
 		const float feetY = position.y - enemy.GetScale().y * 0.5f;
 		const bool inField = std::any_of(slowFields_.begin(), slowFields_.end(), [&](const SlowField& field) {
-			return field.visual && std::abs(feetY - field.center.y) <= 1.0f && WithinRadius(position, field.center, kSlowRadius);
+			return field.active && std::abs(feetY - field.center.y) <= 1.0f && WithinRadius(position, field.center, kSlowRadius);
 		});
+
 		enemy.SetReactionMoveRate(inField ? kSlowRate : 1.0f);
+		if (inField && emitSlowParticles) {
+			const Vector3 effectPosition{position.x, (position.y + feetY) * 0.5f, position.z};
+			EmitReactionParticle(ReactionParticle::Slow, effectPosition);
+		}
 
 		const int ticks = enemy.AdvanceReactionBurn(deltaTime);
 		for (int tick = 0; tick < ticks && IsLiving(enemy); ++tick) {
 			DealReactionDamage(manager, enemy, enemy.GetReactionBurnDamage(), Attribute::Fire, Attribute::Imaginary);
 		}
+
 		if (ticks > 0) {
-			ShowGroundPulse({position.x, feetY, position.z}, 0.9f, {1.0f, 0.40f, 0.12f, 0.62f});
+			EmitReactionParticle(ReactionParticle::Burn, position);
 		}
 	}
 }
@@ -320,18 +429,20 @@ void EnemyReactions::Draw(Camera* camera) {
 	common->SetBlendMode(BlendMode::kBlendModeAlpha);
 	common->DrawCommon(Object3dCommon::DrawCommonType::NoCullDepth);
 
-	for (const auto& field : slowFields_) {
-		if (!field.visual) {
+	for (auto& field : slowFields_) {
+		if (!field.active) {
 			continue;
 		}
 
 		Transform transform{};
-		transform.scale = {2.0f * kSlowRadius, 0.06f, 2.0f * kSlowRadius};
+		transform.scale = {2.0f * kSlowRadius, 2.0f * kSlowRadius, 1.0f};
+		transform.rotate.x = kHalfPi;
 		transform.translate = field.center;
-		DrawVisual(*field.visual, camera, transform);
+		DrawVisual(field.visuals, VisualKind::SlowField, camera, transform, {1.0f, 1.0f, 1.0f, 0.85f});
 	}
 
-	for (const auto& entry : timedVisuals_) {
+	const Matrix4x4 cameraWorld = Function::Inverse(camera->GetViewMatrix());
+	for (auto& entry : timedVisuals_) {
 		if (entry.seconds <= 0.0f) {
 			continue;
 		}
@@ -341,14 +452,20 @@ void EnemyReactions::Draw(Camera* camera) {
 		color.w *= remaining;
 
 		Transform transform = entry.transform;
-		if (entry.shape == Primitive::Circle) {
+		if (entry.kind == VisualKind::GroundPulse) {
 			const float expansion = 1.0f - 0.30f * remaining;
 			transform.scale.x *= expansion;
 			transform.scale.y *= expansion;
+		} else if (entry.kind == VisualKind::LightningStrike) {
+			transform.rotate.y = std::atan2(-cameraWorld.m[0][2], cameraWorld.m[0][0]);
 		}
 
-		entry.visual->SetColor(color);
-		DrawVisual(*entry.visual, camera, transform);
+		DrawVisual(entry.visuals, entry.kind, camera, transform, color);
+	}
+
+	auto* particles = ParticleManager::GetInstance();
+	for (const auto& effect : kReactionParticles) {
+		particles->Draw(effect.group, camera);
 	}
 
 	common->SetBlendMode(previousBlendMode);
@@ -360,6 +477,7 @@ void EnemyReactions::Clear() {
 	slowFields_ = {};
 	nextSlowField_ = 0;
 	timedVisuals_.clear();
+	slowParticleTimer_ = 0.0f;
 }
 
 void EnemyReactions::DiscardPending() { pendingReactions_.clear(); }

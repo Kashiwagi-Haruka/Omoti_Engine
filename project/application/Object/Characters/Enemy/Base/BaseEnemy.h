@@ -73,6 +73,7 @@ public:
 
 	void SetReactionMoveRate(float rate) { reactionMoveRate_ = rate; }
 	void ApplyReactionKnockback(const Vector3& origin);
+	void SetHPBarVerticalOffset(float offset);
 
 protected:
 	BaseEnemy(std::string modelName, const Vector3& initialScale);

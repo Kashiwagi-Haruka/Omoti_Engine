@@ -8,6 +8,7 @@
 #include <array>
 #include <cstddef>
 #include <memory>
+#include <unordered_map>
 #include <vector>
 
 class BaseEnemy;
@@ -25,6 +26,15 @@ public:
 	void DiscardPending();
 
 private:
+	enum class VisualKind {
+		GroundPulse,
+		LightningStrike,
+		LightningLine,
+		SlowField,
+	};
+
+	using CameraVisuals = std::unordered_map<Camera*, std::unique_ptr<Primitive>>;
+
 	struct PendingReaction {
 		BaseEnemy* source;
 		Vector3 position;
@@ -37,24 +47,35 @@ private:
 
 	struct SlowField {
 		Vector3 center{};
-		std::unique_ptr<Primitive> visual;
+		bool active = false;
+		CameraVisuals visuals;
 	};
 
 	struct TimedVisual {
+		TimedVisual();
+
+		TimedVisual(const TimedVisual&) = delete;
+		TimedVisual& operator=(const TimedVisual&) = delete;
+
+		TimedVisual(TimedVisual&&);
+		TimedVisual& operator=(TimedVisual&&);
+
 		float seconds = 0.0f;
-		Primitive::PrimitiveName shape{};
+		VisualKind kind{};
 		Transform transform{};
 		Vector4 color{};
-		std::unique_ptr<Primitive> visual;
+		CameraVisuals visuals;
 	};
-
 	void PlaceSlowField(const Vector3& center);
-	void ShowVisual(Primitive::PrimitiveName shape, const Transform& transform, const Vector4& color);
+	void ShowVisual(VisualKind kind, const Transform& transform, const Vector4& color);
 	void ShowGroundPulse(const Vector3& ground, float radius, const Vector4& color);
+	void ShowLightningStrike(const Vector3& ground);
+	void DrawVisual(CameraVisuals& visuals, VisualKind kind, Camera* camera, const Transform& transform, const Vector4& color);
 	void DealReactionDamage(EnemyManager& manager, BaseEnemy& target, int damage, Attribute applied, Attribute previous = Attribute::None);
 
 	std::vector<PendingReaction> pendingReactions_;
 	std::array<SlowField, 5> slowFields_{};
 	std::size_t nextSlowField_ = 0;
 	std::vector<TimedVisual> timedVisuals_;
+	float slowParticleTimer_ = 0.0f;
 };
