@@ -35,6 +35,7 @@ void EnemyHPBar::SetMaxHP(int maxHP) { maxHP_ = std::max(1, maxHP); }
 void EnemyHPBar::SetPosition(const Vector3& position) { position_ = position; }
 void EnemyHPBar::SetCamera(Camera* camera) { camera_ = camera; }
 
+void EnemyHPBar::SetVerticalOffset(float offset) { verticalOffset_ = offset; }
 void EnemyHPBar::ApplyBillboardTransform() {
 	if (!hpBarPrimitive_) {
 		return;

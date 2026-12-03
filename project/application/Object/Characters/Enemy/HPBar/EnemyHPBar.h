@@ -24,4 +24,5 @@ public:
 	void SetMaxHP(int maxHP);
 	void SetPosition(const Vector3& position);
 	void SetCamera(Camera* camera);
+	void SetVerticalOffset(float offset);
 };
