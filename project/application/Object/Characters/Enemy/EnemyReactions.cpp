@@ -274,8 +274,9 @@ void EnemyReactions::Draw(Camera* camera) {
 	}
 
 	auto* common = Object3dCommon::GetInstance();
-	common->DrawCommon(Object3dCommon::DrawCommonType::NoCullDepth);
+	const BlendMode previousBlendMode = common->GetBlendMode();
 	common->SetBlendMode(BlendMode::kBlendModeAlpha);
+	common->DrawCommon(Object3dCommon::DrawCommonType::NoCullDepth);
 
 	for (const auto& field : slowFields_) {
 		if (!field.visual) {
@@ -295,6 +296,7 @@ void EnemyReactions::Draw(Camera* camera) {
 		}
 	}
 
+	common->SetBlendMode(previousBlendMode);
 	common->DrawCommon();
 }
 

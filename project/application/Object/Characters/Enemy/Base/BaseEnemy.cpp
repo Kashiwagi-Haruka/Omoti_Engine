@@ -15,7 +15,7 @@ namespace {
 const Vector4 kDamageInvincibleColor{1.0f, 0.0f, 0.0f, 1.0f};
 const Vector4 kDefaultColor{1.0f, 1.0f, 1.0f, 1.0f};
 const Vector4 kDeathColor{1.0f, 0.2f, 0.2f, 1.0f};
-const float kReactionFreezeDuration = 1.2f;
+const float kReactionFreezeDuration = 2.4f;
 } // namespace
 
 BaseEnemy::BaseEnemy(std::string modelName, const Vector3& initialScale)
