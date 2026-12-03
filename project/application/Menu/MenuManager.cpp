@@ -45,21 +45,12 @@ void MenuManager::Initialize(Team& team) {
 }
 
 void MenuManager::OpenHelpDisplay() {
-	// ほかのメニューを表示中なら開かない。
-	if (menuType_ != Menu::NONE) {
-		return;
-	}
-
-	// 初期化前の呼び出しは受け付けない。
-	if (!team_) {
+	if (menuType_ != Menu::NONE || !team_) {
 		return;
 	}
 
 	helpDisplay_->Open();
 	menuType_ = Menu::HelpDisplay;
-
-	Input::GetInstance()->SetIsCursorStability(false);
-	Input::GetInstance()->SetIsCursorVisible(true);
 }
 
 void MenuManager::Update() {
@@ -75,12 +66,10 @@ void MenuManager::Update() {
 			pause_->Start();
 		} else if (command->GetTeamSelectDisplay()) {
 			menuType_ = Menu::TeamDisplay;
-
 			LoadTeamDisplay();
-
 			input->SetIsCursorStability(false);
 			input->SetIsCursorVisible(true);
-		} else if (input->TriggerKey(DIK_H)) {
+		} else if (command->GetHelpDisplay()) {
 			OpenHelpDisplay();
 		} else {
 			pause_->Update();
@@ -89,7 +78,6 @@ void MenuManager::Update() {
 
 	case Menu::Pause:
 		pause_->Update();
-
 		if (!pause_->IsPause()) {
 			menuType_ = Menu::NONE;
 		}
@@ -97,7 +85,6 @@ void MenuManager::Update() {
 
 	case Menu::CharacterDisplay:
 		characterDisplay_->Update();
-
 		if (command->GetESCAPE() || command->GetCharacterDisplay()) {
 			menuType_ = Menu::NONE;
 		}
@@ -105,27 +92,18 @@ void MenuManager::Update() {
 
 	case Menu::TeamDisplay:
 		teamDisplay_->Update(*team_);
-
-		if ((!command->GetTeamSelectDisplay() && (command->GetESCAPE() || input->TriggerButton(Input::PadButton::kButtonB))) || command->GetTeamSelectDisplay()) {
+		if (command->GetTeamSelectDisplay() || command->GetESCAPE()) {
 			Close();
 		}
 		break;
 
 	case Menu::HelpDisplay:
-		// GameScene側でも毎フレームカーソル状態を設定しているため、
-		// ヒント表示中はここでも表示・固定解除を要求する。
-		input->SetIsCursorStability(false);
-		input->SetIsCursorVisible(true);
-
-		if (input->TriggerKey(DIK_H) || command->GetESCAPE()) {
+		if (command->GetHelpDisplay() || command->GetESCAPE()) {
 			Close();
 			break;
 		}
 
 		helpDisplay_->Update();
-
-		// HelpDisplay内の「戻る」から閉じた場合も、
-		// MenuManagerの状態を解除する。
 		if (!helpDisplay_->IsOpen()) {
 			Close();
 		}

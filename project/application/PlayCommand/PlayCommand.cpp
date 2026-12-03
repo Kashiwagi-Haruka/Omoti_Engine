@@ -229,3 +229,9 @@ bool PlayCommand::GetDownUI() const {
 	}	
 	return false; 
 }
+
+bool PlayCommand::GetHelpDisplay() const {
+	auto* input = Input::GetInstance();
+
+	return input->TriggerKey(DIK_H) || (input->ReleaseButton(Input::PadButton::kButtonLeftShoulder) && input->IsJoyStickSelectDirectionL(Input::JoyconStickDirection::RIGHT));
+}

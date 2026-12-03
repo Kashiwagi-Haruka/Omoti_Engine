@@ -163,4 +163,6 @@ class PlayCommand {
 	/// </summary>
 	/// <returns></returns>
 	bool GetDownUI()const;
+
+	bool GetHelpDisplay() const;
 };
