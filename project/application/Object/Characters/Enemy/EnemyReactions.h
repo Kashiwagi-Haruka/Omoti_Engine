@@ -40,18 +40,21 @@ private:
 		std::unique_ptr<Primitive> visual;
 	};
 
-	struct LightningVisual {
+	struct TimedVisual {
 		float seconds = 0.0f;
+		Primitive::PrimitiveName shape{};
 		Transform transform{};
+		Vector4 color{};
 		std::unique_ptr<Primitive> visual;
 	};
 
 	void PlaceSlowField(const Vector3& center);
-	void ShowLightning(const Transform& transform);
+	void ShowVisual(Primitive::PrimitiveName shape, const Transform& transform, const Vector4& color);
+	void ShowGroundPulse(const Vector3& ground, float radius, const Vector4& color);
 	void DealReactionDamage(EnemyManager& manager, BaseEnemy& target, int damage, Attribute applied, Attribute previous = Attribute::None);
 
 	std::vector<PendingReaction> pendingReactions_;
 	std::array<SlowField, 5> slowFields_{};
 	std::size_t nextSlowField_ = 0;
-	std::vector<LightningVisual> lightningVisuals_;
+	std::vector<TimedVisual> timedVisuals_;
 };

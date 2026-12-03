@@ -298,7 +298,5 @@ void Adhesion::SetSpreadAttribute(Attribute attribute) {
 	attributeBitMask_ = 1u << static_cast<uint32_t>(attribute);
 	lastReactionPreviousAttribute_ = Attribute::None;
 	lastReactionAppliedAttribute_ = Attribute::None;
-	isComparisonDisplayActive_ = false;
-	comparisonDisplayTimer_ = 0.0f;
 	RefreshAttributeTexture();
 }
