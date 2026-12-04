@@ -9,6 +9,7 @@
 #include "Object/RemoteCamera/RemoteCamera.h"
 #include "Object3d/Object3d.h"
 #include "OpenWorld/OpenWorld.h"
+#include "PostEffectManager/GameScene/GameScenePostEffectManager.h"
 #include "Rasen/Rasen.h"
 #include "SceneTransition/SceneTransition.h"
 #include "Sprite.h"
@@ -28,12 +29,10 @@ class SpecialGaugeBallManager;
 class Heal;
 
 class GameScene : public BaseScene {
-
 private:
 	bool IsPKey = false;
 	bool IsXButton = false;
 	bool IsKeyboard = true;
-
 	uint32_t color;
 
 	std::unique_ptr<UIManager> uimanager;
@@ -46,9 +45,11 @@ private:
 	std::unique_ptr<MenuManager> menuManager_;
 
 	CollisionManager collisionManager_;
+	GameScenePostEffectManager postEffects_;
 
 	bool isTransitionIn = true;
 	bool isTransitionOut = false;
+	bool isSceneChangeRequested_ = false;
 	std::string nextSceneName;
 
 	std::unique_ptr<Team> team_;
@@ -67,35 +68,6 @@ private:
 
 	bool sceneEndClear = false;
 	bool sceneEndOver = false;
-	float damageGrayscaleTimer_ = 0.0f;
-	static constexpr float kDamageGrayscaleDuration_ = 0.5f;
-
-		std::unique_ptr<Sprite> hitVinettSprite_;
-	uint32_t hitVinettTextureHandle_ = 0;
-	float hitVinettTimer_ = 0.0f;
-	static constexpr float kHitVinettDuration_ = 0.25f;
-
-	Vector3 vinettColor_;
-	float vinettStrength_;
-	float introBlurDelayTimer_ = 0.0f;
-	static constexpr float kIntroBlurDelaySeconds_ = 2.0f;
-	static constexpr float kIntroBlurFadeDurationSeconds_ = 1.0f;
-	float introBlurStartKernelSize_ = 1.0f;
-	int fullscreenFilterType_ = 1;
-	float gaussianFilterSigma_ = 2.0f;
-	Vector2 radialBlurCenter_ = {0.5f, 0.5f};
-	float radialBlurWidth_ = 0.01f;
-	int radialBlurSampleCount_ = 10;
-	bool chromaticAberrationEnabled_ = false;
-	float chromaticAberrationIntensity_ = 0.02f;
-	bool dissolveEnabled_ = false;
-	float dissolveThreshold_ = 0.0f;
-	float dissolveEdgeWidth_ = 0.02f;
-	Vector4 dissolveEdgeColor_ = {0.35f, 0.95f, 1.0f, 1.0f};
-	Vector4 characterDeathDissolveStartColor_ = {1.0f, 1.0f, 1.0f, 1.0f};
-	bool isCharacterDeathDissolving_ = false;
-	float characterDeathDissolveTimer_ = 0.0f;
-	static constexpr float kCharacterDeathDissolveDuration_ = 1.0f;
 	BaseEnemy* lockOnMarkerEnemy_ = nullptr;
 	BaseEnemy* normalAttackTargetEnemy_ = nullptr;
 	float lockOnMarkerTimer_ = 0.0f;
@@ -105,6 +77,9 @@ private:
 	static constexpr float kGameOverDelaySeconds_ = 1.0f;
 
 	void DrawRemoteCameraScene(Camera* camera);
+	void UpdateSceneTransition();
+	void ResetPostEffects();
+	void UpdateCharacterDeath(float deltaTime);
 
 public:
 	GameScene();
