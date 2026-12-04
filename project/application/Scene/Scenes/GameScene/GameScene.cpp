@@ -22,11 +22,6 @@
 #include <cmath>
 
 namespace {
-constexpr int kDefaultFullscreenFilterType = 1;
-constexpr int kRadialBlurFullscreenFilterType = 2;
-constexpr Vector2 kDashRadialBlurCenter = {0.5f, 0.5f};
-constexpr float kDashRadialBlurWidth = 0.04f;
-constexpr int kDashRadialBlurSampleCount = 2;
 constexpr float kAttackCameraLockOnRange = 10.0f;
 constexpr float kLockOnFrontDotThreshold = 0.0f;
 constexpr uint32_t kRemoteCameraWidth = 512;
@@ -117,11 +112,11 @@ GameScene::GameScene() {
 GameScene::~GameScene() {}
 
 void GameScene::Finalize() {
-	Object3dCommon::GetInstance()->SetChromaticAberrationEnabled(false);
 	menuManager_->Close();
 	rasen_->Finalize();
 	openWorld_->Finalize();
 	ParticleManager::GetInstance()->Clear();
+	ResetPostEffects();
 }
 
 void GameScene::Initialize() {
@@ -139,6 +134,7 @@ void GameScene::Initialize() {
 
 	field->Initialize(cameraController->GetCamera());
 	sceneTransition->Initialize(false);
+	isSceneChangeRequested_ = false;
 	isTransitionIn = true;
 	isTransitionOut = false;
 	isGameOverPending_ = false;
@@ -168,112 +164,76 @@ void GameScene::Initialize() {
 	menuManager_->SetCharacter(player->GetCharacterObject3d(), player->GetCurrentAttribute());
 	menuManager_->Close();
 	
-	vinettColor_ = {255, 255, 255};
-	vinettStrength_ = 10.0f;
-	Object3dCommon::GetInstance()->SetVignetteStrength(vinettStrength_);
-	hitVinettTextureHandle_ = GameLoad::GetInstance()->GetTextureHandle("hitVinett");
-	hitVinettSprite_ = std::make_unique<Sprite>();
-	hitVinettSprite_->Initialize(hitVinettTextureHandle_);
-	hitVinettSprite_->SetPosition({0.0f, 0.0f});
-	hitVinettSprite_->SetScale({static_cast<float>(GameBase::GetInstance()->GetScreenWidth()), static_cast<float>(GameBase::GetInstance()->GetScreenHeight())});
-	hitVinettSprite_->SetColor({1.0f, 1.0f, 1.0f, 0.0f});
-	hitVinettSprite_->Update();
-	hitVinettTimer_ = 0.0f;
-	introBlurStartKernelSize_ = 15.0f;
-	introBlurDelayTimer_ = 0.0f;
-	fullscreenFilterType_ = kDefaultFullscreenFilterType;
-	radialBlurCenter_ = kDashRadialBlurCenter;
-	radialBlurWidth_ = kDashRadialBlurWidth;
-	radialBlurSampleCount_ = kDashRadialBlurSampleCount;
-	Object3dCommon::GetInstance()->SetFullscreenFilterType(fullscreenFilterType_);
-	Object3dCommon::GetInstance()->SetRadialBlurCenter(radialBlurCenter_);
-	Object3dCommon::GetInstance()->SetRadialBlurWidth(radialBlurWidth_);
-	Object3dCommon::GetInstance()->SetRadialBlurSampleCount(radialBlurSampleCount_);
-	dissolveEnabled_ = false;
-	dissolveThreshold_ = 0.0f;
-	Object3dCommon::GetInstance()->SetDissolveEnabled(dissolveEnabled_);
-	Object3dCommon::GetInstance()->SetChromaticAberrationEnabled(chromaticAberrationEnabled_);
-	Object3dCommon::GetInstance()->SetChromaticAberrationIntensity(chromaticAberrationIntensity_);
-	Object3dCommon::GetInstance()->SetDissolveThreshold(dissolveThreshold_);
-	Object3dCommon::GetInstance()->SetDissolveEdgeWidth(dissolveEdgeWidth_);
+	postEffects_.Initialize();
+
 	normalAttackTargetEnemy_ = nullptr;
 	lockOnMarkerEnemy_ = nullptr;
 	lockOnMarkerTimer_ = 0.0f;
 }
 
 void GameScene::DebugImGui() {
-
 #ifdef USE_IMGUI
-	if (ImGui::Begin("vinett")) {
-		ImGui::ColorEdit3("vinettcolor", &vinettColor_.x);
-		ImGui::DragFloat("vinnettstrength", &vinettStrength_, 0.1f);
-				auto* postEffects = Object3dCommon::GetInstance();
-		float grayscaleIntensity = postEffects->GetFullScreenGrayscaleIntensity();
-		if (ImGui::SliderFloat("Grayscale Intensity", &grayscaleIntensity, 0.0f, 1.0f)) {
-			postEffects->SetFullScreenGrayscaleIntensity(grayscaleIntensity);
-		}
-		bool glitchEnabled = postEffects->GetGlitchEnabled();
-		if (ImGui::Checkbox("Glitch Enabled", &glitchEnabled)) {
-			postEffects->SetGlitchEnabled(glitchEnabled);
-		}
-		float glitchIntensity = postEffects->GetGlitchIntensity();
-		if (ImGui::SliderFloat("Glitch Intensity", &glitchIntensity, 0.0f, 1.0f)) {
-			postEffects->SetGlitchIntensity(glitchIntensity);
-		}
-		const char* filterTypes[] = {"Box", "Gaussian", "Radial"};
-		if (ImGui::Combo("Fullscreen Filter", &fullscreenFilterType_, filterTypes, IM_ARRAYSIZE(filterTypes))) {
-			Object3dCommon::GetInstance()->SetFullscreenFilterType(fullscreenFilterType_);
-		}
-		if (ImGui::DragFloat("Gaussian Sigma", &gaussianFilterSigma_, 0.01f, 0.001f, 10.0f)) {
-			Object3dCommon::GetInstance()->SetGaussianFilterSigma(gaussianFilterSigma_);
-		}
-		if (ImGui::DragFloat2("Radial Blur Center", &radialBlurCenter_.x, 0.01f, 0.0f, 1.0f)) {
-			Object3dCommon::GetInstance()->SetRadialBlurCenter(radialBlurCenter_);
-		}
-		if (ImGui::DragFloat("Radial Blur Width", &radialBlurWidth_, 0.001f, 0.0f, 0.2f)) {
-			Object3dCommon::GetInstance()->SetRadialBlurWidth(radialBlurWidth_);
-		}
-		if (ImGui::DragInt("Radial Blur Samples", &radialBlurSampleCount_, 1, 1, 32)) {
-			Object3dCommon::GetInstance()->SetRadialBlurSampleCount(radialBlurSampleCount_);
-		}
-		if (ImGui::Checkbox("Dissolve Enabled", &dissolveEnabled_)) {
-			Object3dCommon::GetInstance()->SetDissolveEnabled(dissolveEnabled_);
-		}
-		if (ImGui::SliderFloat("Dissolve Threshold", &dissolveThreshold_, 0.0f, 1.0f)) {
-			Object3dCommon::GetInstance()->SetDissolveThreshold(dissolveThreshold_);
-		}
-		if (ImGui::SliderFloat("Dissolve Edge Width", &dissolveEdgeWidth_, 0.0f, 0.5f)) {
-			Object3dCommon::GetInstance()->SetDissolveEdgeWidth(dissolveEdgeWidth_);
-		}
-		Object3dCommon::GetInstance()->SetVignetteColor(vinettColor_);
-		Object3dCommon::GetInstance()->SetVignetteStrength(vinettStrength_);
-	}
-	ImGui::End();
+	postEffects_.DebugImGui();
 	lightManager_.DebugImGui();
 
-	ImGui::Text("Play Area: %s", playAreaMode_ == PlayAreaMode::kSpiral ? "Spiral" : "OpenWorld");
-	ImGui::Text("Press TAB to switch area mode");
+	if (ImGui::Begin("Play Area")) {
+		ImGui::Text("Play Area: %s", playAreaMode_ == PlayAreaMode::kSpiral ? "Spiral" : "OpenWorld");
+		ImGui::Text("Press TAB to switch area mode");
+	}
 	ImGui::End();
-	rasen_->DebugImGui(boss_.get(), cameraController->GetCamera());
 
-#endif // USE_IMGUI
+	rasen_->DebugImGui(boss_.get(), cameraController->GetCamera());
+#endif
+}
+void GameScene::ResetPostEffects() {
+	// 必殺技が保存していた画面設定を復元してから、既定値に戻す。
+	if (auto* special = player->GetSpecial()) {
+		special->End();
+	}
+	if (postEffects_.IsCharacterDissolving()) {
+		postEffects_.RestoreCharacterAppearance(player->GetCharacterObject3d());
+	}
+	postEffects_.Finalize();
 }
 
+void GameScene::UpdateSceneTransition() {
+	if (!isTransitionIn && !isTransitionOut) {
+		return;
+	}
+
+	sceneTransition->Update();
+	if (!sceneTransition->IsEnd()) {
+		return;
+	}
+
+	isTransitionIn = false;
+	if (isTransitionOut) {
+		isSceneChangeRequested_ = true;
+		ResetPostEffects();
+		SceneManager::GetInstance()->ChangeScene(nextSceneName);
+	}
+}
+
+void GameScene::UpdateCharacterDeath(float deltaTime) {
+	if (!postEffects_.UpdateCharacterDissolve(player->GetCharacterObject3d(), deltaTime)) {
+		return;
+	}
+
+	if (team_->SwitchToNextAliveMember()) {
+		player->SetCharacterType(team_->GetActiveCharacterName());
+		postEffects_.RestoreCharacterAppearance(player->GetCharacterObject3d());
+		menuManager_->SetCharacter(player->GetCharacterObject3d(), player->GetCurrentAttribute());
+	}
+}
 void GameScene::Update() {
+	if (isSceneChangeRequested_) {
+		return;
+	}
+
 	GameTimer::GetInstance()->Update();
 	const float deltaTime = GameBase::GetInstance()->GetDeltaTime();
-	vinettStrength_ -= 0.3f;
-	vinettStrength_ = std::max(0.0f, vinettStrength_);
-	Object3dCommon::GetInstance()->SetVignetteStrength(vinettStrength_);
-	if (introBlurDelayTimer_ < kIntroBlurDelaySeconds_) {
-		introBlurDelayTimer_ += deltaTime;
-	} else {
-		const float fadeElapsed = introBlurDelayTimer_ - kIntroBlurDelaySeconds_;
-		const float t = std::clamp(fadeElapsed / kIntroBlurFadeDurationSeconds_, 0.0f, 1.0f);
-		const float kernelSizeFloat = std::lerp(introBlurStartKernelSize_, 1.0f, t);
-		Object3dCommon::GetInstance()->SetBoxFilterKernelSize(static_cast<int>(std::round(kernelSizeFloat)));
-		introBlurDelayTimer_ += deltaTime;
-	}
+	postEffects_.UpdateIntro(deltaTime);
+
 	const bool isAltPressed = Input::GetInstance()->PushKey(DIK_LMENU) || Input::GetInstance()->PushKey(DIK_RMENU);
 	if (isAltPressed) {
 		Input::GetInstance()->SetIsCursorStability(false);
@@ -282,7 +242,7 @@ void GameScene::Update() {
 		Input::GetInstance()->SetIsCursorStability(true);
 		Input::GetInstance()->SetIsCursorVisible(false);
 	}
-	
+
 	BGMManager::GetInstance()->Play(BGMManager::BGMType::Game);
 	if (!isTransitionIn && !isTransitionOut && Input::GetInstance()->TriggerKey(DIK_TAB)) {
 		playAreaMode_ = (playAreaMode_ == PlayAreaMode::kSpiral) ? PlayAreaMode::kOpenWorld : PlayAreaMode::kSpiral;
@@ -292,8 +252,9 @@ void GameScene::Update() {
 	if ((playAreaMode_ != PlayAreaMode::kSpiral || !rasen_->IsLevelSelecting()) && !isTransitionIn && !isTransitionOut) {
 		menuManager_->Update();
 	}
+
 	DebugImGui();
-	if (!isCharacterDeathDissolving_ && !player->IsSpecialAttacking()) {
+	if (!postEffects_.IsCharacterDissolving() && !player->IsSpecialAttacking()) {
 		team_->Update();
 	}
 	if (team_->ConsumeCharacterSwitchTriggered()) {
@@ -308,58 +269,26 @@ void GameScene::Update() {
 			isTransitionOut = true;
 			menuManager_->Close();
 		}
+		UpdateSceneTransition();
 		return;
 	}
-	if (menuManager_->IsActive()) {
-		fullscreenFilterType_ = kDefaultFullscreenFilterType;
-		Object3dCommon::GetInstance()->SetFullscreenFilterType(fullscreenFilterType_);
-		return;
-	}
-	if (isCharacterDeathDissolving_) {
-		characterDeathDissolveTimer_ += deltaTime;
-		dissolveEnabled_ = true;
-		dissolveThreshold_ = std::clamp(characterDeathDissolveTimer_ / kCharacterDeathDissolveDuration_, 0.0f, 1.0f);
-		const float dissolveAlpha = std::clamp(1.0f - (characterDeathDissolveTimer_ / kCharacterDeathDissolveDuration_), 0.0f, 1.0f);
-		if (Object3d* characterObject = player->GetCharacterObject3d()) {
-			Vector4 dissolveColor = characterDeathDissolveStartColor_;
-			dissolveColor.w *= dissolveAlpha;
-			characterObject->SetColor(dissolveColor);
-			characterObject->SetDissolveEnabled(dissolveEnabled_);
-			characterObject->SetDissolveThreshold(dissolveThreshold_);
-			characterObject->SetDissolveEdgeWidth(dissolveEdgeWidth_);
-			characterObject->SetDissolveEdgeColor(dissolveEdgeColor_);
-		}
 
-		if (characterDeathDissolveTimer_ >= kCharacterDeathDissolveDuration_) {
-			isCharacterDeathDissolving_ = false;
-			characterDeathDissolveTimer_ = 0.0f;
-			dissolveEnabled_ = false;
-			dissolveThreshold_ = 0.0f;
-			if (Object3d* characterObject = player->GetCharacterObject3d()) {
-				characterObject->SetColor(characterDeathDissolveStartColor_);
-				characterObject->SetDissolveEnabled(false);
-				characterObject->SetDissolveThreshold(0.0f);
-			}
-			if (team_->SwitchToNextAliveMember()) {
-				player->SetCharacterType(team_->GetActiveCharacterName());
-				if (Object3d* characterObject = player->GetCharacterObject3d()) {
-					characterObject->SetColor(characterDeathDissolveStartColor_);
-					characterObject->SetDissolveEnabled(false);
-					characterObject->SetDissolveThreshold(0.0f);
-				}
-				menuManager_->SetCharacter(player->GetCharacterObject3d(), player->GetCurrentAttribute());
-			}
-		}
+	if (menuManager_->IsActive()) {
+		postEffects_.SetDashing(false);
+		return;
 	}
+
+	UpdateCharacterDeath(deltaTime);
 	lightManager_.Update(*player);
 
 	skyDome->SetCamera(cameraController->GetCamera());
 	player->SetCamera(cameraController->GetCamera());
 	field->SetCamera(cameraController->GetCamera());
 
-		ParticleManager::GetInstance()->Update();
+	ParticleManager::GetInstance()->Update();
 	skyDome->Update();
 	field->Update();
+
 	if (playAreaMode_ == PlayAreaMode::kSpiral && PlayCommand::GetInstance()->GetNORMAL_ATTACK_TRIGGER() && !cameraController->IsLockOnCameraActive()) {
 		EnemyManager* enemyManager = rasen_->GetEnemyManager();
 		if (BaseEnemy* nearestEnemy = TryFindNearestAliveEnemy(*player, *enemyManager, kAttackCameraLockOnRange)) {
@@ -370,6 +299,7 @@ void GameScene::Update() {
 			normalAttackTargetEnemy_ = nullptr;
 		}
 	}
+
 	player->Update();
 	const bool isSizukuImaginarySpecialAttacking = player->IsSizuku() && player->GetCurrentAttribute() == Attribute::Imaginary && player->GetIsSpecialAttack();
 	if (isSizukuImaginarySpecialAttacking && !wasSizukuImaginarySpecialAttacking_ && team_->HealTeamBySizukuImaginarySpecial()) {
@@ -377,6 +307,7 @@ void GameScene::Update() {
 	}
 	wasSizukuImaginarySpecialAttacking_ = isSizukuImaginarySpecialAttacking;
 	heal_->Update(player->GetPosition(), deltaTime);
+
 	if (playAreaMode_ == PlayAreaMode::kSpiral && player->GetIsAlive()) {
 		for (auto& ball : specialGaugeBallManager_->SpecialGaugeBalls()) {
 			if (ball) {
@@ -385,9 +316,9 @@ void GameScene::Update() {
 		}
 	}
 	specialGaugeBallManager_->Update(cameraController->GetCamera(), player->GetMovementLimitCenter(), player->GetMovementLimitRadius());
-	const bool isDashing = player->IsDashing();
-	fullscreenFilterType_ = isDashing ? kRadialBlurFullscreenFilterType : kDefaultFullscreenFilterType;
-	Object3dCommon::GetInstance()->SetFullscreenFilterType(fullscreenFilterType_);
+
+	postEffects_.SetDashing(player->IsDashing());
+
 	if (playAreaMode_ == PlayAreaMode::kSpiral) {
 		rasen_->Update(cameraController->GetCamera(), player.get(), boss_.get());
 		EnemyManager* enemyManager = rasen_->GetEnemyManager();
@@ -427,16 +358,18 @@ void GameScene::Update() {
 			}
 		}
 
-		// ===== プレイヤーと敵の当たり判定 =====
+		// プレイヤーと敵の当たり判定
 		Boss* activeBoss = (rasen_->IsBossActive() && boss_->GetIsAlive()) ? boss_.get() : nullptr;
 		Vector3 hitEnemyPos{};
 		bool didPlayerAttackHitEnemy = false;
 		BaseEnemy* normalAttackHitEnemy = nullptr;
 		const bool didNormalAttackHitEnemy = collisionManager_.HandleGameSceneCollisions(
 		    *player, *rasen_->GetEnemyManager(), *rasen_->GetHouse(), activeBoss, specialGaugeBallManager_.get(), &hitEnemyPos, &didPlayerAttackHitEnemy, &normalAttackHitEnemy);
+
 		if (didPlayerAttackHitEnemy) {
-			hitVinettTimer_ = kHitVinettDuration_;
+			postEffects_.StartHitVignette();
 		}
+
 		BaseEnemy* playerLockOnTarget = player->GetLockOnTarget();
 		if (playerLockOnTarget && !ContainsLockOnEnemy(*rasen_->GetEnemyManager(), playerLockOnTarget)) {
 			player->ClearLockOnTarget();
@@ -450,45 +383,21 @@ void GameScene::Update() {
 			cameraController->SetLockOnTarget(lockOnMarkerEnemy_->GetPosition(), kLockOnMarkerDuration_);
 			lockOnMarkerTimer_ = kLockOnMarkerDuration_;
 		}
+
 		if (player->ConsumeDamageTrigger()) {
 			team_->DamageActiveCharacter(player->ConsumePendingDamage());
 			cameraController->StartShake(0.75f);
-			if (!team_->GetIsActiveCharacterAlive()) {
-				damageGrayscaleTimer_ = 0.0f;
-				Object3dCommon::GetInstance()->SetFullScreenGrayscaleEnabled(false);
-			} else {
-				damageGrayscaleTimer_ = kDamageGrayscaleDuration_;
-			}
-			if (!team_->GetIsActiveCharacterAlive() && !team_->GetAreAllMembersDead()) {
-				isCharacterDeathDissolving_ = true;
-				characterDeathDissolveTimer_ = 0.0f;
-				dissolveEnabled_ = true;
-				dissolveThreshold_ = 0.0f;
-				if (Object3d* characterObject = player->GetCharacterObject3d()) {
-					characterDeathDissolveStartColor_ = characterObject->GetColor();
-					characterObject->SetDissolveEnabled(dissolveEnabled_);
-					characterObject->SetDissolveThreshold(dissolveThreshold_);
-					characterObject->SetDissolveEdgeWidth(dissolveEdgeWidth_);
-					characterObject->SetDissolveEdgeColor(dissolveEdgeColor_);
-				}
+
+			const bool survived = team_->GetIsActiveCharacterAlive();
+			postEffects_.OnPlayerDamaged(survived);
+			if (!survived && !team_->GetAreAllMembersDead()) {
+				postEffects_.StartCharacterDissolve(player->GetCharacterObject3d());
 			}
 		}
 	}
-	if (hitVinettTimer_ > 0.0f) {
-		hitVinettTimer_ = std::max(0.0f, hitVinettTimer_ - deltaTime);
-	}
-	if (hitVinettSprite_) {
-		const float alpha = (kHitVinettDuration_ > 0.0f) ? (hitVinettTimer_ / kHitVinettDuration_) : 0.0f;
-		hitVinettSprite_->SetColor({1.0f, 1.0f, 1.0f, alpha});
-		hitVinettSprite_->Update();
-	}
-	if (damageGrayscaleTimer_ > 0.0f) {
-		damageGrayscaleTimer_ -= GameBase::GetInstance()->GetDeltaTime();
-		if (damageGrayscaleTimer_ < 0.0f) {
-			damageGrayscaleTimer_ = 0.0f;
-		}
-	}
-	Object3dCommon::GetInstance()->SetFullScreenGrayscaleEnabled(damageGrayscaleTimer_ > 0.0f);
+
+	postEffects_.UpdateCombatEffects(deltaTime);
+
 	if (playAreaMode_ == PlayAreaMode::kSpiral && rasen_ && rasen_->GetEnemyManager()) {
 		EnemyManager& enemyManager = *rasen_->GetEnemyManager();
 		if (lockOnMarkerTimer_ > 0.0f) {
@@ -510,10 +419,11 @@ void GameScene::Update() {
 		}
 		ApplyLockOnMarker(enemyManager, lockOnMarkerEnemy_);
 	}
+
 	uimanager->SetPlayerParameters(player->GetParameters());
 	uimanager->SetPlayerHPMax(team_->GetActiveCharacterHPMax());
 	uimanager->SetPlayerHP(team_->GetActiveCharacterHP());
-	uimanager->SetPlayerDashGauge(player->GetDashGauge(), player->GetDashGaugeMax(),player->GetIsDashUIView());
+	uimanager->SetPlayerDashGauge(player->GetDashGauge(), player->GetDashGaugeMax(), player->GetIsDashUIView());
 	uimanager->SetSpecialAttackCooldown(player->GetSpecialAttackCooldownRemaining());
 	uimanager->Update();
 
@@ -529,15 +439,7 @@ void GameScene::Update() {
 		remoteCamera_->Update();
 	}
 
-	if (isTransitionIn || isTransitionOut) {
-		sceneTransition->Update();
-		if (sceneTransition->IsEnd() && isTransitionIn) {
-			isTransitionIn = false;
-		}
-		if (sceneTransition->IsEnd() && isTransitionOut) {
-			SceneManager::GetInstance()->ChangeScene(nextSceneName);
-		}
-	}
+	UpdateSceneTransition();
 }
 
 void GameScene::DrawRemoteCameraScene(Camera* camera) {
@@ -569,9 +471,11 @@ void GameScene::Draw() {
 		}
 		return;
 	}
+
 	if (remoteCamera_ && remoteCamera_->BeginRender()) {
 		DrawRemoteCameraScene(remoteCamera_->GetCamera());
 		remoteCamera_->EndRender();
+
 		Camera* mainCamera = cameraController->GetCamera();
 		player->SetCamera(mainCamera);
 		if (playAreaMode_ == PlayAreaMode::kSpiral) {
@@ -582,6 +486,7 @@ void GameScene::Draw() {
 		field->SetCamera(mainCamera);
 		field->Update();
 	}
+
 	Object3dCommon::GetInstance()->DrawCommon();
 	skyDome->Draw();
 	Object3dCommon::GetInstance()->DrawCommon();
@@ -590,6 +495,7 @@ void GameScene::Draw() {
 	player->Draw();
 	heal_->Draw(cameraController->GetCamera());
 	EditorManager::GetInstance()->DrawEditorGridLines();
+
 	if (playAreaMode_ == PlayAreaMode::kSpiral) {
 		rasen_->Draw(boss_.get());
 		specialGaugeBallManager_->Draw();
@@ -599,14 +505,13 @@ void GameScene::Draw() {
 	} else {
 		openWorld_->Draw();
 	}
+
 	if (remoteCamera_) {
 		remoteCamera_->Draw();
 	}
 
 	SpriteCommon::GetInstance()->DrawCommon();
-	if (hitVinettTimer_ > 0.0f && hitVinettSprite_) {
-		hitVinettSprite_->Draw();
-	}
+	postEffects_.Draw();
 	uimanager->Draw();
 	if (isTransitionIn || isTransitionOut) {
 		sceneTransition->Draw();
