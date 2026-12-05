@@ -175,7 +175,7 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
     <ClCompile Include="application\Menu\CharacterDisplay\CharacterDisplay.cpp" />
     <ClCompile Include="application\Menu\CharacterDisplay\Background\CharacterDisplaySkyDome.cpp" />
     <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Sizuku.cpp" />
-    <ClCompile Include="application\Object\Characters\Enemy\EnemyAttack.cpp" />
+    <ClCompile Include="application\Object\Characters\Enemy\Individual\Switch\SwitchEnemyAttack.cpp" />
     <ClCompile Include="application\Object\Characters\Enemy\EnemyHitEffect.cpp" />
     <ClCompile Include="application\Object\Characters\Enemy\EnemyManager.cpp" />
     <ClCompile Include="application\Object\Characters\Enemy\EnemyStun.cpp" />
@@ -222,6 +222,8 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
     <ClCompile Include="application\CameraController\LockOnCamera\AutoLockOnCamera\AutoLockOnCamera.cpp" />
     <ClCompile Include="application\Object\Characters\Enemy\EnemyReactions.cpp" />
     <ClCompile Include="application\Object\Characters\Enemy\Base\EnemyFreezingEffect.cpp" />
+    <ClCompile Include="application\CollisionManager\EnemyAttackCollision\EnemyAttackCollision.cpp" />
+    <ClCompile Include="application\CollisionManager\EnemyCollision\EnemyCollision.cpp" />
     <ClCompile Include="Engine\math\Easing.cpp" />
     <ClCompile Include="Engine\Editor\EditorTool\Command\EditorCommand.cpp" />
     <ClCompile Include="Engine\Audio\AudioMixer.cpp" />
@@ -424,7 +426,7 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
     <ClInclude Include="application\Menu\CharacterDisplay\Background\CharacterDisplaySkyDome.h" />
     <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Sizuku.h" />
     <ClInclude Include="application\Object\Characters\Enemy\Base\BaseEnemy.h" />
-    <ClInclude Include="application\Object\Characters\Enemy\EnemyAttack.h" />
+    <ClInclude Include="application\Object\Characters\Enemy\Individual\Switch\SwitchEnemyAttack.h" />
     <ClInclude Include="application\Object\Characters\Enemy\EnemyHitEffect.h" />
     <ClInclude Include="application\Object\Characters\Enemy\EnemyManager.h" />
     <ClInclude Include="application\Object\Characters\Enemy\EnemyStun.h" />
@@ -473,6 +475,8 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
     <ClInclude Include="application\CameraController\LockOnCamera\AutoLockOnCamera\AutoLockOnCamera.h" />
     <ClInclude Include="application\Object\Characters\Enemy\EnemyReactions.h" />
     <ClInclude Include="application\Object\Characters\Enemy\Base\EnemyFreezingEffect.h" />
+    <ClInclude Include="application\CollisionManager\EnemyAttackCollision\EnemyAttackCollision.h" />
+    <ClInclude Include="application\CollisionManager\EnemyCollision\EnemyCollision.h" />
     <ClInclude Include="Engine\math\Easing.h" />
     <ClInclude Include="Engine\Editor\EditorTool\Command\EditorCommand.h" />
     <ClInclude Include="Engine\Audio\AudioMixer.h" />

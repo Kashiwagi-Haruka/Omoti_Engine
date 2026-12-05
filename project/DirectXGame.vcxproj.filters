@@ -252,7 +252,7 @@
     <ClCompile Include="application\Menu\CharacterDisplay\Background\CharacterDisplaySkyDome.cpp">
       <Filter>Application\Menu\CharacterDisplay</Filter>
     </ClCompile>
-    <ClCompile Include="application\Object\Characters\Enemy\EnemyAttack.cpp">
+    <ClCompile Include="application\Object\Characters\Enemy\Individual\Switch\SwitchEnemyAttack.cpp">
       <Filter>Application\Object\Character\Enemy</Filter>
     </ClCompile>
     <ClCompile Include="application\Object\Characters\Enemy\EnemyHitEffect.cpp">
@@ -667,6 +667,8 @@
     <ClCompile Include="application\Scene\Scenes\TutorialScene\TutorialProgressWindow\TutorialProgressWindow.cpp" />
     <ClCompile Include="application\Object\Characters\Enemy\EnemyReactions.cpp" />
     <ClCompile Include="application\Object\Characters\Enemy\Base\EnemyFreezingEffect.cpp" />
+    <ClCompile Include="application\CollisionManager\EnemyAttackCollision\EnemyAttackCollision.cpp" />
+    <ClCompile Include="application\CollisionManager\EnemyCollision\EnemyCollision.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Camera\Camera.h">
@@ -861,7 +863,7 @@
     <ClInclude Include="application\Menu\CharacterDisplay\Background\CharacterDisplaySkyDome.h">
       <Filter>Application\Menu\CharacterDisplay</Filter>
     </ClInclude>
-    <ClInclude Include="application\Object\Characters\Enemy\EnemyAttack.h">
+    <ClInclude Include="application\Object\Characters\Enemy\Individual\Switch\SwitchEnemyAttack.h">
       <Filter>Application\Object\Character\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="application\Object\Characters\Enemy\EnemyHitEffect.h">
@@ -1337,6 +1339,8 @@
     <ClInclude Include="application\CameraController\TargetOrbitCamera.h" />
     <ClInclude Include="application\Object\Characters\Enemy\EnemyReactions.h" />
     <ClInclude Include="application\Object\Characters\Enemy\Base\EnemyFreezingEffect.h" />
+    <ClInclude Include="application\CollisionManager\EnemyAttackCollision\EnemyAttackCollision.h" />
+    <ClInclude Include="application\CollisionManager\EnemyCollision\EnemyCollision.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />
