@@ -359,31 +359,25 @@ void GameScene::Update() {
 		}
 
 		// プレイヤーと敵の当たり判定
-		Boss* activeBoss = (rasen_->IsBossActive() && boss_->GetIsAlive()) ? boss_.get() : nullptr;
-		Vector3 hitEnemyPos{};
-		bool didPlayerAttackHitEnemy = false;
-		BaseEnemy* normalAttackHitEnemy = nullptr;
-		const bool didNormalAttackHitEnemy = collisionManager_.HandleGameSceneCollisions(
-		    *player, *rasen_->GetEnemyManager(), *rasen_->GetHouse(), activeBoss, specialGaugeBallManager_.get(), &hitEnemyPos, &didPlayerAttackHitEnemy, &normalAttackHitEnemy);
 
-		if (didPlayerAttackHitEnemy) {
+		collisionManager_.GameSceneCollisions();
+
+		if (collisionManager_.IsOutDidPlayerAttackHitEnemy()) {
 			postEffects_.StartHitVignette();
 		}
-
 		BaseEnemy* playerLockOnTarget = player->GetLockOnTarget();
 		if (playerLockOnTarget && !ContainsLockOnEnemy(*rasen_->GetEnemyManager(), playerLockOnTarget)) {
 			player->ClearLockOnTarget();
 			playerLockOnTarget = nullptr;
 		}
-		const bool canStartLockOn = didNormalAttackHitEnemy && normalAttackHitEnemy && normalAttackHitEnemy == normalAttackTargetEnemy_ && !cameraController->IsLockOnCameraActive();
+		const bool canStartLockOn = collisionManager_.IsOutDidPlayerAttackHitEnemy() && collisionManager_.GetOutNormalAttackHitEnemy() && collisionManager_.GetOutNormalAttackHitEnemy() == normalAttackTargetEnemy_ && !cameraController->IsLockOnCameraActive();
 		if (canStartLockOn) {
 			// プレイヤーとカメラは、命中した同一の敵をロックオン対象として共有する。
-			lockOnMarkerEnemy_ = normalAttackHitEnemy;
+			lockOnMarkerEnemy_ = collisionManager_.GetOutNormalAttackHitEnemy();
 			player->SetLockOnTarget(lockOnMarkerEnemy_);
 			cameraController->SetLockOnTarget(lockOnMarkerEnemy_->GetPosition(), kLockOnMarkerDuration_);
 			lockOnMarkerTimer_ = kLockOnMarkerDuration_;
 		}
-
 		if (player->ConsumeDamageTrigger()) {
 			team_->DamageActiveCharacter(player->ConsumePendingDamage());
 			cameraController->StartShake(0.75f);

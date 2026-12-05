@@ -68,7 +68,7 @@ void PlayerAttack::Update() {
 	// 攻撃の更新処理をここに記述
 	for (auto& [name, cooldown] : specialAttackCooldowns_) {
 		(void)name;
-		cooldown = std::max(0.0f, cooldown - GameBase::GetInstance()->GetDeltaTime() * 60.0f);
+		cooldown = std::max(0.0f, cooldown - GameBase::GetInstance()->GetDeltaTime());
 	}
 	//  落下攻撃中は他の攻撃不可
 	if (isFallingAttack_) {
@@ -100,7 +100,7 @@ void PlayerAttack::Update() {
 	// ===== 攻撃入力の処理 =====
 	if (PlayCommand::GetInstance()->GetNORMAL_ATTACK_TRIGGER() || (canCombo_ && nextComboInput_)) {
 
-		// ★ 空中にいる場合は落下攻撃
+		//  空中にいる場合は落下攻撃
 		if (isfalling || isJump) {
 			isFallingAttack_ = true;
 			isAttacking_ = true;
@@ -173,7 +173,7 @@ void PlayerAttack::Update() {
 	// ===== 左クリックを離したとき =====
 	if (PlayCommand::GetInstance()->GetNORMAL_ATTACK_RELEASE()) {
 
-		// ★ 長押ししていた場合は重撃に変更
+		//  長押ししていた場合は重撃に変更
 		if (attackHoldTimer_ >= heavyAttackThreshold_ && isAttacking_) {
 			attackState_ = AttackState::kStrongAttack;
 			sword_->StartAttack(6); // 6=重撃
