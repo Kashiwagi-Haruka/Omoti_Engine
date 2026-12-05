@@ -1,4 +1,5 @@
 #define NOMINMAX
+#include "Object/Characters/Enemy/EnemyManager.h"
 #include "EnemyCollision.h"
 #include "Object/Characters/Enemy/Base/BaseEnemy.h"
 #include "Object/Player/Player.h"

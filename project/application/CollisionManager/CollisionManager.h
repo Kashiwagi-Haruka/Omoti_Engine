@@ -20,8 +20,8 @@ class CollisionManager {
 	EnemyAttackCollision enemyAttackCollision_;
 	EnemyCollision enemyCollision_;	
 
-	BaseEnemy* normalAttackHitEnemy_ = nullptr;
-	bool isNormalAttackHitEnemy_ = false;
+	bool outDidPlayerAttackHitEnemy = false;
+	BaseEnemy* outNormalAttackHitEnemy = nullptr;
 	House* house_ = nullptr;
 	Player* player_ = nullptr;
 	SpecialGaugeBallManager* specialGaugeBallManager_ = nullptr;
@@ -34,4 +34,7 @@ public:
 	/// </summary>
 	/// <returns></returns>
 	void GameSceneCollisions();
+
+	bool IsOutDidPlayerAttackHitEnemy() const { return outDidPlayerAttackHitEnemy; }
+	BaseEnemy* GetOutNormalAttackHitEnemy() const { return outNormalAttackHitEnemy; }
 };

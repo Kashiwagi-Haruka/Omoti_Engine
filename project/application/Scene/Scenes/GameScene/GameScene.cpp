@@ -362,7 +362,32 @@ void GameScene::Update() {
 
 		collisionManager_.GameSceneCollisions();
 
+		if (collisionManager_.IsOutDidPlayerAttackHitEnemy()) {
+			postEffects_.StartHitVignette();
+		}
+		BaseEnemy* playerLockOnTarget = player->GetLockOnTarget();
+		if (playerLockOnTarget && !ContainsLockOnEnemy(*rasen_->GetEnemyManager(), playerLockOnTarget)) {
+			player->ClearLockOnTarget();
+			playerLockOnTarget = nullptr;
+		}
+		const bool canStartLockOn = collisionManager_.IsOutDidPlayerAttackHitEnemy() && collisionManager_.GetOutNormalAttackHitEnemy() && collisionManager_.GetOutNormalAttackHitEnemy() == normalAttackTargetEnemy_ && !cameraController->IsLockOnCameraActive();
+		if (canStartLockOn) {
+			// プレイヤーとカメラは、命中した同一の敵をロックオン対象として共有する。
+			lockOnMarkerEnemy_ = collisionManager_.GetOutNormalAttackHitEnemy();
+			player->SetLockOnTarget(lockOnMarkerEnemy_);
+			cameraController->SetLockOnTarget(lockOnMarkerEnemy_->GetPosition(), kLockOnMarkerDuration_);
+			lockOnMarkerTimer_ = kLockOnMarkerDuration_;
+		}
+		if (player->ConsumeDamageTrigger()) {
+			team_->DamageActiveCharacter(player->ConsumePendingDamage());
+			cameraController->StartShake(0.75f);
 
+			const bool survived = team_->GetIsActiveCharacterAlive();
+			postEffects_.OnPlayerDamaged(survived);
+			if (!survived && !team_->GetAreAllMembersDead()) {
+				postEffects_.StartCharacterDissolve(player->GetCharacterObject3d());
+			}
+		}
 	}
 
 	postEffects_.UpdateCombatEffects(deltaTime);

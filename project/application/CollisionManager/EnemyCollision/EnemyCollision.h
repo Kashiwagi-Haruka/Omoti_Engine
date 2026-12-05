@@ -1,8 +1,9 @@
 #pragma once
-
+#include "Object/Characters/Base/CharacterParameters.h"
 class BaseEnemy;
 class Player;
 class House;
+class EnemyManager;
 class EnemyCollision {
 
 	bool IsNormalAttackComboStep(int comboStep);

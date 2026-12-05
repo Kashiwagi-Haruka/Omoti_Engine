@@ -2,7 +2,7 @@
 
 #include "Object/Characters/Base/CharacterParameters.h"
 #include "Object/Characters/Enemy/Adhesion/Adhesion.h"
-#include "Object/Characters/Enemy/SwitchEnemyAttack.h"
+#include "Object/Characters/Enemy/Individual/Switch/SwitchEnemyAttack.h"
 #include "Object/Characters/Enemy/EnemyStun.h"
 #include "Object/Characters/Enemy/HPBar/EnemyHPBar.h"
 #include "Object/Characters/Enemy/LockOn/LockOnEnemy.h"
