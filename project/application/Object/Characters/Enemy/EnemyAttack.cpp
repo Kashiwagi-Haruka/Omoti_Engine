@@ -1,22 +1,22 @@
 #define NOMINMAX
-#include "SwitchEnemyAttack.h"
+#include "EnemyAttack.h"
 #include "Camera.h"
 #include "GameBase.h"
 #include "Model/ModelManager.h"
 
-SwitchEnemyAttack::SwitchEnemyAttack() {
+EnemyAttack::EnemyAttack() {
 
 	object_ = std::make_unique<Object3d>();
 }
 
-void SwitchEnemyAttack::Initialize(Camera* camera) {
+void EnemyAttack::Initialize(Camera* camera) {
 	camera_ = camera;
 	object_->Initialize();
 	object_->SetModel("EnemyAttack");
 	object_->SetCamera(camera_);
 }
 
-void SwitchEnemyAttack::SetCamera(Camera* camera) {
+void EnemyAttack::SetCamera(Camera* camera) {
 	camera_ = camera;
 	if (object_) {
 		object_->SetCamera(camera_);
@@ -24,7 +24,7 @@ void SwitchEnemyAttack::SetCamera(Camera* camera) {
 	}
 }
 
-void SwitchEnemyAttack::Start(const Transform& enemyTransform) {
+void EnemyAttack::Start(const Transform& enemyTransform) {
 	state_ = State::SwingDown;
 	timer_ = 0.0f;
 	hitActive_ = true;
@@ -40,7 +40,7 @@ void SwitchEnemyAttack::Start(const Transform& enemyTransform) {
 	object_->SetTransform(transform_);
 }
 
-void SwitchEnemyAttack::Update() {
+void EnemyAttack::Update() {
 	if (state_ == State::Idle)
 		return;
 
@@ -62,19 +62,19 @@ void SwitchEnemyAttack::Update() {
 		state_ = State::Idle;
 	}
 }
-void SwitchEnemyAttack::Cancel() {
+void EnemyAttack::Cancel() {
 	state_ = State::Idle;
 	timer_ = 0.0f;
 	hitActive_ = false;
 	hasDealtDamage_ = false;
 }
-void SwitchEnemyAttack::Draw() {
+void EnemyAttack::Draw() {
 	if (state_ != State::Idle) {
 		object_->Draw();
 	}
 }
 
-bool SwitchEnemyAttack::ConsumeHit() {
+bool EnemyAttack::ConsumeHit() {
 	if (!hitActive_ || hasDealtDamage_) {
 		return false;
 	}

@@ -77,7 +77,6 @@ void PlayerSword::Update(const Transform& playerTransform, const std::optional<M
 	hitTransform_ = playerTransform;
 	hitTransform_.scale = {GetHitSize(), GetHitSize(), GetHitSize()};
 	hitTransform_.translate = playerTransform.translate + forwardDir * hitDistanceFromPlayer_;
-	swordAabb_ = RigidBody::MakeAABB(hitTransform_.translate, hitTransform_.scale * 0.5f);
 
 	if (useJointAttachment) {
 		const Matrix4x4 localMatrix = Function::MakeAffineMatrix(swordTransform.scale, swordTransform.rotate, swordTransform.translate);

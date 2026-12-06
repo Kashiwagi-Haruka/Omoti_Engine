@@ -6,7 +6,6 @@
 #include "playerSwordTrail.h"
 #include <memory>
 #include <optional>
-#include "RigidBody.h"
 
 class PlayerSword {
 
@@ -23,7 +22,6 @@ class PlayerSword {
 	float hitDistanceFromPlayer_ = 2.5f; // 当たり判定の距離
 	float playerYaw_ = 0.0f;             // プレイヤーの向き（ヨー角）
 	Transform hitTransform_{};
-	AABB swordAabb_{};
 
 public:
 	PlayerSword();
@@ -35,7 +33,6 @@ public:
 	void StartAttack(int comboStep = 1); // コンボ段階を受け取る (1-4:通常攻撃, 5:落下攻撃, 6:重撃)
 	void EndAttack();                    // 攻撃を強制終了
 	bool IsAttacking() const { return isAttacking_; }
-	AABB GetSwordAabb() const { return swordAabb_; }
 
 	Vector3 GetPosition() const;
 	float GetHitSize() const { return 2.2f; }
