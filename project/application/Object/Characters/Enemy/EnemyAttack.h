@@ -6,12 +6,12 @@
 
 class Camera;
 
-class SwitchEnemyAttack {
+class EnemyAttack {
 public:
 	enum class State { Idle, SwingDown, End };
 
 public:
-	SwitchEnemyAttack();
+	EnemyAttack();
 	void Initialize(Camera* camera);
 	void Start(const Transform& enemyTransform);
 	void Update();

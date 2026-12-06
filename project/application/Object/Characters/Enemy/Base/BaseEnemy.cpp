@@ -19,7 +19,7 @@ const float kReactionFreezeDuration = 2.4f;
 } // namespace
 
 BaseEnemy::BaseEnemy(std::string modelName, const Vector3& initialScale)
-    : modelName_(std::move(modelName)), initialScale_(initialScale), object_(std::make_unique<Object3d>()), enemyStun_(std::make_unique<EnemyStun>()), enemyAttack_(std::make_unique<SwitchEnemyAttack>()),
+    : modelName_(std::move(modelName)), initialScale_(initialScale), object_(std::make_unique<Object3d>()), enemyStun_(std::make_unique<EnemyStun>()), enemyAttack_(std::make_unique<EnemyAttack>()),
       adhesion_(std::make_unique<Adhesion>()), hpBar_(std::make_unique<EnemyHPBar>()), lockOnEnemy_(std::make_unique<LockOnEnemy>()) {}
 
 BaseEnemy::BaseEnemy(const EnemyParameter& config) : BaseEnemy(config.modelName, config.scale) {

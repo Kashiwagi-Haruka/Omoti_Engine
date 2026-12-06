@@ -2,7 +2,7 @@
 
 #include "Object/Characters/Base/CharacterParameters.h"
 #include "Object/Characters/Enemy/Adhesion/Adhesion.h"
-#include "Object/Characters/Enemy/SwitchEnemyAttack.h"
+#include "Object/Characters/Enemy/EnemyAttack.h"
 #include "Object/Characters/Enemy/EnemyStun.h"
 #include "Object/Characters/Enemy/HPBar/EnemyHPBar.h"
 #include "Object/Characters/Enemy/LockOn/LockOnEnemy.h"
@@ -58,7 +58,6 @@ public:
 	Attribute GetLastReactionAppliedAttribute() const;
 
 	AABB GetEnemyAabb() const { return enemyAabb_; }
-	void SetEnemyAabb(const AABB& aabb) { enemyAabb_ = aabb; }
 
 	const BaseParameter& GetBaseParameter() const { return baseParameter_; }
 	const Parameter& GetParameter() const { return parameter_; }
@@ -133,7 +132,7 @@ private:
 
 	std::unique_ptr<Object3d> object_;
 	std::unique_ptr<EnemyStun> enemyStun_;
-	std::unique_ptr<SwitchEnemyAttack> enemyAttack_;
+	std::unique_ptr<EnemyAttack> enemyAttack_;
 	std::unique_ptr<Adhesion> adhesion_;
 	std::unique_ptr<EnemyHPBar> hpBar_;
 	std::unique_ptr<LockOnEnemy> lockOnEnemy_;
