@@ -375,6 +375,7 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
     <ClCompile Include="application\CameraController\LockOnCamera\SelfLockOnCamera\SelfLockOnCamera.cpp" />
     <ClCompile Include="application\Object\Characters\Enemy\StageEnemyLayout.cpp" />
     <ClCompile Include="application\Scene\Scenes\TutorialScene\TutorialProgressWindow\TutorialProgressWindow.cpp" />
+    <ClCompile Include="application\Object\Player\Move\PlayerMove.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />
@@ -629,6 +630,7 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
     <ClInclude Include="application\CameraController\LockOnCamera\SelfLockOnCamera\SelfLockOnCamera.h" />
     <ClInclude Include="application\Object\Characters\Enemy\StageEnemyLayout.h" />
     <ClInclude Include="application\Scene\Scenes\TutorialScene\TutorialProgressWindow\TutorialProgressWindow.h" />
+    <ClInclude Include="application\Object\Player\Move\PlayerMove.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Resources\shader\FullScreenCopy\CopyImage.PS.hlsl">

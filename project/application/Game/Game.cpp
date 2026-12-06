@@ -8,7 +8,7 @@
 void Game::Initialize() {
 	FrameWork::Initialize();
 	GameBase::GetInstance()->Initialize(L"LE3A_04_カシワギハルカ_氷華", 1280, 720);
-
+	GameBase::GetInstance()->SetFPSVisible(false);
 	SetUnhandledExceptionFilter(GameBase::GetInstance()->ExportDump);
 	GameBase::GetInstance()->SetWindowIconFromFile(L"Resources/2d/GameIcon/GameIcon.ico");
 	sceneFactory_ = std::make_unique<SceneFactory>();
