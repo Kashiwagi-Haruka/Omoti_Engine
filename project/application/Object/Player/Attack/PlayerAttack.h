@@ -85,7 +85,7 @@ public:
 	bool IsSkillAttackReady() const { return GetSkillAttackCooldownRemaining() <= 0.0f; }
 	float GetSkillAttackCooldownRemaining() const { 
 		const auto it = skillAttackCooldowns_.find(characterName_);
-		return it == specialAttackCooldowns_.end() ? 0.0f : it->second;
+		return it == skillAttackCooldowns_.end() ? 0.0f : it->second;
 	}
 	bool IsSpecialAttackReady() const { return GetSpecialAttackCooldownRemaining() <= 0.0f; }
 	float GetSpecialAttackCooldownRemaining() const {
