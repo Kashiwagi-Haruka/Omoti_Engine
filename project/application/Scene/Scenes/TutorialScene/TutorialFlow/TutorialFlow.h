@@ -27,6 +27,7 @@ public:
 	enum class Step {
 		Move,
 		Look,
+		LookAndMove,
 		Attack,
 		Skill,
 		Special,
