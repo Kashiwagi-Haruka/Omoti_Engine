@@ -5,11 +5,18 @@
 #include "CameraController/CameraController.h"
 #include "GameBase.h"
 #include "Input.h"
+#include "Menu/Pause/Pause.h"
 #include "Object/Background/Sky.h"
+#include "Object/Characters/Enemy/Adhesion/Adhesion.h"
+#include "Object/Damage/Damage.h"
+#include "Object/Damage/DamageMath.h"
 #include "Object/Field/Field.h"
 #include "Object/Load/GameLoad.h"
 #include "Object/Player/Player.h"
+#include "Object3d/Object3d.h"
 #include "Object3d/Object3dCommon.h"
+#include "PlayCommand/PlayCommand.h"
+#include "RigidBody.h"
 #include "SceneManager.h"
 #include "Sprite.h"
 #include "Sprite/SpriteCommon.h"
@@ -17,14 +24,11 @@
 #include "TextureManager.h"
 #include "TutorialUI/TutorialUI.h"
 #include "UI/UIManager/UIManager.h"
-#include "Object3d/Object3d.h"
-#include "RigidBody.h"
-#include "Object/Damage/Damage.h"
-#include "Object/Damage/DamageMath.h"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include "Object/Characters/Enemy/Adhesion/Adhesion.h"
+
 namespace {
 
 constexpr float kPi = 3.14159265358979323846f;
@@ -41,6 +45,7 @@ constexpr std::array<const char*, 6> kAttributeTexturePaths = {
     "Resources/2d/Attribute/Fire.png",    "Resources/2d/Attribute/Ice.png",       "Resources/2d/Attribute/Wind.png",
     "Resources/2d/Attribute/Thunder.png", "Resources/2d/Attribute/Imaginary.png", "Resources/2d/Attribute/Quantum.png",
 };
+
 constexpr Vector3 kTrainingDummyPosition{-5.0f, 1.5f, 1.0f};
 constexpr Vector3 kTrainingDummyScale{1.5f, 1.5f, 1.5f};
 
@@ -50,6 +55,7 @@ AABB MakeTrainingAabb(const Vector3& center, const Vector3& halfSize) {
 	    {center.x + halfSize.x, center.y + halfSize.y, center.z + halfSize.z},
 	};
 }
+
 } // namespace
 
 TutorialScene::TutorialScene() = default;
@@ -61,6 +67,7 @@ void TutorialScene::Initialize() {
 	player_ = std::make_unique<Player>();
 	field_ = std::make_unique<Field>();
 	tutorialUI_ = std::make_unique<TutorialUI>();
+	pause_ = std::make_unique<Pause>();
 	uiManager_ = std::make_unique<UIManager>();
 
 	cameraController_->Initialize();
@@ -90,6 +97,7 @@ void TutorialScene::Initialize() {
 	    kTrainingDummyPosition.y + kTrainingDummyScale.y + 0.5f,
 	    kTrainingDummyPosition.z,
 	});
+
 	const Transform trainingDummyTransform{
 	    .scale = kTrainingDummyScale,
 	    .rotate = {0.0f, 0.0f, 0.0f},
@@ -115,7 +123,9 @@ void TutorialScene::Initialize() {
 	    kTrainingDummyPosition.y + 3.0f,
 	    kTrainingDummyPosition.z,
 	});
+
 	tutorialUI_->Initialize();
+	pause_->Initialize();
 	uiManager_->Initialize();
 
 	const Vector2 guideSize{580.0f, 260.0f};
@@ -157,7 +167,6 @@ void TutorialScene::Initialize() {
 
 	InitializeAttributeMenu();
 
-	isPaused_ = false;
 	wasSkipKeyHeld_ = false;
 	isAttributeMenuOpen_ = false;
 	skipHoldTimer_ = 0.0f;
@@ -196,7 +205,6 @@ void TutorialScene::InitializeAttributeMenu() {
 		sprite->Initialize(handle);
 
 		const float angle = 2.0f * kPi * static_cast<float>(i) / static_cast<float>(kAttributeCount);
-
 		sprite->SetPosition({
 		    center.x + std::sin(angle) * kAttributeIconDistance,
 		    center.y - std::cos(angle) * kAttributeIconDistance,
@@ -206,6 +214,7 @@ void TutorialScene::InitializeAttributeMenu() {
 		sprite->Update();
 	}
 }
+
 void TutorialScene::UpdateTrainingDummy(bool normalAttackStarted) {
 	const AABB dummyBounds = MakeTrainingAabb(kTrainingDummyPosition, kTrainingDummyScale);
 
@@ -270,11 +279,11 @@ void TutorialScene::ShowTrainingHit() {
 	    DamageMath::CalculatePlayerToEnemyDamage(player_->GetCurrentBaseParameter(), player_->GetCurrentCombatParameter(), kTrainingDummyBase, kTrainingDummyParameter, attribute, &isCritical);
 
 	trainingAdhesion_->AddAttribute(attribute);
-
 	trainingDamage_->SetAttribute(attribute);
 	trainingDamage_->SetIsCritical(isCritical);
 	trainingDamage_->SetDamageValue(damage);
 }
+
 std::optional<int> TutorialScene::FindHoveredAttributeIndex() const {
 	auto* input = Input::GetInstance();
 	const Vector2 mousePosition{input->GetMouseX(), input->GetMouseY()};
@@ -303,7 +312,7 @@ std::optional<int> TutorialScene::FindHoveredAttributeIndex() const {
 }
 
 bool TutorialScene::UpdateAttributeMenu(bool wasOpen) {
-	if (isPaused_ || tutorialFlow_.CurrentStep() != TutorialFlow::Step::AttributeChange || !player_->IsSizuku() || (!wasOpen && !isAttributeMenuOpen_)) {
+	if (pause_->IsPause() || tutorialFlow_.CurrentStep() != TutorialFlow::Step::AttributeChange || !player_->IsSizuku() || (!wasOpen && !isAttributeMenuOpen_)) {
 		return false;
 	}
 
@@ -335,6 +344,7 @@ bool TutorialScene::UpdateAttributeMenu(bool wasOpen) {
 
 void TutorialScene::UpdateGuide(const TutorialFrame& frame) {
 	progressWindow_.Update(tutorialFlow_.CurrentStep(), tutorialFlow_.CurrentStepProgress(), tutorialFlow_.MoveProgress(), tutorialFlow_.LookProgress());
+
 	std::u32string text = tutorialFlow_.Guide(frame);
 
 	if (frame.isPaused) {
@@ -356,11 +366,10 @@ void TutorialScene::Update() {
 	using Step = TutorialFlow::Step;
 
 	auto* input = Input::GetInstance();
-
 	BGMManager::GetInstance()->Play(BGMManager::BGMType::Tutorial);
 
 	const bool skipKeyHeld = input->PushKey(DIK_P);
-	bool togglePause = input->TriggerKey(DIK_ESCAPE) || input->TriggerButton(Input::PadButton::kButtonStart);
+	bool shortPausePress = false;
 
 	if (skipKeyHeld) {
 		skipHoldTimer_ += GameBase::GetInstance()->GetDeltaTime();
@@ -370,33 +379,45 @@ void TutorialScene::Update() {
 		}
 	} else {
 		if (wasSkipKeyHeld_ && skipHoldTimer_ < kSkipHoldDuration) {
-			togglePause = true;
+			shortPausePress = true;
 		}
 		skipHoldTimer_ = 0.0f;
 	}
-
 	wasSkipKeyHeld_ = skipKeyHeld;
-	if (togglePause) {
-		isPaused_ = !isPaused_;
+
+	if (pause_->IsPause()) {
+		if (shortPausePress) {
+			pause_->End();
+		}
+
+		pause_->Update();
+		if (pause_->IsTitleBack()) {
+			SceneManager::GetInstance()->ChangeScene("Title");
+			return;
+		}
+	} else if (shortPausePress || PlayCommand::GetInstance()->GetPause()) {
+		pause_->Start();
 	}
 
+	const bool isPaused = pause_->IsPause();
 	const Step previousStep = tutorialFlow_.CurrentStep();
 	const bool wasAttributeMenuOpen = isAttributeMenuOpen_;
-	isAttributeMenuOpen_ = !isPaused_ && previousStep == Step::AttributeChange && player_->IsSizuku() && (input->PushKey(DIK_Y) || input->PushLeftTrigger());
+	isAttributeMenuOpen_ = !isPaused && previousStep == Step::AttributeChange && player_->IsSizuku() && (input->PushKey(DIK_Y) || input->PushLeftTrigger());
 
 	TutorialFrame frame;
 	frame.deltaTime = GameBase::GetInstance()->GetDeltaTime();
-	frame.isPaused = isPaused_;
+	frame.isPaused = isPaused;
 
 	// カーソルの固定を戻す前に、離したフレームの位置で確定する。
 	frame.attributeChangeConfirmed = UpdateAttributeMenu(wasAttributeMenuOpen);
 
 	const bool altHeld = input->PushKey(DIK_LMENU) || input->PushKey(DIK_RMENU);
-	const bool showCursor = isPaused_ || altHeld || isAttributeMenuOpen_;
-	input->SetIsCursorStability(!showCursor);
-	input->SetIsCursorVisible(showCursor);
 
-	if (!isPaused_) {
+	if (!isPaused) {
+		const bool showCursor = altHeld || isAttributeMenuOpen_;
+		input->SetIsCursorStability(!showCursor);
+		input->SetIsCursorVisible(showCursor);
+
 		// メニューを閉じるフレームも選択操作として扱う。
 		const bool canControlPlayer = !isAttributeMenuOpen_ && !wasAttributeMenuOpen;
 		if (canControlPlayer) {
@@ -408,7 +429,6 @@ void TutorialScene::Update() {
 		player_->SetCamera(camera);
 		skyDome_->SetCamera(camera);
 		field_->SetCamera(camera);
-		// カメラ設定部分
 		trainingDummy_->SetCamera(camera);
 		trainingAdhesion_->SetCamera(camera);
 		trainingDamage_->SetCamera(camera);
@@ -428,7 +448,6 @@ void TutorialScene::Update() {
 		}
 
 		// 選択中は攻撃の状態も止まっているため、命中の確定を進めない。
-		// 命中処理と表示更新の部分
 		if (canControlPlayer) {
 			UpdateTrainingDummy(frame.normalAttackStarted);
 		} else {
@@ -459,9 +478,17 @@ void TutorialScene::Update() {
 	tutorialUI_->Update(tutorialFlow_.Progress(), skipProgress, -1, skipHoldTimer_ > 0.0f);
 
 	UpdateGuide(frame);
-	uiManager_->Update();
+	if (!isPaused) {
+		uiManager_->Update();
+	}
 }
+
 void TutorialScene::Draw() {
+	if (pause_->IsPause()) {
+		pause_->Draw();
+		return;
+	}
+
 	Object3dCommon::GetInstance()->DrawCommon();
 
 	skyDome_->Draw();
@@ -487,6 +514,7 @@ void TutorialScene::Draw() {
 	guideText_.Draw();
 	progressWindow_.DrawText();
 }
+
 void TutorialScene::Finalize() {
 	auto* input = Input::GetInstance();
 	input->SetIsCursorStability(false);

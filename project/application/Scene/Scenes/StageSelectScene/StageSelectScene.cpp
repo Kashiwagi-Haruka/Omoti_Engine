@@ -1,7 +1,10 @@
 #include "StageSelectScene.h"
+
 #include "Model/ModelManager.h"
 #include "Object3d/Object3dCommon.h"
 #include "SceneManager.h"
+#include "Sprite/SpriteCommon.h"
+
 #include <cmath>
 
 StageSelectScene::StageSelectScene() {
@@ -19,6 +22,7 @@ void StageSelectScene::Initialize() {
 	ModelManager::GetInstance()->LoadModel("Resources/3d/Rasen/Select/gate", "gate");
 
 	cameraController_->Initialize();
+
 	tutorialStageGate_->SetStageName("Tutorial");
 	tutorialStageGate_->Initialize();
 	stage1Gate_->SetStageName("Stage1");
@@ -38,6 +42,9 @@ void StageSelectScene::Initialize() {
 	skyBox_->SetDDSTexture("Resources/SkyBox/quantum_deepsea_skybox.dds");
 	skyBox_->SetCamera(cameraController_->GetCamera());
 
+	menuUI_.Initialize();
+	attackUI_.Initialize();
+
 	selectedStage_ = StageNames::NONE;
 }
 
@@ -51,20 +58,29 @@ void StageSelectScene::Update() {
 	tutorialStageGate_->SetCamera(cameraController_->GetCamera());
 	stage1Gate_->SetCamera(cameraController_->GetCamera());
 	skyBox_->SetCamera(cameraController_->GetCamera());
-	field_->SetCamera(cameraController_->GetCamera());	
+	field_->SetCamera(cameraController_->GetCamera());
 
 	player_->Update();
+
+	menuUI_.Update();
+	attackUI_.SetCurrentAttribute(player_->GetCurrentAttribute());
+	attackUI_.SetSpecialCooldownRemaining(player_->GetSpecialAttackCooldownRemaining());
+	attackUI_.Update();
+
 	tutorialStageGate_->Update();
 	stage1Gate_->Update();
 	skyBox_->Update();
 	field_->Update();
 
-	Transform cameraPlayerTransform = {player_->GetScale(), player_->GetRotate(), player_->GetPosition()};
-
+	Transform cameraPlayerTransform = {
+	    player_->GetScale(),
+	    player_->GetRotate(),
+	    player_->GetPosition(),
+	};
 	cameraController_->SetPlayerTransform(cameraPlayerTransform);
 	cameraController_->Update();
 
-const Vector3 playerPosition = player_->GetPosition();
+	const Vector3 playerPosition = player_->GetPosition();
 	const Vector3 playerScale = player_->GetScale();
 
 	// プレイヤーモデルに合わせた当たり判定の半サイズ。
@@ -73,7 +89,6 @@ const Vector3 playerPosition = player_->GetPosition();
 	    1.0f * std::abs(playerScale.y),
 	    0.5f * std::abs(playerScale.z),
 	};
-
 	const AABB playerAABB = RigidBody::MakeAABB(playerPosition, playerHalfSize);
 
 	if (tutorialStageGate_->IsTouchingPlayer(playerAABB)) {
@@ -91,19 +106,19 @@ const Vector3 playerPosition = player_->GetPosition();
 
 void StageSelectScene::Draw() {
 	Object3dCommon::GetInstance()->DrawCommon(Object3dCommon::DrawCommonType::Skybox);
-
 	skyBox_->Draw();
 
 	Object3dCommon::GetInstance()->DrawCommon();
-
 	player_->Draw(false);
 	tutorialStageGate_->Draw();
 	stage1Gate_->Draw();
 	field_->Draw();
 
 	Object3dCommon::GetInstance()->DrawCommon(Object3dCommon::DrawCommonType::SkinningOutline);
-
 	player_->Draw(true);
-
 	Object3dCommon::GetInstance()->EndOutlineDraw();
+
+	SpriteCommon::GetInstance()->DrawCommon();
+	menuUI_.Draw();
+	attackUI_.Draw();
 }
