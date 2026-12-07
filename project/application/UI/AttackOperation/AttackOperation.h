@@ -54,8 +54,11 @@ class AttackOperation {
 	InputDisplayMode inputDisplayMode_ = InputDisplayMode::Keyboard;
 	Text specialCooldownText_;
 	float specialCooldownRemaining_ = 0.0f;
+	Text skillCooldownText_;
+	float skillCooldownRemaining_ = 0.0f;
 	Attribute currentAttribute_ = Attribute::None;
 	int displayedCooldownTenths_ = 0;
+	int displayedSkillCooldownTenths_ = 0;
 
 public:
 	AttackOperation();
@@ -63,6 +66,7 @@ public:
 	void Update();
 	void Draw();
 	void SetSpecialCooldownRemaining(float remainingSeconds) { specialCooldownRemaining_ = remainingSeconds; }
+	void SetSkillCooldownRemaining(float remainingSeconds) { skillCooldownRemaining_ = remainingSeconds; }
 	void SetCurrentAttribute(Attribute attribute) { currentAttribute_ = attribute; }
 
 private:

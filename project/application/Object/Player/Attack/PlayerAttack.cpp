@@ -48,6 +48,7 @@ void PlayerAttack::Initialize() {
 	isSkillAttack = false;
 	isSpecialAttack = false;
 	specialAttackCooldowns_.clear();
+	skillAttackCooldowns_.clear();
 
 	sword_->Initialize();
 	sword_->SetCamera(camera_);
@@ -211,9 +212,10 @@ void PlayerAttack::Update() {
 	}
 	if (PlayCommand::GetInstance()->GetSKILL_ATTACK()) {
 		// スキル攻撃
-		if (!isSkillAttack) {
+		if (!isSkillAttack&& IsSkillAttackReady()) {
 			ResetNormalAttackState();
 			isSkillAttack = true;
+			skillAttackCooldowns_[characterName_] = kSkillAttackCooldownDuration_;
 			attackState_ = AttackState::kSkillAttack;
 			skill_->SetAttribute(models_->GetCurrentAttribute());
 			skill_->StartAttack(playerTransform_);
