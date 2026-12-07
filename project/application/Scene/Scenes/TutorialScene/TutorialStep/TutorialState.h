@@ -23,6 +23,7 @@ private:
 
 std::unique_ptr<TutorialState> MakeMoveStep();
 std::unique_ptr<TutorialState> MakeLookStep();
+std::unique_ptr<TutorialState> MakeMoveAndLookStep();
 std::unique_ptr<TutorialState> MakeAttackStep();
 std::unique_ptr<TutorialState> MakeSkillStep();
 std::unique_ptr<TutorialState> MakeSpecialStep();

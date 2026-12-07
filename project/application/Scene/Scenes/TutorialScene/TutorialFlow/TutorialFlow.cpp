@@ -13,8 +13,7 @@ std::u32string ToText(std::size_t value) {
 } // namespace
 
 TutorialFlow::TutorialFlow() {
-	steps_.push_back(MakeMoveStep());
-	steps_.push_back(MakeLookStep());
+	steps_.push_back(MakeMoveAndLookStep());
 	steps_.push_back(MakeAttackStep());
 	steps_.push_back(MakeSkillStep());
 	steps_.push_back(MakeSpecialStep());

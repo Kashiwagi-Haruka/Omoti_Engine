@@ -41,6 +41,33 @@ private:
 	Condition condition_;
 	float elapsed_ = 0.0f;
 };
+class LookAndMoveStep final : public TutorialState {
+
+	public:
+	LookAndMoveStep() : TutorialState(Step::LookAndMove) {}
+	    void Enter(const TutorialFrame&) override {
+		    moveElapsed_ = 0.0f;
+		    lookElapsed_ = 0.0f;
+	    }
+	    Result Update(const TutorialFrame& frame) override {
+		    if (frame.moving) {
+			    moveElapsed_ += frame.deltaTime;
+		    }
+		    if (frame.looking) {
+			    lookElapsed_ += frame.deltaTime;
+		    }
+		    const float progress = std::min(moveElapsed_, lookElapsed_) / 2.0f;
+		    return {progress, moveElapsed_ >= 2.0f && lookElapsed_ >= 2.0f};
+	    }
+	    std::u32string Guide(const TutorialFrame&) const override {
+		    return U"WASD / 左スティックで移動しよう\n"
+		           U"マウス / 右スティックで視点を動かそう\n"
+		           U"合計2秒間、移動と視点操作をしてみよう";
+	    }
+	private:
+	float moveElapsed_ = 0.0f;
+	float lookElapsed_ = 0.0f;
+};
 
 class AttackStep final : public TutorialState {
 public:
@@ -179,6 +206,7 @@ std::unique_ptr<TutorialState> MakeLookStep() {
 	    U"合計2秒間、視点を動かしてみよう",
 	    &TutorialFrame::looking);
 }
+std::unique_ptr<TutorialState> MakeMoveAndLookStep() { return std::make_unique<LookAndMoveStep>(); }
 
 std::unique_ptr<TutorialState> MakeAttackStep() { return std::make_unique<AttackStep>(); }
 
