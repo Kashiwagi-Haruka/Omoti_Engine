@@ -334,7 +334,7 @@ bool TutorialScene::UpdateAttributeMenu(bool wasOpen) {
 }
 
 void TutorialScene::UpdateGuide(const TutorialFrame& frame) {
-	progressWindow_.Update(tutorialFlow_.CurrentStep(), tutorialFlow_.CurrentStepProgress());
+	progressWindow_.Update(tutorialFlow_.CurrentStep(), tutorialFlow_.CurrentStepProgress(), tutorialFlow_.MoveProgress(), tutorialFlow_.LookProgress());
 	std::u32string text = tutorialFlow_.Guide(frame);
 
 	if (frame.isPaused) {

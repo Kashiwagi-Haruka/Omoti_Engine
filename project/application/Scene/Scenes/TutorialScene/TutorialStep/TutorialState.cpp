@@ -1,4 +1,5 @@
 #include "TutorialState.h"
+#include <algorithm>
 
 TutorialState::TutorialState(TutorialFlow::Step step) : step_(step) {}
 
@@ -50,14 +51,25 @@ class LookAndMoveStep final : public TutorialState {
 		    lookElapsed_ = 0.0f;
 	    }
 	    Result Update(const TutorialFrame& frame) override {
+		    constexpr float kRequiredSeconds = 2.0f;
+
 		    if (frame.moving) {
 			    moveElapsed_ += frame.deltaTime;
 		    }
 		    if (frame.looking) {
 			    lookElapsed_ += frame.deltaTime;
 		    }
-		    const float progress = std::min(moveElapsed_, lookElapsed_) / 2.0f;
-		    return {progress, moveElapsed_ >= 2.0f && lookElapsed_ >= 2.0f};
+
+		    const float moveProgress = std::clamp(moveElapsed_ / kRequiredSeconds, 0.0f, 1.0f);
+		    const float lookProgress = std::clamp(lookElapsed_ / kRequiredSeconds, 0.0f, 1.0f);
+		    const bool done = moveElapsed_ >= kRequiredSeconds && lookElapsed_ >= kRequiredSeconds;
+
+		    return {
+		        std::min(moveProgress, lookProgress),
+		        done,
+		        moveProgress,
+		        lookProgress,
+		    };
 	    }
 	    std::u32string Guide(const TutorialFrame&) const override {
 		    return U"WASD / 左スティックで移動しよう\n"

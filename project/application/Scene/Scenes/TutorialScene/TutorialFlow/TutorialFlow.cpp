@@ -28,6 +28,8 @@ TutorialFlow::~TutorialFlow() = default;
 void TutorialFlow::Reset(const TutorialFrame& frame) {
 	index_ = 0;
 	stepProgress_ = 0.0f;
+	moveProgress_ = 0.0f;
+	lookProgress_ = 0.0f;
 	finished_ = false;
 	steps_.front()->Enter(frame);
 }
@@ -46,6 +48,8 @@ void TutorialFlow::Update(const TutorialFrame& frame) {
 
 	const auto result = current.Update(frame);
 	stepProgress_ = std::clamp(result.progress, 0.0f, 1.0f);
+	moveProgress_ = result.moveProgress;
+	lookProgress_ = result.lookProgress;
 
 	if (!result.done) {
 		return;
@@ -59,6 +63,8 @@ void TutorialFlow::Update(const TutorialFrame& frame) {
 
 	++index_;
 	stepProgress_ = 0.0f;
+	moveProgress_ = 0.0f;
+	lookProgress_ = 0.0f;
 	steps_[index_]->Enter(frame);
 }
 
