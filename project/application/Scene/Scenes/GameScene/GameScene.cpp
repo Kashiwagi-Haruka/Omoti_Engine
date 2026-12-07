@@ -149,6 +149,7 @@ void GameScene::Initialize() {
 	uimanager->SetPlayerHP(team_->GetActiveCharacterHP());
 	uimanager->SetPlayerDashGauge(player->GetDashGauge(), player->GetDashGaugeMax(),player->GetIsDashUIView());
 	uimanager->SetSpecialAttackCooldown(player->GetSpecialAttackCooldownRemaining());
+	uimanager->SetSkillAttackCooldown(player->GetSkillAttackCooldownRemaining());
 	rasen_->Initialize(cameraController->GetCamera());
 	openWorld_->Initialize(cameraController->GetCamera());
 	playAreaMode_ = PlayAreaMode::kSpiral;
@@ -425,6 +426,7 @@ void GameScene::Update() {
 	uimanager->SetPlayerHP(team_->GetActiveCharacterHP());
 	uimanager->SetPlayerDashGauge(player->GetDashGauge(), player->GetDashGaugeMax(), player->GetIsDashUIView());
 	uimanager->SetSpecialAttackCooldown(player->GetSpecialAttackCooldownRemaining());
+	uimanager->SetSkillAttackCooldown(player->GetSkillAttackCooldownRemaining());
 	uimanager->Update();
 
 	Transform cameraPlayerTransform = {player->GetScale(), player->GetRotate(), player->GetPosition()};

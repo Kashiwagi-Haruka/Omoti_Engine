@@ -69,4 +69,6 @@ public:
 	void SetPlayerDashGauge(float dashGauge, float dashGaugeMax, bool isDashUIView);
 	// 必殺技のクールタイムを受け取る
 	void SetSpecialAttackCooldown(float remainingSeconds);
+	// スキルのクールタイムを受け取る
+	void SetSkillAttackCooldown(float remainingSeconds);
 };

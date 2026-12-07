@@ -116,3 +116,4 @@ void UIManager::SetPlayerDashGauge(float dashGauge, float dashGaugeMax, bool isD
 }
 void UIManager::SetPlayer(Player* player) { player_ = player; }
 void UIManager::SetSpecialAttackCooldown(float remainingSeconds) { attackOperationUI_->SetSpecialCooldownRemaining(remainingSeconds); }
+void UIManager::SetSkillAttackCooldown(float remainingSeconds) { attackOperationUI_->SetSkillCooldownRemaining(remainingSeconds); }
