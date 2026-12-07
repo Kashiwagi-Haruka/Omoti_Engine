@@ -69,7 +69,11 @@ void PlayerAttack::Update() {
 	// 攻撃の更新処理をここに記述
 	for (auto& [name, cooldown] : specialAttackCooldowns_) {
 		(void)name;
-		cooldown = std::max(0.0f, cooldown - GameBase::GetInstance()->GetDeltaTime() * 60.0f);
+		cooldown = std::max(0.0f, cooldown - GameBase::GetInstance()->GetDeltaTime());
+	}
+	for (auto& [name, cooldown] : skillAttackCooldowns_) {
+		(void)name;
+		cooldown = std::max(0.0f, cooldown - GameBase::GetInstance()->GetDeltaTime());
 	}
 	//  落下攻撃中は他の攻撃不可
 	if (isFallingAttack_) {
