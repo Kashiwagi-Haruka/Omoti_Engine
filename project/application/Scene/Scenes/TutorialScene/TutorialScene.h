@@ -14,6 +14,7 @@ class CameraController;
 class Damage;
 class Field;
 class Object3d;
+class Pause;
 class Player;
 class Sky;
 class Sprite;
@@ -50,6 +51,7 @@ private:
 	std::unique_ptr<Player> player_;
 	std::unique_ptr<Field> field_;
 	std::unique_ptr<TutorialUI> tutorialUI_;
+	std::unique_ptr<Pause> pause_;
 	std::unique_ptr<UIManager> uiManager_;
 	std::unique_ptr<Sprite> guideWindowSprite_;
 	std::unique_ptr<Object3d> trainingDummy_;
@@ -66,7 +68,6 @@ private:
 	std::optional<int> lastSpecialDamageId_;
 	std::optional<int> lastRainDamageId_;
 
-	bool isPaused_ = false;
 	bool wasSkipKeyHeld_ = false;
 	bool isAttributeMenuOpen_ = false;
 	float skipHoldTimer_ = 0.0f;

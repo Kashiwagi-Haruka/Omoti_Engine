@@ -3,9 +3,12 @@
 #include "BaseScene.h"
 #include "CameraController/CameraController.h"
 #include "Mesh/SkyBox/SkyBox.h"
+#include "Object/Field/Field.h"
 #include "Object/Player/Player.h"
 #include "Object/StageSelect/Gate/StageSelectGate.h"
-#include "Object/Field/Field.h"
+#include "UI/AttackOperation/AttackOperation.h"
+#include "UI/Menu/Menu.h"
+
 #include <memory>
 
 class StageSelectScene : public BaseScene {
@@ -23,6 +26,9 @@ private:
 	std::unique_ptr<Player> player_;
 	std::unique_ptr<CameraController> cameraController_;
 	std::unique_ptr<SkyBox> skyBox_;
+
+	Menu menuUI_;
+	AttackOperation attackUI_;
 
 	StageNames selectedStage_ = StageNames::NONE;
 
