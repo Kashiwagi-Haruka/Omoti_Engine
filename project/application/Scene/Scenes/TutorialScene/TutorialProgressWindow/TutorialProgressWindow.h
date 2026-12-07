@@ -10,7 +10,7 @@
 class TutorialProgressWindow {
 public:
 	void Initialize(std::uint32_t fontHandle);
-	void Update(TutorialFlow::Step currentStep, float stepProgress);
+	void Update(TutorialFlow::Step currentStep, float stepProgress, float moveProgress, float lookProgress);
 	void DrawBackground();
 	void DrawText();
 

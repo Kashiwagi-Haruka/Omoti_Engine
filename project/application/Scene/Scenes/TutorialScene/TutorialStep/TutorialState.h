@@ -7,8 +7,9 @@ public:
 	struct Result {
 		float progress;
 		bool done;
+		float moveProgress = 0.0f;
+		float lookProgress = 0.0f;
 	};
-
 	explicit TutorialState(TutorialFlow::Step step);
 	virtual ~TutorialState() = default;
 

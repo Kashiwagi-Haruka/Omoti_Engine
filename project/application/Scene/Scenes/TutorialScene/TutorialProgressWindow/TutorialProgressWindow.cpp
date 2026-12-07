@@ -12,8 +12,8 @@ namespace {
 using Step = TutorialFlow::Step;
 
 // TutorialFlow::Step の列挙順に対応する。
-constexpr std::array<const char32_t*, 9> kStepNames{
-    U"移動・視点操作", U"通常攻撃", U"スキル", U"必殺技", U"属性変更", U"属性変更後の攻撃", U"ポーズ", U"完了",
+constexpr std::array<const char32_t*, 10> kStepNames{
+    U"移動", U"視点操作", U"移動・視点操作", U"通常攻撃", U"スキル", U"必殺技", U"属性変更", U"属性変更後の攻撃", U"ポーズ", U"完了",
 };
 
 void AppendRow(std::u32string& text, Step step, int percent) {
@@ -46,25 +46,16 @@ void TutorialProgressWindow::Initialize(std::uint32_t fontHandle) {
 	displayedText_.clear();
 }
 
-void TutorialProgressWindow::Update(TutorialFlow::Step currentStep, float stepProgress) {
-	const int percent = static_cast<int>(std::clamp(stepProgress, 0.0f, 1.0f) * 100.0f);
+void TutorialProgressWindow::Update(TutorialFlow::Step currentStep, float stepProgress, float moveProgress, float lookProgress) {
+	const auto toPercent = [](float progress) { return static_cast<int>(std::clamp(progress, 0.0f, 1.0f) * 100.0f); };
 
 	std::u32string nextText = U"[進捗]";
 
-	switch (currentStep) {
-	case Step::Move:
-		AppendRow(nextText, Step::Move, percent);
-		AppendRow(nextText, Step::Look, 0);
-		break;
-
-	case Step::Look:
-		AppendRow(nextText, Step::Move, 100);
-		AppendRow(nextText, Step::Look, percent);
-		break;
-
-	default:
-		AppendRow(nextText, currentStep, percent);
-		break;
+	if (currentStep == Step::LookAndMove) {
+		AppendRow(nextText, Step::Move, toPercent(moveProgress));
+		AppendRow(nextText, Step::Look, toPercent(lookProgress));
+	} else {
+		AppendRow(nextText, currentStep, toPercent(stepProgress));
 	}
 
 	if (nextText == displayedText_) {

@@ -48,10 +48,14 @@ public:
 	float Progress() const;
 	std::u32string Guide(const TutorialFrame& frame) const;
 	float CurrentStepProgress() const { return stepProgress_; }
+	float MoveProgress() const { return moveProgress_; }
+	float LookProgress() const { return lookProgress_; }
 
 private:
 	std::vector<std::unique_ptr<TutorialState>> steps_;
 	std::size_t index_ = 0;
+	float moveProgress_ = 0.0f;
+	float lookProgress_ = 0.0f;
 	float stepProgress_ = 0.0f;
 	bool finished_ = false;
 };
