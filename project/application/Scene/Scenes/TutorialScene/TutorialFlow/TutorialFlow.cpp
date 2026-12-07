@@ -1,4 +1,5 @@
 #include "TutorialFlow.h"
+
 #include "Scene/Scenes/TutorialScene/TutorialStep/TutorialState.h"
 
 #include <algorithm>
@@ -19,6 +20,7 @@ TutorialFlow::TutorialFlow() {
 	steps_.push_back(MakeSpecialStep());
 	steps_.push_back(MakeAttributeStep());
 	steps_.push_back(MakeAttributeAttackStep());
+	steps_.push_back(MakeHelpStep());
 	steps_.push_back(MakePauseStep());
 	steps_.push_back(MakeCompleteStep());
 }
@@ -41,7 +43,7 @@ void TutorialFlow::Update(const TutorialFrame& frame) {
 
 	auto& current = *steps_[index_];
 
-	// ポーズの課題は、停止中のフレームで開いたことを記録する。
+	// ポーズの課題では、表示中のフレームで開いたことを記録する。
 	if (frame.isPaused && current.Id() != Step::Pause) {
 		return;
 	}

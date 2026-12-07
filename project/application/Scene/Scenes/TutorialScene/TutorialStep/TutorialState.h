@@ -10,6 +10,7 @@ public:
 		float moveProgress = 0.0f;
 		float lookProgress = 0.0f;
 	};
+
 	explicit TutorialState(TutorialFlow::Step step);
 	virtual ~TutorialState() = default;
 
@@ -29,6 +30,7 @@ std::unique_ptr<TutorialState> MakeAttackStep();
 std::unique_ptr<TutorialState> MakeSkillStep();
 std::unique_ptr<TutorialState> MakeSpecialStep();
 std::unique_ptr<TutorialState> MakeAttributeStep();
+std::unique_ptr<TutorialState> MakeAttributeAttackStep();
+std::unique_ptr<TutorialState> MakeHelpStep();
 std::unique_ptr<TutorialState> MakePauseStep();
 std::unique_ptr<TutorialState> MakeCompleteStep();
-std::unique_ptr<TutorialState> MakeAttributeAttackStep();

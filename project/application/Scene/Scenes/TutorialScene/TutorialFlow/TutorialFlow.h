@@ -7,7 +7,6 @@
 #include <string>
 #include <vector>
 
-// TutorialFlow.h
 struct TutorialFrame {
 	float deltaTime = 0.0f;
 	bool isPaused = false;
@@ -19,7 +18,9 @@ struct TutorialFrame {
 	bool specialOnCooldown = false;
 	bool attributeChangeConfirmed = false;
 	Attribute attribute = Attribute::None;
+	bool helpClosed = false;
 };
+
 class TutorialState;
 
 class TutorialFlow {
@@ -33,6 +34,7 @@ public:
 		Special,
 		AttributeChange,
 		AttributeAttack,
+		Help,
 		Pause,
 		Complete,
 	};
@@ -47,6 +49,7 @@ public:
 	bool IsFinished() const;
 	float Progress() const;
 	std::u32string Guide(const TutorialFrame& frame) const;
+
 	float CurrentStepProgress() const { return stepProgress_; }
 	float MoveProgress() const { return moveProgress_; }
 	float LookProgress() const { return lookProgress_; }

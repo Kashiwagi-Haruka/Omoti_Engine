@@ -5,6 +5,7 @@
 #include "CameraController/CameraController.h"
 #include "GameBase.h"
 #include "Input.h"
+#include "Menu/HelpDisplay/HelpDisplay.h"
 #include "Menu/Pause/Pause.h"
 #include "Object/Background/Sky.h"
 #include "Object/Characters/Enemy/Adhesion/Adhesion.h"
@@ -31,17 +32,21 @@
 
 namespace {
 
+using Step = TutorialFlow::Step;
+using TutorialInput = PlayCommand::TutorialInput;
+
 constexpr float kPi = 3.14159265358979323846f;
 constexpr float kAttributeIconDistance = 150.0f;
 constexpr float kAttributeIconSize = 64.0f;
 constexpr float kAttributeStickDeadZone = 0.45f;
 constexpr BaseParameter kTrainingDummyBase{};
 constexpr Parameter kTrainingDummyParameter{};
-constexpr std::array<Attribute, 6> kAttributes = {
+
+constexpr std::array<Attribute, 6> kAttributes{
     Attribute::Fire, Attribute::Ice, Attribute::Wind, Attribute::Thunder, Attribute::Imaginary, Attribute::Quantum,
 };
 
-constexpr std::array<const char*, 6> kAttributeTexturePaths = {
+constexpr std::array<const char*, 6> kAttributeTexturePaths{
     "Resources/2d/Attribute/Fire.png",    "Resources/2d/Attribute/Ice.png",       "Resources/2d/Attribute/Wind.png",
     "Resources/2d/Attribute/Thunder.png", "Resources/2d/Attribute/Imaginary.png", "Resources/2d/Attribute/Quantum.png",
 };
@@ -56,6 +61,23 @@ AABB MakeTrainingAabb(const Vector3& center, const Vector3& halfSize) {
 	};
 }
 
+TutorialInput GetTutorialInput(Step step) {
+	switch (step) {
+	case Step::Attack:
+		return TutorialInput::NormalAttack;
+	case Step::Skill:
+		return TutorialInput::Skill;
+	case Step::Special:
+		return TutorialInput::Special;
+	case Step::AttributeAttack:
+		return TutorialInput::AttributeAttack;
+	case Step::Help:
+		return TutorialInput::Help;
+	default:
+		return TutorialInput::MovementAndLook;
+	}
+}
+
 } // namespace
 
 TutorialScene::TutorialScene() = default;
@@ -68,6 +90,7 @@ void TutorialScene::Initialize() {
 	field_ = std::make_unique<Field>();
 	tutorialUI_ = std::make_unique<TutorialUI>();
 	pause_ = std::make_unique<Pause>();
+	helpDisplay_ = std::make_unique<HelpDisplay>();
 	uiManager_ = std::make_unique<UIManager>();
 
 	cameraController_->Initialize();
@@ -78,25 +101,6 @@ void TutorialScene::Initialize() {
 	player_->Initialize(camera);
 	player_->SetCharacterType("Sizuku");
 	field_->Initialize(camera);
-
-	trainingDummy_ = std::make_unique<Object3d>();
-	trainingDummy_->Initialize();
-	trainingDummy_->SetModel("Enemy");
-	trainingDummy_->SetCamera(camera);
-	trainingDummy_->SetTransform({
-	    .scale = kTrainingDummyScale,
-	    .rotate = {0.0f, 0.0f, 0.0f},
-	    .translate = kTrainingDummyPosition,
-	});
-	trainingDummy_->Update();
-
-	trainingDamage_ = std::make_unique<Damage>();
-	trainingDamage_->Initialize(camera);
-	trainingDamage_->SetPosition({
-	    kTrainingDummyPosition.x,
-	    kTrainingDummyPosition.y + kTrainingDummyScale.y + 0.5f,
-	    kTrainingDummyPosition.z,
-	});
 
 	const Transform trainingDummyTransform{
 	    .scale = kTrainingDummyScale,
@@ -134,7 +138,7 @@ void TutorialScene::Initialize() {
 	    120.0f,
 	};
 	constexpr float kGuideWindowPadding = 16.0f;
-	constexpr float kGuideTextInset = 20.0f;
+	constexpr float kGuideTextOffsetX = 30.0f;
 
 	const auto guideWindowHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/tuatorial/TutorialWindow.png");
 
@@ -154,7 +158,6 @@ void TutorialScene::Initialize() {
 	const auto fontHandle = FreeTypeManager::CreateFace("Resources/Font/irohakakuC-Medium.ttf", 0);
 	FreeTypeManager::SetPixelSizes(fontHandle, 24, 24);
 	progressWindow_.Initialize(fontHandle);
-	constexpr float kGuideTextOffsetX = 30.0f;
 
 	guideText_.Initialize(fontHandle);
 	guideText_.SetSize(guideSize);
@@ -171,7 +174,6 @@ void TutorialScene::Initialize() {
 	isAttributeMenuOpen_ = false;
 	skipHoldTimer_ = 0.0f;
 	displayedGuide_.clear();
-	trainingHitText_.clear();
 
 	activeSwordComboStep_ = 0;
 	swordAttackHit_ = false;
@@ -182,6 +184,7 @@ void TutorialScene::Initialize() {
 	TutorialFrame frame;
 	frame.attribute = player_->GetCurrentAttribute();
 	tutorialFlow_.Reset(frame);
+	PlayCommand::GetInstance()->SetTutorialInput(GetTutorialInput(tutorialFlow_.CurrentStep()));
 
 	UpdateGuide(frame);
 	tutorialUI_->Update(tutorialFlow_.Progress(), 0.0f, -1, false);
@@ -217,7 +220,6 @@ void TutorialScene::InitializeAttributeMenu() {
 
 void TutorialScene::UpdateTrainingDummy(bool normalAttackStarted) {
 	const AABB dummyBounds = MakeTrainingAabb(kTrainingDummyPosition, kTrainingDummyScale);
-
 	const auto overlapsDummy = [&dummyBounds](const Vector3& center, const Vector3& halfSize) { return RigidBody::isCollision(MakeTrainingAabb(center, halfSize), dummyBounds); };
 
 	auto* sword = player_->GetSword();
@@ -312,7 +314,7 @@ std::optional<int> TutorialScene::FindHoveredAttributeIndex() const {
 }
 
 bool TutorialScene::UpdateAttributeMenu(bool wasOpen) {
-	if (pause_->IsPause() || tutorialFlow_.CurrentStep() != TutorialFlow::Step::AttributeChange || !player_->IsSizuku() || (!wasOpen && !isAttributeMenuOpen_)) {
+	if (pause_->IsPause() || tutorialFlow_.CurrentStep() != Step::AttributeChange || !player_->IsSizuku() || (!wasOpen && !isAttributeMenuOpen_)) {
 		return false;
 	}
 
@@ -346,11 +348,9 @@ void TutorialScene::UpdateGuide(const TutorialFrame& frame) {
 	progressWindow_.Update(tutorialFlow_.CurrentStep(), tutorialFlow_.CurrentStepProgress(), tutorialFlow_.MoveProgress(), tutorialFlow_.LookProgress());
 
 	std::u32string text = tutorialFlow_.Guide(frame);
-
 	if (frame.isPaused) {
 		text += U"\nポーズ中：Esc / START / Pで再開";
 	}
-
 	text += U"\nPを1秒長押しでスキップ";
 
 	if (text != displayedGuide_) {
@@ -363,62 +363,81 @@ void TutorialScene::UpdateGuide(const TutorialFrame& frame) {
 }
 
 void TutorialScene::Update() {
-	using Step = TutorialFlow::Step;
-
 	auto* input = Input::GetInstance();
+	auto* command = PlayCommand::GetInstance();
+	const float deltaTime = GameBase::GetInstance()->GetDeltaTime();
+	const Step step = tutorialFlow_.CurrentStep();
+
 	BGMManager::GetInstance()->Play(BGMManager::BGMType::Tutorial);
+	command->SetTutorialInput(GetTutorialInput(step));
 
 	const bool skipKeyHeld = input->PushKey(DIK_P);
-	bool shortPausePress = false;
+	const bool shortPausePress = !skipKeyHeld && wasSkipKeyHeld_ && skipHoldTimer_ < kSkipHoldDuration;
 
 	if (skipKeyHeld) {
-		skipHoldTimer_ += GameBase::GetInstance()->GetDeltaTime();
+		skipHoldTimer_ += deltaTime;
 		if (skipHoldTimer_ >= kSkipHoldDuration) {
+			command->SetTutorialInput(TutorialInput::Unrestricted);
 			SceneManager::GetInstance()->ChangeScene("Game");
 			return;
 		}
 	} else {
-		if (wasSkipKeyHeld_ && skipHoldTimer_ < kSkipHoldDuration) {
-			shortPausePress = true;
-		}
 		skipHoldTimer_ = 0.0f;
 	}
 	wasSkipKeyHeld_ = skipKeyHeld;
 
-	if (pause_->IsPause()) {
-		if (shortPausePress) {
-			pause_->End();
+	TutorialFrame frame;
+	frame.deltaTime = deltaTime;
+
+	const bool helpWasOpen = helpDisplay_->IsOpen();
+	if (helpWasOpen) {
+		if (command->GetHelpDisplay() || command->GetESCAPE()) {
+			helpDisplay_->Close();
+		} else {
+			helpDisplay_->Update();
 		}
 
-		pause_->Update();
-		if (pause_->IsTitleBack()) {
-			SceneManager::GetInstance()->ChangeScene("Title");
-			return;
+		frame.helpClosed = !helpDisplay_->IsOpen();
+		if (frame.helpClosed) {
+			input->SetIsCursorStability(true);
+			input->SetIsCursorVisible(false);
 		}
-	} else if (shortPausePress || PlayCommand::GetInstance()->GetPause()) {
-		pause_->Start();
+	} else if (step == Step::Help && command->GetHelpDisplay()) {
+		helpDisplay_->Open();
 	}
 
-	const bool isPaused = pause_->IsPause();
-	const Step previousStep = tutorialFlow_.CurrentStep();
+	// ヘルプを閉じた入力が、ゲーム側の操作へ流れないようにする。
+	const bool handlingHelp = helpWasOpen || helpDisplay_->IsOpen();
+
+	const bool pauseWasOpen = pause_->IsPause();
+	if (!handlingHelp && step == Step::Pause) {
+		if (pauseWasOpen) {
+			if (shortPausePress) {
+				pause_->End();
+			}
+
+			pause_->Update();
+			if (pause_->IsTitleBack()) {
+				command->SetTutorialInput(TutorialInput::Unrestricted);
+				SceneManager::GetInstance()->ChangeScene("Title");
+				return;
+			}
+		} else if (shortPausePress || command->GetPause()) {
+			pause_->Start();
+		}
+	}
+
+	frame.isPaused = pause_->IsPause();
+	const bool handlingPause = pauseWasOpen || frame.isPaused;
 	const bool wasAttributeMenuOpen = isAttributeMenuOpen_;
-	isAttributeMenuOpen_ = !isPaused && previousStep == Step::AttributeChange && player_->IsSizuku() && (input->PushKey(DIK_Y) || input->PushLeftTrigger());
+	isAttributeMenuOpen_ = !handlingHelp && !handlingPause && step == Step::AttributeChange && player_->IsSizuku() && (input->PushKey(DIK_Y) || input->PushLeftTrigger());
 
-	TutorialFrame frame;
-	frame.deltaTime = GameBase::GetInstance()->GetDeltaTime();
-	frame.isPaused = isPaused;
+	if (!handlingHelp && !handlingPause) {
+		// カーソルを固定する前に、キーを離した位置で属性を確定する。
+		frame.attributeChangeConfirmed = UpdateAttributeMenu(wasAttributeMenuOpen);
+		input->SetIsCursorStability(!isAttributeMenuOpen_);
+		input->SetIsCursorVisible(isAttributeMenuOpen_);
 
-	// カーソルの固定を戻す前に、離したフレームの位置で確定する。
-	frame.attributeChangeConfirmed = UpdateAttributeMenu(wasAttributeMenuOpen);
-
-	const bool altHeld = input->PushKey(DIK_LMENU) || input->PushKey(DIK_RMENU);
-
-	if (!isPaused) {
-		const bool showCursor = altHeld || isAttributeMenuOpen_;
-		input->SetIsCursorStability(!showCursor);
-		input->SetIsCursorVisible(showCursor);
-
-		// メニューを閉じるフレームも選択操作として扱う。
 		const bool canControlPlayer = !isAttributeMenuOpen_ && !wasAttributeMenuOpen;
 		if (canControlPlayer) {
 			cameraController_->SetPlayerPos(player_->GetPosition());
@@ -441,28 +460,24 @@ void TutorialScene::Update() {
 			const bool wasSpecialAttacking = player_->GetIsSpecialAttack();
 
 			player_->Update();
-
 			frame.normalAttackStarted = player_->DidStartNormalAttack();
 			frame.skillStarted = !wasSkillAttacking && player_->GetIsSkillAttack();
 			frame.specialStarted = !wasSpecialAttacking && player_->GetIsSpecialAttack();
-		}
 
-		// 選択中は攻撃の状態も止まっているため、命中の確定を進めない。
-		if (canControlPlayer) {
 			UpdateTrainingDummy(frame.normalAttackStarted);
+
+			const auto leftStick = input->GetJoyStickLXY();
+			frame.moving = command->GetMOVE_FRONT() || command->GetMOVE_BACK() || command->GetMOVE_LEFT() || command->GetMOVE_RIGHT() || leftStick.x != 0.0f || leftStick.y != 0.0f;
+
+			const auto mouse = input->GetMouseMove();
+			const auto rightStick = input->GetJoyStickRXY();
+			frame.looking = mouse.x != 0.0f || mouse.y != 0.0f || rightStick.x != 0.0f || rightStick.y != 0.0f;
 		} else {
 			trainingDummy_->Update();
 		}
 
 		trainingAdhesion_->Update();
 		trainingDamage_->Update();
-
-		const auto leftStick = input->GetJoyStickLXY();
-		frame.moving = input->PushKey(DIK_W) || input->PushKey(DIK_A) || input->PushKey(DIK_S) || input->PushKey(DIK_D) || leftStick.x != 0.0f || leftStick.y != 0.0f;
-
-		const auto mouse = input->GetMouseMove();
-		const auto rightStick = input->GetJoyStickRXY();
-		frame.looking = (!altHeld && (mouse.x != 0.0f || mouse.y != 0.0f)) || rightStick.x != 0.0f || rightStick.y != 0.0f;
 	}
 
 	frame.attribute = player_->GetCurrentAttribute();
@@ -470,20 +485,28 @@ void TutorialScene::Update() {
 	tutorialFlow_.Update(frame);
 
 	if (tutorialFlow_.IsFinished()) {
+		command->SetTutorialInput(TutorialInput::Unrestricted);
 		SceneManager::GetInstance()->ChangeScene("Game");
 		return;
 	}
+
+	command->SetTutorialInput(GetTutorialInput(tutorialFlow_.CurrentStep()));
 
 	const float skipProgress = std::clamp(skipHoldTimer_ / kSkipHoldDuration, 0.0f, 1.0f);
 	tutorialUI_->Update(tutorialFlow_.Progress(), skipProgress, -1, skipHoldTimer_ > 0.0f);
 
 	UpdateGuide(frame);
-	if (!isPaused) {
+	if (!helpDisplay_->IsOpen() && !frame.isPaused) {
 		uiManager_->Update();
 	}
 }
 
 void TutorialScene::Draw() {
+	if (helpDisplay_->IsOpen()) {
+		helpDisplay_->Draw();
+		return;
+	}
+
 	if (pause_->IsPause()) {
 		pause_->Draw();
 		return;
@@ -516,6 +539,12 @@ void TutorialScene::Draw() {
 }
 
 void TutorialScene::Finalize() {
+	PlayCommand::GetInstance()->SetTutorialInput(TutorialInput::Unrestricted);
+
+	if (helpDisplay_) {
+		helpDisplay_->Finalize();
+	}
+
 	auto* input = Input::GetInstance();
 	input->SetIsCursorStability(false);
 	input->SetIsCursorVisible(true);

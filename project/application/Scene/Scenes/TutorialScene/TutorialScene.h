@@ -10,9 +10,11 @@
 #include <optional>
 #include <string>
 
+class Adhesion;
 class CameraController;
 class Damage;
 class Field;
+class HelpDisplay;
 class Object3d;
 class Pause;
 class Player;
@@ -20,7 +22,6 @@ class Sky;
 class Sprite;
 class TutorialUI;
 class UIManager;
-class Adhesion;
 
 class TutorialScene : public BaseScene {
 public:
@@ -52,6 +53,7 @@ private:
 	std::unique_ptr<Field> field_;
 	std::unique_ptr<TutorialUI> tutorialUI_;
 	std::unique_ptr<Pause> pause_;
+	std::unique_ptr<HelpDisplay> helpDisplay_;
 	std::unique_ptr<UIManager> uiManager_;
 	std::unique_ptr<Sprite> guideWindowSprite_;
 	std::unique_ptr<Object3d> trainingDummy_;
@@ -60,7 +62,6 @@ private:
 	std::unique_ptr<Adhesion> trainingAdhesion_;
 	Text guideText_;
 	std::u32string displayedGuide_;
-	std::u32string trainingHitText_;
 
 	int activeSwordComboStep_ = 0;
 	bool swordAttackHit_ = false;
