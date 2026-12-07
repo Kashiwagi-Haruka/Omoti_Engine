@@ -43,9 +43,11 @@ class PlayerAttack {
 	// スキル攻撃用
 	bool isSkillAttack = false;
 	bool isSpecialAttack = false;
+	static constexpr float kSkillAttackCooldownDuration_ = 15.0f;
 	static constexpr float kSpecialAttackCooldownDuration_ = 15.0f;
 	std::string characterName_ = "Sizuku";
 	std::unordered_map<std::string, float> specialAttackCooldowns_;
+	std::unordered_map<std::string, float> skillAttackCooldowns_;
 
 	// プレイヤーが移動できるか
 	bool canMove_ = true;
@@ -80,6 +82,11 @@ public:
 	bool isSkillAttacking() const { return isSkillAttack; }      // スキル攻撃中かどうかを返す関数
 	bool isSpecialAttacking() const { return isSpecialAttack; }  // 必殺技攻撃中かどうかを返す関数
 	bool IsSpecialAnimationPlaying() const { return isSpecialAttack && !special_->IsAnimationFinished(); }
+	bool IsSkillAttackReady() const { return GetSkillAttackCooldownRemaining() <= 0.0f; }
+	float GetSkillAttackCooldownRemaining() const { 
+		const auto it = skillAttackCooldowns_.find(characterName_);
+		return it == specialAttackCooldowns_.end() ? 0.0f : it->second;
+	}
 	bool IsSpecialAttackReady() const { return GetSpecialAttackCooldownRemaining() <= 0.0f; }
 	float GetSpecialAttackCooldownRemaining() const {
 		const auto it = specialAttackCooldowns_.find(characterName_);

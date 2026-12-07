@@ -131,6 +131,10 @@ void AttackOperation::Initialize() {
 	specialCooldownText_.SetSize({220.0f, 40.0f});
 	specialCooldownText_.SetAlign(TextAlign::Center);
 	specialCooldownText_.SetColor({1.0f, 1.0f, 1.0f, 1.0f});
+	skillCooldownText_.Initialize(cooldownFontHandle);
+	skillCooldownText_.SetSize({220.0f, 40.0f});
+	skillCooldownText_.SetAlign(TextAlign::Center);
+	skillCooldownText_.SetColor({1.0f, 1.0f, 1.0f, 1.0f});
 }
 
 void AttackOperation::Update() {
@@ -186,6 +190,28 @@ void AttackOperation::Update() {
 		displayedCooldownTenths_ = 0;
 	}
 
+	if (skillCooldownRemaining_ > 0.0f) {
+		const int remainingTenths = static_cast<int>(std::ceil(skillCooldownRemaining_ * 10.0f));
+		skillCooldownText_.SetPosition({
+		    skillIconSPData_.translate.x - skillIconSPData_.size.x / 2.0f,
+		    skillIconSPData_.translate.y - skillIconSPData_.size.y / 2.0f,
+		});
+		if (remainingTenths != displayedSkillCooldownTenths_) {
+			displayedSkillCooldownTenths_ = remainingTenths;
+			std::u32string cooldownString;
+			for (const char digit : std::to_string(remainingTenths / 10)) {
+				cooldownString.push_back(static_cast<char32_t>(digit));
+			}
+			cooldownString.push_back(U'.');
+			cooldownString.push_back(static_cast<char32_t>(U'0' + remainingTenths % 10));
+			skillCooldownText_.SetString(cooldownString);
+			skillCooldownText_.UpdateLayout(false);
+		}
+		skillCooldownText_.Update(false);
+	} else {
+		displayedSkillCooldownTenths_ = 0;
+	}
+
 	UpdateControlGuideSprite(keyboardSkillIconSPData_, skillIconSPData_, kKeyboardDisplaySize);
 	UpdateControlGuideSprite(keyboardJumpSPData_, jumpSPData_, kKeyboardDisplaySize);
 	UpdateControlGuideSprite(keyboardNormalAttackSPData_, normalAttackSPData_, kKeyboardDisplaySize);
@@ -235,6 +261,10 @@ void AttackOperation::Draw() {
 	if (specialCooldownRemaining_ > 0.0f) {
 		SpriteCommon::GetInstance()->DrawCommonFont();
 		specialCooldownText_.Draw();
+	}
+	if (skillCooldownRemaining_ > 0.0f) {
+		SpriteCommon::GetInstance()->DrawCommonFont();
+		skillCooldownText_.Draw();
 	}
 }
 void AttackOperation::SetOperationSpriteBaseSize(SpriteData& spriteData, const Vector2& size) {
