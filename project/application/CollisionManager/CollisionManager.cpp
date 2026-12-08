@@ -12,6 +12,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <vector>
 
 namespace {
 bool IsNormalAttackComboStep(int comboStep) { return comboStep >= 1 && comboStep <= 4; }
@@ -46,7 +47,11 @@ bool CollisionManager::HandleGameSceneCollisions(
     Player& player, EnemyManager& enemyManager, House& house, Boss* boss, SpecialGaugeBallManager* specialGaugeBallManager, Vector3* outHitEnemyPos, bool* outDidPlayerAttackHitEnemy,
     BaseEnemy** outNormalAttackHitEnemy) {
 	bool didNormalAttackHitEnemy = false;
-	BaseEnemy* normalAttackHitEnemy = nullptr;
+	struct NormalAttackHit {
+		BaseEnemy* enemy;
+		Vector3 position;
+	};
+	std::vector<NormalAttackHit> normalAttackHits;
 	bool didPlayerAttackHitEnemy = false;
 
 	auto tryEnemyFlinch = [](BaseEnemy* target) {
@@ -114,10 +119,7 @@ bool CollisionManager::HandleGameSceneCollisions(
 				const int swordComboStep = player.GetSword()->GetComboStep();
 				if (IsNormalAttackComboStep(swordComboStep)) {
 					didNormalAttackHitEnemy = true;
-					normalAttackHitEnemy = enemy.get();
-					if (outHitEnemyPos) {
-						*outHitEnemyPos = enemy->GetPosition();
-					}
+					normalAttackHits.push_back({enemy.get(), enemy->GetPosition()});
 				}
 
 				bool isCritical = false;
@@ -310,11 +312,38 @@ bool CollisionManager::HandleGameSceneCollisions(
 
 	enemyManager.ResolveAttributeReactions();
 
+	const NormalAttackHit* selectedHit = nullptr;
+	if (!normalAttackHits.empty()) {
+		Vector3 center{};
+		for (const NormalAttackHit& hit : normalAttackHits) {
+			center = center + hit.position;
+		}
+		center = center * (1.0f / static_cast<float>(normalAttackHits.size()));
+
+		float nearestDistanceSq = 0.0f;
+		for (const NormalAttackHit& hit : normalAttackHits) {
+			if (!hit.enemy->GetIsAlive() || hit.enemy->IsDying() || hit.enemy->GetHP() <= 0) {
+				continue;
+			}
+
+			Vector3 offset = hit.position - center;
+			offset.y = 0.0f;
+			const float distanceSq = Function::LengthSquared(offset);
+			if (!selectedHit || distanceSq < nearestDistanceSq) {
+				selectedHit = &hit;
+				nearestDistanceSq = distanceSq;
+			}
+		}
+	}
+
+	if (outHitEnemyPos && !normalAttackHits.empty()) {
+		*outHitEnemyPos = selectedHit ? selectedHit->position : normalAttackHits.back().position;
+	}
 	if (outDidPlayerAttackHitEnemy) {
 		*outDidPlayerAttackHitEnemy = didPlayerAttackHitEnemy;
 	}
 	if (outNormalAttackHitEnemy) {
-		*outNormalAttackHitEnemy = normalAttackHitEnemy;
+		*outNormalAttackHitEnemy = selectedHit ? selectedHit->enemy : nullptr;
 	}
 	return didNormalAttackHitEnemy;
 }

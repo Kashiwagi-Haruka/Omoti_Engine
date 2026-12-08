@@ -174,6 +174,8 @@ void TutorialScene::Initialize() {
 	isAttributeMenuOpen_ = false;
 	skipHoldTimer_ = 0.0f;
 	displayedGuide_.clear();
+	useGamepadGuide_ = false;
+	hasHoveredAttribute_ = false;
 
 	activeSwordComboStep_ = 0;
 	swordAttackHit_ = false;
@@ -195,6 +197,12 @@ void TutorialScene::Initialize() {
 }
 
 void TutorialScene::InitializeAttributeMenu() {
+	attributeSelectionMarker_ = std::make_unique<Sprite>();
+	attributeSelectionMarker_->Initialize(TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/Attribute/SelectionMarker.png"));
+	attributeSelectionMarker_->SetAnchorPoint({0.5f, 0.5f});
+	const float markerSize = kAttributeIconSize * 1.5f;
+	attributeSelectionMarker_->SetScale({markerSize, markerSize});
+
 	const Vector2 center{
 	    GameBase::GetInstance()->GetScreenWidth() * 0.5f,
 	    GameBase::GetInstance()->GetScreenHeight() * 0.5f,
@@ -288,14 +296,16 @@ void TutorialScene::ShowTrainingHit() {
 
 std::optional<int> TutorialScene::FindHoveredAttributeIndex() const {
 	auto* input = Input::GetInstance();
-	const Vector2 mousePosition{input->GetMouseX(), input->GetMouseY()};
-	const float halfSize = kAttributeIconSize * 0.5f;
-
-	for (int i = 0; i < kAttributeCount; ++i) {
-		const auto iconPosition = attributeSprites_[i]->GetPosition();
-		if (std::abs(mousePosition.x - iconPosition.x) <= halfSize && std::abs(mousePosition.y - iconPosition.y) <= halfSize) {
-			return i;
+	if (!useGamepadGuide_) {
+		const Vector2 mousePosition{input->GetMouseX(), input->GetMouseY()};
+		const float halfSize = kAttributeIconSize * 0.5f;
+		for (int i = 0; i < kAttributeCount; ++i) {
+			const auto iconPosition = attributeSprites_[i]->GetPosition();
+			if (std::abs(mousePosition.x - iconPosition.x) <= halfSize && std::abs(mousePosition.y - iconPosition.y) <= halfSize) {
+				return i;
+			}
 		}
+		return std::nullopt;
 	}
 
 	const auto stick = input->GetJoyStickLXY();
@@ -330,6 +340,12 @@ bool TutorialScene::UpdateAttributeMenu(bool wasOpen) {
 		return player_->GetCurrentAttribute() == kAttributes[*hoveredIndex];
 	}
 
+	hasHoveredAttribute_ = hoveredIndex.has_value();
+	if (hoveredIndex) {
+		attributeSelectionMarker_->SetPosition(attributeSprites_[*hoveredIndex]->GetPosition());
+		attributeSelectionMarker_->Update();
+	}
+
 	for (int i = 0; i < kAttributeCount; ++i) {
 		const bool hovered = hoveredIndex && *hoveredIndex == i;
 		const bool equipped = kAttributes[i] == currentAttribute;
@@ -344,14 +360,58 @@ bool TutorialScene::UpdateAttributeMenu(bool wasOpen) {
 	return false;
 }
 
+void TutorialScene::UpdateGuideInputDevice() {
+	auto* input = Input::GetInstance();
+	constexpr std::array keyboardKeys{
+	    DIK_W, DIK_A, DIK_S, DIK_D, DIK_E, DIK_Q, DIK_Y, DIK_H, DIK_ESCAPE, DIK_P,
+	};
+	for (const auto key : keyboardKeys) {
+		if (input->TriggerKey(key)) {
+			useGamepadGuide_ = false;
+			return;
+		}
+	}
+	if (input->PushKey(DIK_Y) || input->TriggerMouseButton(Input::MouseButton::kLeft)) {
+		useGamepadGuide_ = false;
+		return;
+	}
+
+	using PadButton = Input::PadButton;
+	for (int i = 0; i < static_cast<int>(PadButton::kMaxButtons); ++i) {
+		if (input->TriggerButton(static_cast<PadButton>(i))) {
+			useGamepadGuide_ = true;
+			return;
+		}
+	}
+	if (input->PushLeftTrigger() || input->TriggerRightTrigger()) {
+		useGamepadGuide_ = true;
+		return;
+	}
+
+	const Vector2 left = input->GetJoyStickLXY();
+	const Vector2 right = input->GetJoyStickRXY();
+	constexpr float deadZoneSq = kAttributeStickDeadZone * kAttributeStickDeadZone;
+	if (left.x * left.x + left.y * left.y >= deadZoneSq || right.x * right.x + right.y * right.y >= deadZoneSq) {
+		useGamepadGuide_ = true;
+		return;
+	}
+
+	const Vector2 mouse = input->GetMouseMove();
+	if (std::abs(mouse.x) >= 2.0f || std::abs(mouse.y) >= 2.0f || input->GetMouseWheelDelta() != 0.0f) {
+		useGamepadGuide_ = false;
+	}
+}
+
 void TutorialScene::UpdateGuide(const TutorialFrame& frame) {
 	progressWindow_.Update(tutorialFlow_.CurrentStep(), tutorialFlow_.CurrentStepProgress(), tutorialFlow_.MoveProgress(), tutorialFlow_.LookProgress());
 
 	std::u32string text = tutorialFlow_.Guide(frame);
 	if (frame.isPaused) {
-		text += U"\nポーズ中：Esc / START / Pで再開";
+		text += frame.useGamepadGuide ? U"\nポーズ中：STARTで再開" : U"\nポーズ中：EscまたはPで再開";
 	}
-	text += U"\nPを1秒長押しでスキップ";
+	if (!frame.useGamepadGuide) {
+		text += U"\nPを1秒長押しでスキップ";
+	}
 
 	if (text != displayedGuide_) {
 		displayedGuide_ = text;
@@ -370,6 +430,7 @@ void TutorialScene::Update() {
 
 	BGMManager::GetInstance()->Play(BGMManager::BGMType::Tutorial);
 	command->SetTutorialInput(GetTutorialInput(step));
+	UpdateGuideInputDevice();
 
 	const bool skipKeyHeld = input->PushKey(DIK_P);
 	const bool shortPausePress = !skipKeyHeld && wasSkipKeyHeld_ && skipHoldTimer_ < kSkipHoldDuration;
@@ -388,6 +449,7 @@ void TutorialScene::Update() {
 
 	TutorialFrame frame;
 	frame.deltaTime = deltaTime;
+	frame.useGamepadGuide = useGamepadGuide_;
 
 	const bool helpWasOpen = helpDisplay_->IsOpen();
 	if (helpWasOpen) {
@@ -528,6 +590,9 @@ void TutorialScene::Draw() {
 	progressWindow_.DrawBackground();
 
 	if (isAttributeMenuOpen_) {
+		if (hasHoveredAttribute_) {
+			attributeSelectionMarker_->Draw();
+		}
 		for (const auto& sprite : attributeSprites_) {
 			sprite->Draw();
 		}

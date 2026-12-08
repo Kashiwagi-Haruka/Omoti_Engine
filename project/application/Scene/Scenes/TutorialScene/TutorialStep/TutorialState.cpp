@@ -44,39 +44,45 @@ private:
 };
 class LookAndMoveStep final : public TutorialState {
 
-	public:
+public:
 	LookAndMoveStep() : TutorialState(Step::LookAndMove) {}
-	    void Enter(const TutorialFrame&) override {
-		    moveElapsed_ = 0.0f;
-		    lookElapsed_ = 0.0f;
-	    }
-	    Result Update(const TutorialFrame& frame) override {
-		    constexpr float kRequiredSeconds = 2.0f;
+	void Enter(const TutorialFrame&) override {
+		moveElapsed_ = 0.0f;
+		lookElapsed_ = 0.0f;
+	}
+	Result Update(const TutorialFrame& frame) override {
+		constexpr float kRequiredSeconds = 2.0f;
 
-		    if (frame.moving) {
-			    moveElapsed_ += frame.deltaTime;
-		    }
-		    if (frame.looking) {
-			    lookElapsed_ += frame.deltaTime;
-		    }
+		if (frame.moving) {
+			moveElapsed_ += frame.deltaTime;
+		}
+		if (frame.looking) {
+			lookElapsed_ += frame.deltaTime;
+		}
 
-		    const float moveProgress = std::clamp(moveElapsed_ / kRequiredSeconds, 0.0f, 1.0f);
-		    const float lookProgress = std::clamp(lookElapsed_ / kRequiredSeconds, 0.0f, 1.0f);
-		    const bool done = moveElapsed_ >= kRequiredSeconds && lookElapsed_ >= kRequiredSeconds;
+		const float moveProgress = std::clamp(moveElapsed_ / kRequiredSeconds, 0.0f, 1.0f);
+		const float lookProgress = std::clamp(lookElapsed_ / kRequiredSeconds, 0.0f, 1.0f);
+		const bool done = moveElapsed_ >= kRequiredSeconds && lookElapsed_ >= kRequiredSeconds;
 
-		    return {
-		        std::min(moveProgress, lookProgress),
-		        done,
-		        moveProgress,
-		        lookProgress,
-		    };
-	    }
-	    std::u32string Guide(const TutorialFrame&) const override {
-		    return U"WASD / 左スティックで移動しよう\n"
-		           U"マウス / 右スティックで視点を動かそう\n"
-		           U"合計2秒間、移動と視点操作をしてみよう";
-	    }
-	private:
+		return {
+		    std::min(moveProgress, lookProgress),
+		    done,
+		    moveProgress,
+		    lookProgress,
+		};
+	}
+	std::u32string Guide(const TutorialFrame& frame) const override {
+		if (frame.useGamepadGuide) {
+			return U"左スティックで移動しよう\n"
+			       U"右スティックで視点を動かそう\n"
+			       U"移動と視点操作をそれぞれ合計2秒";
+		}
+		return U"WASDで移動しよう\n"
+		       U"マウスで視点を動かそう\n"
+		       U"移動と視点操作をそれぞれ合計2秒";
+	}
+
+private:
 	float moveElapsed_ = 0.0f;
 	float lookElapsed_ = 0.0f;
 };
@@ -98,10 +104,9 @@ public:
 		};
 	}
 
-	std::u32string Guide(const TutorialFrame&) const override {
-		return U"左クリック / Xボタンで通常攻撃を3回\n"
-		       U"発動回数 " +
-		       ToText(count_) + U" / " + ToText(kTargetCount);
+	std::u32string Guide(const TutorialFrame& frame) const override {
+		std::u32string text = frame.useGamepadGuide ? U"Xボタンで通常攻撃を3回" : U"左クリックで通常攻撃を3回";
+		return text + U"\n発動回数 " + ToText(count_) + U" / " + ToText(kTargetCount);
 	}
 
 private:
@@ -147,7 +152,10 @@ public:
 		};
 	}
 
-	std::u32string Guide(const TutorialFrame&) const override { return U"E / RBでスキルを" + ToText(kTargetCount) + U"回使おう\n発動回数 " + ToText(count_) + U" / " + ToText(kTargetCount); }
+	std::u32string Guide(const TutorialFrame& frame) const override {
+		std::u32string text = frame.useGamepadGuide ? U"RBボタン" : U"Eキー";
+		return text + U"でスキルを" + ToText(kTargetCount) + U"回使おう\n発動回数 " + ToText(count_) + U" / " + ToText(kTargetCount);
+	}
 
 private:
 	static constexpr int kTargetCount = 3;
@@ -161,7 +169,7 @@ public:
 	Result Update(const TutorialFrame& frame) override { return FromDone(frame.specialStarted); }
 
 	std::u32string Guide(const TutorialFrame& frame) const override {
-		std::u32string text = U"Q / Yボタンで必殺技を使おう";
+		std::u32string text = frame.useGamepadGuide ? U"Yボタンで必殺技を使おう" : U"Qキーで必殺技を使おう";
 
 		if (frame.specialOnCooldown) {
 			text += U"\nクールタイムが終わるまで待とう";
@@ -178,11 +186,32 @@ public:
 
 	Result Update(const TutorialFrame& frame) override { return FromDone(frame.attributeChangeConfirmed); }
 
-	std::u32string Guide(const TutorialFrame&) const override {
+	std::u32string Guide(const TutorialFrame& frame) const override {
+		if (frame.useGamepadGuide) {
+			return U"今と違う属性に切り替えよう\n"
+			       U"LTを押しながら左スティックで選択\n"
+			       U"選んだ状態でLTを離して確定";
+		}
 		return U"今と違う属性に切り替えよう\n"
 		       U"Yキーを押しながらマウスで選択\n"
-		       U"パッド：LTを押しながら左スティック\n"
-		       U"選んだ状態でYキー / LTを離して確定";
+		       U"選んだ状態でYキーを離して確定";
+	}
+};
+
+class HelpStep final : public TutorialState {
+public:
+	HelpStep() : TutorialState(Step::Help) {}
+
+	Result Update(const TutorialFrame& frame) override { return FromDone(frame.helpClosed); }
+
+	std::u32string Guide(const TutorialFrame& frame) const override {
+		if (frame.useGamepadGuide) {
+			return U"左スティックを右に倒したまま\n"
+			       U"LBを離してヘルプを開こう\n"
+			       U"Bボタンで閉じよう";
+		}
+		return U"Hキーでヘルプを開こう\n"
+		       U"HキーかEscキーで閉じよう";
 	}
 };
 
@@ -201,7 +230,12 @@ public:
 		return FromDone(opened_);
 	}
 
-	std::u32string Guide(const TutorialFrame&) const override { return opened_ ? U"もう一度押してゲームを再開しよう" : U"Esc / STARTでポーズしてみよう"; }
+	std::u32string Guide(const TutorialFrame& frame) const override {
+		if (frame.useGamepadGuide) {
+			return opened_ ? U"STARTでゲームを再開しよう" : U"STARTでポーズしてみよう";
+		}
+		return opened_ ? U"Escキーでゲームを再開しよう" : U"Escキーでポーズしてみよう";
+	}
 
 private:
 	bool opened_ = false;
@@ -228,6 +262,8 @@ std::unique_ptr<TutorialState> MakeSpecialStep() { return std::make_unique<Speci
 
 std::unique_ptr<TutorialState> MakeAttributeStep() { return std::make_unique<AttributeStep>(); }
 std::unique_ptr<TutorialState> MakeAttributeAttackStep() { return std::make_unique<AttributeAttackStep>(); }
+
+std::unique_ptr<TutorialState> MakeHelpStep() { return std::make_unique<HelpStep>(); }
 
 std::unique_ptr<TutorialState> MakePauseStep() { return std::make_unique<PauseStep>(); }
 

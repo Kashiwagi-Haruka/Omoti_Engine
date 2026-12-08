@@ -42,6 +42,7 @@ private:
 	bool UpdateAttributeMenu(bool wasOpen);
 	void UpdateTrainingDummy(bool normalAttackStarted);
 	void ShowTrainingHit();
+	void UpdateGuideInputDevice();
 	void UpdateGuide(const TutorialFrame& frame);
 
 	TutorialFlow tutorialFlow_;
@@ -59,6 +60,8 @@ private:
 	std::unique_ptr<Object3d> trainingDummy_;
 	std::unique_ptr<Damage> trainingDamage_;
 	std::array<std::unique_ptr<Sprite>, kAttributeCount> attributeSprites_;
+	std::unique_ptr<Sprite> attributeSelectionMarker_;
+	bool hasHoveredAttribute_ = false;
 	std::unique_ptr<Adhesion> trainingAdhesion_;
 	Text guideText_;
 	std::u32string displayedGuide_;
@@ -69,6 +72,7 @@ private:
 	std::optional<int> lastSpecialDamageId_;
 	std::optional<int> lastRainDamageId_;
 
+	bool useGamepadGuide_ = false;
 	bool wasSkipKeyHeld_ = false;
 	bool isAttributeMenuOpen_ = false;
 	float skipHoldTimer_ = 0.0f;
