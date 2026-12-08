@@ -4,16 +4,16 @@
 #include "CameraController/CameraController.h"
 #include "Engine/Editor/EditorManager/EditorManager.h"
 #include "GameTimer/GameTimer.h"
-#include "Object/Load/GameLoad.h"
 #include "Object/Background/Sky.h"
 #include "Object/Boss/Boss.h"
 #include "Object/Characters/Enemy/EnemyManager.h"
+#include "Object/Heal/Heal.h"
+#include "Object/Load/GameLoad.h"
 #include "Object/Player/Player.h"
 #include "Object/SpecialGaugeBall/SpecialGaugeBallManager.h"
 #include "Object3d/Object3dCommon.h"
 #include "OpenWorld/OpenWorld.h"
 #include "ParticleManager.h"
-#include "Object/Heal/Heal.h"
 #include "PlayCommand/PlayCommand.h"
 #include "Rasen/Rasen.h"
 #include "SceneManager.h"
@@ -27,9 +27,9 @@ constexpr float kLockOnFrontDotThreshold = 0.0f;
 constexpr uint32_t kRemoteCameraWidth = 512;
 constexpr uint32_t kRemoteCameraHeight = 288;
 const Transform kRemoteCameraTransform = {
-    {1.0f,   1.0f,  1.0f  },
-    {0.35f,  -2.0f, 0.0f  },
-    {6.0f, 10.0f, 3.0f},
+    {1.0f,  1.0f,  1.0f},
+    {0.35f, -2.0f, 0.0f},
+    {6.0f,  10.0f, 3.0f},
 };
 const Transform kRemoteCameraScreenTransform = {
     {8.0f,  4.5f, 1.0f},
@@ -147,7 +147,7 @@ void GameScene::Initialize() {
 	uimanager->Initialize();
 	uimanager->SetPlayerHPMax(team_->GetActiveCharacterHPMax());
 	uimanager->SetPlayerHP(team_->GetActiveCharacterHP());
-	uimanager->SetPlayerDashGauge(player->GetDashGauge(), player->GetDashGaugeMax(),player->GetIsDashUIView());
+	uimanager->SetPlayerDashGauge(player->GetDashGauge(), player->GetDashGaugeMax(), player->GetIsDashUIView());
 	uimanager->SetSpecialAttackCooldown(player->GetSpecialAttackCooldownRemaining());
 	uimanager->SetSkillAttackCooldown(player->GetSkillAttackCooldownRemaining());
 	rasen_->Initialize(cameraController->GetCamera());
@@ -164,7 +164,7 @@ void GameScene::Initialize() {
 	menuManager_->Initialize(*team_);
 	menuManager_->SetCharacter(player->GetCharacterObject3d(), player->GetCurrentAttribute());
 	menuManager_->Close();
-	
+
 	postEffects_.Initialize();
 
 	normalAttackTargetEnemy_ = nullptr;
@@ -376,8 +376,8 @@ void GameScene::Update() {
 			player->ClearLockOnTarget();
 			playerLockOnTarget = nullptr;
 		}
-		const bool canStartLockOn = didNormalAttackHitEnemy && normalAttackHitEnemy && normalAttackHitEnemy == normalAttackTargetEnemy_ && !cameraController->IsLockOnCameraActive();
-		if (canStartLockOn) {
+		const bool shouldSetLockOnTarget = didNormalAttackHitEnemy && normalAttackHitEnemy && (normalAttackHitEnemy != lockOnMarkerEnemy_ || !cameraController->IsLockOnCameraActive());
+		if (shouldSetLockOnTarget) {
 			// プレイヤーとカメラは、命中した同一の敵をロックオン対象として共有する。
 			lockOnMarkerEnemy_ = normalAttackHitEnemy;
 			player->SetLockOnTarget(lockOnMarkerEnemy_);

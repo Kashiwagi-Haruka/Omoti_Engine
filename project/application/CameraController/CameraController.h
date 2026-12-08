@@ -2,10 +2,10 @@
 #include "CharacterCamera/SizukuSpecialCamera.h"
 #include "LockOnCamera/LockOnCamera.h"
 #include "NormalAttackCamera/NormalAttackCamera.h"
+#include "Object/Characters/Base/Attribute.h"
 #include "PlayerCamera/PlayerCamera.h"
 #include "Transform.h"
 #include "Vector3.h"
-#include "Object/Characters/Base/Attribute.h"
 #include <memory>
 
 class Camera;
@@ -35,7 +35,8 @@ class CameraController {
 	Transform transform_{};                 // カメラの変換情報
 	Camera* camera_ = nullptr;              // カメラのインスタンス
 
-	bool isCameraSwitching_ = false;                           // カメラ切り替え中かどうかのフラグ
+	bool isCameraSwitching_ = false; // カメラ切り替え中かどうかのフラグ
+	bool restartLockOnBlend_ = false;
 	float cameraSwitchTimer_ = 0.0f;                           // カメラ切り替えのタイマー
 	float cameraSwitchDuration_ = 0.2f;                        // 現在のカメラ切り替えの時間
 	bool hasPendingCameraMode_ = false;                        // 補間完了後に切り替えるカメラモードがあるか
@@ -54,7 +55,7 @@ class CameraController {
 	/// <param name="sourceMode"> 引き継ぎ元のカメラモード </param>
 	void InheritPlayerCameraRotation(CameraMode sourceMode);
 
-		/// <summary>
+	/// <summary>
 	/// プレイヤーカメラを出入りする切り替えかどうかを判定する
 	/// </summary>
 	bool IsPlayerCameraTransition(CameraMode from, CameraMode to) const;
@@ -68,7 +69,6 @@ class CameraController {
 	void ReturnToPlayerCamera();
 
 public:
-
 	/// <summary>
 	/// 初期化
 	/// </summary>
@@ -84,7 +84,6 @@ public:
 	/// </summary>
 	/// <returns></returns>
 	Camera* GetCamera();
-
 
 	/// <summary>
 	/// カメラのトランスフォームの取得

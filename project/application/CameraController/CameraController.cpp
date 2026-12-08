@@ -1,8 +1,8 @@
 #include "CameraController.h"
 #include "Camera.h"
+#include "Function.h"
 #include "GameBase.h"
 #include "Input.h"
-#include "Function.h"
 #include "PlayCommand/PlayCommand.h"
 #include <algorithm>
 #include <numbers>
@@ -64,7 +64,6 @@ void CameraController::Update() {
 		normalAttackIdleTimer_ = 0.0f;
 	} else {
 		normalAttackIdleTimer_ += GameBase::GetInstance()->GetDeltaTime();
-		
 	}
 
 	if (autoLockOnTimer_ > 0.0f) {
@@ -121,20 +120,27 @@ void CameraController::Update() {
 		targetTransform = sizukuSpecialCamera_->GetTransform();
 	}
 
-	if (preCameraMode_ != cameraMode_) {
+	const bool cameraModeChanged = preCameraMode_ != cameraMode_;
+	const bool restartLockOnBlend = restartLockOnBlend_ && cameraMode_ == CameraMode::kLockOnCamera && autoLockOnTimer_ > 0.0f;
+	restartLockOnBlend_ = false;
+
+	if (cameraModeChanged || restartLockOnBlend) {
+		const bool wasSwitching = isCameraSwitching_;
 		isCameraSwitching_ = true;
 		cameraSwitchTimer_ = 0.0f;
 		switchStartTransform_ = blendCamera_->GetTransform();
-		if (IsPlayerCameraTransition(preCameraMode_, cameraMode_)) {
+		if (cameraModeChanged && IsPlayerCameraTransition(preCameraMode_, cameraMode_)) {
 			cameraSwitchDuration_ = kPlayerCameraSwitchDuration_;
-		} else if (preCameraMode_ == CameraMode::kNormalAttackCamera && cameraMode_ == CameraMode::kLockOnCamera) {
+		} else if (cameraModeChanged && preCameraMode_ == CameraMode::kNormalAttackCamera && cameraMode_ == CameraMode::kLockOnCamera) {
 			cameraSwitchDuration_ = kNormalAttackToLockOnSwitchDuration_;
-		} else {
+		} else if (cameraModeChanged || !wasSwitching) {
 			cameraSwitchDuration_ = kDefaultCameraSwitchDuration_;
 		}
 	}
 
-	if (isCameraSwitching_) {
+	if (restartLockOnBlend) {
+		blendCamera_->SetTransform(switchStartTransform_);
+	} else if (isCameraSwitching_) {
 		cameraSwitchTimer_ += GameBase::GetInstance()->GetDeltaTime();
 		const float linearT = std::clamp(cameraSwitchTimer_ / cameraSwitchDuration_, 0.0f, 1.0f);
 		const float t = SmoothStep(linearT);
@@ -256,6 +262,10 @@ void CameraController::SetLockOnTarget(const Vector3& targetPos, float durationS
 	lockOnCamera_->SetTargetPos(targetPos);
 	normalAttackIdleTimer_ = 0.0f;
 	autoLockOnTimer_ = durationSeconds;
+	if (cameraMode_ == CameraMode::kLockOnCamera) {
+		restartLockOnBlend_ = true;
+		return;
+	}
 	RequestCameraMode(CameraMode::kLockOnCamera);
 }
 

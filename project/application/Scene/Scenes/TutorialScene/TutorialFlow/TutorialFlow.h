@@ -19,6 +19,7 @@ struct TutorialFrame {
 	bool attributeChangeConfirmed = false;
 	Attribute attribute = Attribute::None;
 	bool helpClosed = false;
+	bool useGamepadGuide = false;
 };
 
 class TutorialState;
