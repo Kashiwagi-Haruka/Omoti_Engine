@@ -278,7 +278,7 @@ void GameScene::Update() {
 		postEffects_.SetDashing(false);
 		return;
 	}
-
+	uimanager->AttributeUIUpdate();
 	UpdateCharacterDeath(deltaTime);
 	lightManager_.Update(*player);
 

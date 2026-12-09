@@ -74,10 +74,12 @@ void UIManager::Update() {
 	if (team_) {
 		teamUI_->Update(*team_);
 	}
+	
+}
+void UIManager::AttributeUIUpdate() {
 	attributeUI_->SetPlayer(player_);
 	attributeUI_->Update();
 }
-
 
 void UIManager::Draw() {
 

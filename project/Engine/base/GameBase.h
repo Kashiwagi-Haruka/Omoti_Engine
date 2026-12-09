@@ -38,6 +38,8 @@ private:
 
 	FPSChecker fpsChecker_;
 
+	float timeScale_ = 1.0f;
+
 public:
 	// 共有インスタンスを取得する。
 	// 初回の呼び出し時にインスタンスを生成する。
@@ -79,6 +81,9 @@ public:
 
 	// 前フレームの経過時間を秒単位で取得する。
 	float GetDeltaTime();
+
+	void SetTimeScale(float timeScale) { timeScale_ = timeScale; }
+	float GetTimeScale() const { return timeScale_; }
 
 	// DirectXのデバイスを取得する。
 	// 描画システムが未生成の場合はnullptrを返す。
