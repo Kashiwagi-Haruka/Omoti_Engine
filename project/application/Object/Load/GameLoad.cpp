@@ -115,7 +115,7 @@ void GameLoad::GameSceneLoad() {
 	    {"attackOperationSkill","Resources/2d/AttackOperation/skill.png"},
 		{"attackOperationJump", "Resources/2d/AttackOperation/jump.png"}, 
 		{"attackOperationNormal", "Resources/2d/AttackOperation/normalAttack.png"},
-		{"attackOperationSpecial", "Resources/2d/AttackOperation/specialAttack.png"}, 
+		{"attackOperationSpecial", "Resources/2d/AttackOperation/special.png"}, 
 		{"attackOperationSpecialGauge", "Resources/2d/AttackOperation/specialGauge.png"},
 		{"attackOperationAttributeChange", "Resources/2d/AttackOperation/attributeChange.png"},
 
