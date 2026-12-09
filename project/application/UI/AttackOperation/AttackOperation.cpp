@@ -1,6 +1,7 @@
 #define NOMINMAX
 #include "AttackOperation.h"
 #include "Input.h"
+#include "Object/Load/GameLoad.h"
 #include "PlayCommand/PlayCommand.h"
 #include "Sprite/Sprite.h"
 #include "Sprite/SpriteCommon.h"
@@ -63,40 +64,40 @@ AttackOperation::AttackOperation() {
 	padSpecialAttackSPData_.sprite = std::make_unique<Sprite>();
 }
 void AttackOperation::Initialize() {
-	uint32_t dashHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/AttackOperation/dash.png");
+	uint32_t dashHandle = GameLoad::GetInstance()->GetTextureHandle("attackOperationDash");
 	dashSPData_.sprite->Initialize(dashHandle);
 	dashSPData_.sprite->SetAnchorPoint({1.0f, 1.0f});
 	SetOperationSpriteBaseSize(dashSPData_, kOperationIconBaseSize);
 	// スキルアイコンの初期化
-	uint32_t skillHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/AttackOperation/skill.png");
+	uint32_t skillHandle = GameLoad::GetInstance()->GetTextureHandle("attackOperationSkill");
 	skillIconSPData_.sprite->Initialize(skillHandle);
 	skillIconSPData_.sprite->SetAnchorPoint({1.0f, 1.0f});
 	SetOperationSpriteBaseSize(skillIconSPData_, kOperationIconBaseSize);
-	uint32_t jumpHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/AttackOperation/jump.png");
+	uint32_t jumpHandle = GameLoad::GetInstance()->GetTextureHandle("attackOperationJump");
 	jumpSPData_.sprite->Initialize(jumpHandle);
 	jumpSPData_.sprite->SetAnchorPoint({1.0f, 1.0f});
 	SetOperationSpriteBaseSize(jumpSPData_, kOperationIconBaseSize);
-	uint32_t normalAttackHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/AttackOperation/normalAttack.png");
+	uint32_t normalAttackHandle = GameLoad::GetInstance()->GetTextureHandle("attackOperationNormal");
 	normalAttackSPData_.sprite->Initialize(normalAttackHandle);
 	normalAttackSPData_.sprite->SetAnchorPoint({1.0f, 1.0f});
 	SetOperationSpriteBaseSize(normalAttackSPData_, kOperationIconBaseSize);
-	uint32_t specialAttackHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/AttackOperation/special.png");
+	uint32_t specialAttackHandle = GameLoad::GetInstance()->GetTextureHandle("attackOperationSpecial");
 	specialAttackSPData_.sprite->Initialize(specialAttackHandle);
 	specialAttackSPData_.sprite->SetAnchorPoint({1.0f, 1.0f});
 	SetOperationSpriteBaseSize(specialAttackSPData_, kOperationIconBaseSize);
-	uint32_t specialGaugeAttackHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/AttackOperation/specialGauge.png");
+	uint32_t specialGaugeAttackHandle = GameLoad::GetInstance()->GetTextureHandle("attackOperationSpecialGauge");
 	specialGaugeSPData_.sprite->Initialize(specialGaugeAttackHandle);
 	specialGaugeSPData_.sprite->SetAnchorPoint({1.0f, 1.0f});
 	SetOperationSpriteBaseSize(specialGaugeSPData_, kOperationIconBaseSize);
-	uint32_t attributeChangeHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/AttackOperation/AttributeChange.png");
+	uint32_t attributeChangeHandle = GameLoad::GetInstance()->GetTextureHandle("attackOperationAttributeChange");
 	attributeChangeSPData_.sprite->Initialize(attributeChangeHandle);
 	attributeChangeSPData_.sprite->SetAnchorPoint({1.0f, 1.0f});
 	SetOperationSpriteBaseSize(attributeChangeSPData_, kOperationIconBaseSize);
-	uint32_t normalKeyHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/AttackOperation/Keyboard/normalAttackMouse.png");
-	uint32_t dashKeyHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/AttackOperation/Keyboard/dashMouse.png");
-	uint32_t jumpKeyHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/AttackOperation/Keyboard/jumpKey.png");
-	uint32_t skillKeyHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/AttackOperation/Keyboard/skillKey.png");
-	uint32_t specialKeyHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/AttackOperation/Keyboard/specialKey.png");
+	uint32_t normalKeyHandle = GameLoad::GetInstance()->GetTextureHandle("attackOperationKeyboardNormal");
+	uint32_t dashKeyHandle = GameLoad::GetInstance()->GetTextureHandle("attackOperationKeyboardDash");
+	uint32_t jumpKeyHandle = GameLoad::GetInstance()->GetTextureHandle("attackOperationKeyboardJump");
+	uint32_t skillKeyHandle = GameLoad::GetInstance()->GetTextureHandle("attackOperationKeyboardSkill");
+	uint32_t specialKeyHandle = GameLoad::GetInstance()->GetTextureHandle("attackOperationKeyboardSpecial");
 
 	keyboardDashSPData_.sprite->Initialize(dashKeyHandle);
 	keyboardSkillIconSPData_.sprite->Initialize(skillKeyHandle);
@@ -109,11 +110,11 @@ void AttackOperation::Initialize() {
 	keyboardNormalAttackSPData_.sprite->SetAnchorPoint({1.0f, 1.0f});
 	keyboardSpecialAttackSPData_.sprite->SetAnchorPoint({1.0f, 1.0f});
 
-	uint32_t normalPadHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/AttackOperation/Pad/X.png");
-	uint32_t dashPadHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/AttackOperation/Pad/RT.png");
-	uint32_t jumpPadHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/AttackOperation/Pad/A.png");
-	uint32_t skillPadHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/AttackOperation/Pad/RB.png");
-	uint32_t specialPadHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/AttackOperation/Pad/Y.png");
+	uint32_t normalPadHandle = GameLoad::GetInstance()->GetTextureHandle("attackOperationPadNormal");
+	uint32_t dashPadHandle = GameLoad::GetInstance()->GetTextureHandle("attackOperationPadDash");
+	uint32_t jumpPadHandle = GameLoad::GetInstance()->GetTextureHandle("attackOperationPadJump");
+	uint32_t skillPadHandle = GameLoad::GetInstance()->GetTextureHandle("attackOperationPadSkill");
+	uint32_t specialPadHandle = GameLoad::GetInstance()->GetTextureHandle("attackOperationPadSpecial");
 	padDashSPData_.sprite->Initialize(dashPadHandle);
 	padSkillIconSPData_.sprite->Initialize(skillPadHandle);
 	padJumpSPData_.sprite->Initialize(jumpPadHandle);

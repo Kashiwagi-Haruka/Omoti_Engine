@@ -47,8 +47,8 @@ constexpr std::array<Attribute, 6> kAttributes{
 };
 
 constexpr std::array<const char*, 6> kAttributeTexturePaths{
-    "Resources/2d/Attribute/Fire.png",    "Resources/2d/Attribute/Ice.png",       "Resources/2d/Attribute/Wind.png",
-    "Resources/2d/Attribute/Thunder.png", "Resources/2d/Attribute/Imaginary.png", "Resources/2d/Attribute/Quantum.png",
+    "attributeFire",    "attributeIce",       "attributeWind",
+    "attributeThunder", "attributeImaginary", "attributeQuantum",
 };
 
 constexpr Vector3 kTrainingDummyPosition{-5.0f, 1.5f, 1.0f};
@@ -140,7 +140,7 @@ void TutorialScene::Initialize() {
 	constexpr float kGuideWindowPadding = 16.0f;
 	constexpr float kGuideTextOffsetX = 30.0f;
 
-	const auto guideWindowHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/tuatorial/TutorialWindow.png");
+	const auto guideWindowHandle = GameLoad::GetInstance()->GetTextureHandle("tutorialWindow");
 
 	guideWindowSprite_ = std::make_unique<Sprite>();
 	guideWindowSprite_->Initialize(guideWindowHandle);
@@ -198,7 +198,7 @@ void TutorialScene::Initialize() {
 
 void TutorialScene::InitializeAttributeMenu() {
 	attributeSelectionMarker_ = std::make_unique<Sprite>();
-	attributeSelectionMarker_->Initialize(TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/Attribute/SelectionMarker.png"));
+	attributeSelectionMarker_->Initialize(GameLoad::GetInstance()->GetTextureHandle("attributeSelectionMarker"));
 	attributeSelectionMarker_->SetAnchorPoint({0.5f, 0.5f});
 	const float markerSize = kAttributeIconSize * 1.5f;
 	attributeSelectionMarker_->SetScale({markerSize, markerSize});
@@ -209,7 +209,7 @@ void TutorialScene::InitializeAttributeMenu() {
 	};
 
 	for (int i = 0; i < kAttributeCount; ++i) {
-		const auto handle = TextureManager::GetInstance()->GetTextureIndexByfilePath(kAttributeTexturePaths[i]);
+		const auto handle = GameLoad::GetInstance()->GetTextureHandle(kAttributeTexturePaths[i]);
 
 		auto& sprite = attributeSprites_[i];
 		sprite = std::make_unique<Sprite>();

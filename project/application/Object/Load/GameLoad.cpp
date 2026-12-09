@@ -85,9 +85,53 @@ void GameLoad::GameSceneLoad() {
 	    {"phase3",    "Resources/2d/phase3.png"          },
 	    {"phase4",    "Resources/2d/phase4.png"          },
 	    {"phase5",    "Resources/2d/phase5.png"          },
+	    {"warning",                  "Resources/2d/warnig.png"                   },
+	    {"bossHpBar",                "Resources/2d/BossHpBar.png"                },
+	    {"pause",	                "Resources/2d/pause/Pause.png"  },
+	    {"pauseSelect",              "Resources/2d/Pause/Select.png"             },
+	    {"pauseTitleBack",           "Resources/2d/Pause/TitleBack.png"          },
 	    {"white2x2",  "Resources/2d/white2x2.png"	     },
 	    {"cursor",             "Resources/2d/Cursor.png"            },
 	    {"controller",         "Resources/2d/controller.png"        },
+
+	    {"attributeSelectionMarker",    "Resources/2d/Attribute/SelectionMarker.png"},
+
+	    {"attributeFire", "Resources/2d/Attribute/Fire.png"},
+		{"attributeIce", "Resources/2d/Attribute/Ice.png"}, 
+		{"attributeWind", "Resources/2d/Attribute/Wind.png"},
+		{"attributeThunder", "Resources/2d/Attribute/Thunder.png"},
+		{ "attributeImaginary", "Resources/2d/Attribute/Imaginary.png" },
+		{"attributeQuantum", "Resources/2d/Attribute/Quantum.png"},
+
+		{"attributeReactionFire","Resources/2d/Attribute/AttributeReaction/fireReaction.png"},
+		{"attributeReactionIce", "Resources/2d/Attribute/AttributeReaction/IceReaction.png"}, 
+		{"attributeReactionWind", "Resources/2d/Attribute/AttributeReaction/WindReaction.png"},
+		{"attributeReactionThunder", "Resources/2d/Attribute/AttributeReaction/ThunderReaction.png"},
+		{"attributeReactionImaginary", "Resources/2d/Attribute/AttributeReaction/ImaginaryReaction.png"},
+		{"attributeReactionQuantum", "Resources/2d/Attribute/AttributeReaction/QuatumReaction.png"},
+
+
+		{"attackOperationDash",      "Resources/2d/AttackOperation/dash.png"     },
+	    {"attackOperationSkill","Resources/2d/AttackOperation/skill.png"},
+		{"attackOperationJump", "Resources/2d/AttackOperation/jump.png"}, 
+		{"attackOperationNormal", "Resources/2d/AttackOperation/normalAttack.png"},
+		{"attackOperationSpecial", "Resources/2d/AttackOperation/specialAttack.png"}, 
+		{"attackOperationSpecialGauge", "Resources/2d/AttackOperation/specialGauge.png"},
+		{"attackOperationAttributeChange", "Resources/2d/AttackOperation/attributeChange.png"},
+
+	    {"attackOperationKeyboardDash",    "Resources/2d/AttackOperation/Keyboard/dashMouse.png"  },
+	    {"attackOperationKeyboardSkill",  "Resources/2d/AttackOperation/Keyboard/skillKey.png"  },
+	    {"attackOperationKeyboardJump",   "Resources/2d/AttackOperation/Keyboard/jumpKey.png"   },
+	    {"attackOperationKeyboardNormal",  "Resources/2d/AttackOperation/Keyboard/normalAttackMouse.png" },
+	    {"attackOperationKeyboardSpecial", "Resources/2d/AttackOperation/Keyboard/specialKey.png"       },
+
+	    {"attackOperationPadDash",         "Resources/2d/AttackOperation/Pad/RT.png"        },
+	    {"attackOperationPadSkill",        "Resources/2d/AttackOperation/Pad/RB.png"       },
+	    {"attackOperationPadJump",         "Resources/2d/AttackOperation/Pad/A.png"        },
+	    {"attackOperationPadNormal",      "Resources/2d/AttackOperation/Pad/X.png"   },
+	    {"attackOperationPadSpecial",      "Resources/2d/AttackOperation/Pad/Y.png"     },
+
+		{"tutorialWindow", "Resources/2d/tuatorial/TutorialWindow.png"}
 	};
 
 	nextRequest_ = 0;

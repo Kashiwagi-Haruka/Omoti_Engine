@@ -2,7 +2,7 @@
 #include "TutorialProgressWindow.h"
 
 #include "TextureManager.h"
-
+#include "Object/Load/GameLoad.h"
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -29,7 +29,7 @@ void AppendRow(std::u32string& text, Step step, int percent) {
 } // namespace
 
 void TutorialProgressWindow::Initialize(std::uint32_t fontHandle) {
-	const auto textureHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/tuatorial/TutorialWindow.png");
+	const auto textureHandle = GameLoad::GetInstance()->GetTextureHandle("tutorialWindow");
 
 	background_.Initialize(textureHandle);
 	background_.SetAnchorPoint({0.0f, 0.0f});

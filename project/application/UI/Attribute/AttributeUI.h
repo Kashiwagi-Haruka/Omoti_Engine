@@ -11,8 +11,7 @@ private:
 	const float kAttributeIconDistance = 150.0f;
 	const float kAttributeIconSize = 64.0f;
 	const float kAttributeStickDeadZone = 0.45f;
-	const std::array<const char*, 6> kAttributeTexturePaths = {"Resources/2d/Attribute/Fire.png",    "Resources/2d/Attribute/Ice.png",       "Resources/2d/Attribute/Wind.png",
-	                                                           "Resources/2d/Attribute/Thunder.png", "Resources/2d/Attribute/Imaginary.png", "Resources/2d/Attribute/Quantum.png"};
+	const std::array<std::string, 6> kAttributeTexturePaths = {"attributeFire", "attributeIce","attributeWind","attributeThunder", "attributeImaginary", "attributeQuantum"};
 	const std::array<Attribute, 6> kAttributes = {Attribute::Fire, Attribute::Ice, Attribute::Wind, Attribute::Thunder, Attribute::Imaginary, Attribute::Quantum};
 
 	// それぞれの属性のスプライト

@@ -1,5 +1,6 @@
 #include "AttributeUI.h"
 #include "GameBase.h"
+#include "Object/Load/GameLoad.h"
 #include "Input.h"
 #include "Object/Player/Player.h"
 #include "TextureManager.h"
@@ -11,13 +12,13 @@ AttributeUI::AttributeUI() {
 	}
 }
 void AttributeUI::Initialize() {
-	selectionMarker_.Initialize(TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/Attribute/SelectionMarker.png"));
+	selectionMarker_.Initialize(GameLoad::GetInstance()->GetTextureHandle("attributeSelectionMarker"));
 	selectionMarker_.SetAnchorPoint({0.5f, 0.5f});
 	const float markerSize = kAttributeIconSize * 1.5f;
 	selectionMarker_.SetScale({markerSize, markerSize});
 
 	for (size_t i = 0; i < attributeSprites_.size(); ++i) {
-		attributeSprites_[i]->Initialize(TextureManager::GetInstance()->GetTextureIndexByfilePath(kAttributeTexturePaths[i]));
+		attributeSprites_[i]->Initialize(GameLoad::GetInstance()->GetTextureHandle(kAttributeTexturePaths[i]));
 		const float angle = 2.0f * std::numbers::pi_v<float> * static_cast<float>(i) / static_cast<float>(attributeSprites_.size());
 		attributeSprites_[i]->SetPosition(
 		    {GameBase::GetInstance()->GetScreenHalfWidth() + std::sin(angle) * kAttributeIconDistance, GameBase::GetInstance()->GetScreenHalfHeight() - std::cos(angle) * kAttributeIconDistance});

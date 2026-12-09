@@ -5,6 +5,7 @@
 #include "Engine/Texture/Sprite/SpriteCommon.h"
 #include "Function.h"
 #include "Input.h"
+#include "Object/Load/GameLoad.h"
 #include "PlayCommand/PlayCommand.h"
 #include "Text/FreetypeManager/FreeTypeManager.h"
 #include "TextureManager.h"
@@ -22,12 +23,13 @@ constexpr std::array<Pause::Action, kMenuCount> kMenuActions = {
 } // namespace
 
 Pause::Pause() {
-	const uint32_t selectTextureHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/Pause/Select.png");
+	const uint32_t selectTextureHandle = GameLoad::GetInstance()->GetTextureHandle("pauseSelect");
 
 	BG_ = std::make_unique<Primitive>();
 	camera_ = std::make_unique<Camera>();
 
-	BG_->Initialize(Primitive::PrimitiveName::Plane, "Resources/2d/Pause/Pause.png");
+	BG_->Initialize(Primitive::PrimitiveName::Plane);
+	BG_->SetTextureIndex(GameLoad::GetInstance()->GetTextureHandle("pause"));
 	BG_->SetCamera(camera_.get());
 	BG_->SetColor({0.9f,0.9f,0.9f,1.0f});
 	selectRotation_[0] = 0.0f;
@@ -75,7 +77,7 @@ void Pause::Initialize() {
 	    .translate{0.0f,  0.0f,  10.0f},
 	});
 	BG_->SetEnableLighting(false);
-	uint32_t titleBackHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/Pause/TitleBack.png");
+	uint32_t titleBackHandle = GameLoad::GetInstance()->GetTextureHandle("pauseTitleBack");
 	titleBackBG_->Initialize(titleBackHandle);
 	titleBackBG_->SetPosition({GameBase::GetInstance()->GetScreenHalfWidth(), GameBase::GetInstance()->GetScreenHalfHeight()});
 	titleBackBG_->SetAnchorPoint({0.5f, 0.5f});
