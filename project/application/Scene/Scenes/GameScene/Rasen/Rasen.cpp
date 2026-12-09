@@ -3,6 +3,7 @@
 #include "Object/Boss/Boss.h"
 #include "Object/Characters/Enemy/EnemyManager.h"
 #include "Object/Player/Player.h"
+#include "Object/Load/GameLoad.h"
 #include "TextureManager.h"
 #include "Sprite/SpriteCommon.h"
 #include <algorithm>
@@ -22,15 +23,15 @@ void Rasen::Initialize(Camera* camera) {
 	enemyManager->Initialize(camera);
 	house->Initialize(camera);
 
-	uint32_t phaseHandles[5] = {
-	    TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/phase1.png"), TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/phase2.png"),
-	    TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/phase3.png"), TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/phase4.png"),
-	    TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/phase5.png"),
+	std::vector<std::string> phaseHandles = {
+	    "phase1", "phase2",
+	    "phase3", "phase4",
+	    "phase5"
 	};
-	const uint32_t bossHpBarHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/BossHpBar.png");
+	const uint32_t bossHpBarHandle = GameLoad::GetInstance()->GetTextureHandle("bossHpBar");
 	for (int i = 0; i < 5; i++) {
 		phaseSprites_[i] = std::make_unique<Sprite>();
-		phaseSprites_[i]->Initialize(phaseHandles[i]);
+		phaseSprites_[i]->Initialize(GameLoad::GetInstance()->GetTextureHandle(phaseHandles[i]));
 		phaseSprites_[i]->SetScale(phaseSpriteSize_);
 	}
 	bossHpBarSprite_ = std::make_unique<Sprite>();
@@ -56,7 +57,7 @@ void Rasen::Initialize(Camera* camera) {
 	goalActive = false;
 	isLevelSelecting = false;
 
-	const uint32_t warningHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/warnig.png");
+	const uint32_t warningHandle = GameLoad::GetInstance()->GetTextureHandle("warning");
 	warningSprite_ = std::make_unique<Sprite>();
 	warningSprite_->Initialize(warningHandle);
 	warningSprite_->SetScale(warningSpriteBaseScale_);

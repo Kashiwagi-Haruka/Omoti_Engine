@@ -4,6 +4,7 @@
 #include "Engine/base/GameBase.h"
 #include "Function.h"
 #include "Object3d/Object3dCommon.h"
+#include "Object/Load/GameLoad.h"
 #include "TextureManager.h"
 namespace {
 const float kAppearanceDuration = 0.5f;      // 出現アニメーションの継続時間
@@ -21,73 +22,75 @@ Adhesion::Adhesion() {
 Adhesion::~Adhesion() = default;
 
 void Adhesion::Initialize() {
-	preAttributePlane_->Initialize(Primitive::PrimitiveName::Plane, "Resources/2d/Attribute/Fire.png");
+	preAttributePlane_->Initialize(Primitive::PrimitiveName::Plane);
+	preAttributePlane_->SetTextureIndex(GameLoad::GetInstance()->GetTextureHandle("attributeFire"));
 	preAttributePlane_->SetColor({1.0f, 0.0f, 0.0f, 1.0f});
 	preAttributePlane_->SetEnableLighting(false);
-	AttributePlane_->Initialize(Primitive::PrimitiveName::Plane, "Resources/2d/Attribute/Fire.png");
+	AttributePlane_->Initialize(Primitive::PrimitiveName::Plane);
+	AttributePlane_->SetTextureIndex(GameLoad::GetInstance()->GetTextureHandle("attributeFire"));
 	AttributePlane_->SetColor({1.0f, 1.0f, 1.0f, 1.0f});
 	AttributePlane_->SetEnableLighting(false);
-	AttributeReactionPlane_->Initialize(Primitive::PrimitiveName::Plane, "Resources/2d/Attribute/AttributeReaction/fireReaction.png");
+	AttributeReactionPlane_->Initialize(Primitive::PrimitiveName::Plane);
 	AttributeReactionPlane_->SetColor({1.0f, 1.0f, 1.0f, 1.0f});
 	AttributeReactionPlane_->SetEnableLighting(false);
 }
 
 uint32_t Adhesion::ResolveTextureIndex(Attribute attribute) const {
-	const char* texturePath = "Resources/2d/Attribute/Fire.png";
+	const char* texturePath = "attributeFire";
 	switch (attribute) {
 	case Attribute::Fire:
-		texturePath = "Resources/2d/Attribute/Fire.png";
+		texturePath = "attributeFire";
 		break;
 	case Attribute::Ice:
-		texturePath = "Resources/2d/Attribute/Ice.png";
+		texturePath = "attributeIce";
 		break;
 	case Attribute::Wind:
-		texturePath = "Resources/2d/Attribute/Wind.png";
+		texturePath = "attributeWind";
 		break;
 	case Attribute::Thunder:
-		texturePath = "Resources/2d/Attribute/Thunder.png";
+		texturePath = "attributeThunder";
 		break;
 	case Attribute::Imaginary:
-		texturePath = "Resources/2d/Attribute/Imaginary.png";
+		texturePath = "attributeImaginary";
 		break;
 	case Attribute::Quantum:
-		texturePath = "Resources/2d/Attribute/Quantum.png";
+		texturePath = "attributeQuantum";
 		break;
 	case Attribute::None:
 	case Attribute::MAXATTRIBUTE:
 	default:
 		break;
 	}
-	return TextureManager::GetInstance()->GetTextureIndexByfilePath(texturePath);
+	return GameLoad::GetInstance()->GetTextureHandle(texturePath);
 }
 
 uint32_t Adhesion::ResolveReactionTextureIndex(Attribute appliedAttribute) const {
-	const char* texturePath = "Resources/2d/Attribute/AttributeReaction/fireReaction.png";
+	const char* texturePath = "attributeReactionFire";
 	switch (appliedAttribute) {
 	case Attribute::Fire:
-		texturePath = "Resources/2d/Attribute/AttributeReaction/fireReaction.png";
+		texturePath = "attributeReactionFire";
 		break;
 	case Attribute::Ice:
-		texturePath = "Resources/2d/Attribute/AttributeReaction/IceReaction.png";
+		texturePath = "attributeReactionIce";
 		break;
 	case Attribute::Thunder:
-		texturePath = "Resources/2d/Attribute/AttributeReaction/ThunderReaction.png";
+		texturePath = "attributeReactionThunder";
 		break;
 	case Attribute::Wind:
-		texturePath = "Resources/2d/Attribute/AttributeReaction/WindReaction.png";
+		texturePath = "attributeReactionWind";
 		break;
 	case Attribute::Imaginary:
-		texturePath = "Resources/2d/Attribute/AttributeReaction/ImaginaryReaction.png";
+		texturePath = "attributeReactionImaginary";
 		break;
 	case Attribute::Quantum:
-		texturePath = "Resources/2d/Attribute/AttributeReaction/QuatumReaction.png";
+		texturePath = "attributeReactionQuantum";
 		break;
 	case Attribute::None:
 	case Attribute::MAXATTRIBUTE:
 	default:
 		break;
 	}
-	return TextureManager::GetInstance()->GetTextureIndexByfilePath(texturePath);
+	return GameLoad::GetInstance()->GetTextureHandle(texturePath);
 }
 
 int Adhesion::ResolveReactionFrameIndex(Attribute appliedAttribute, Attribute previousAttribute) const {
