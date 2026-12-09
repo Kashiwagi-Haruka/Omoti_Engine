@@ -400,7 +400,6 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="application\CameraController\TargetOrbitCamera.h" />
-    <ClInclude Include="application\GameTimer\SlowTime.h" />
     <ClInclude Include="application\Menu\CharacterDisplay\CharacterDisplayMenuType.h" />
     <ClInclude Include="application\Object\Characters\Enemy\Base\Parameter\EnemyParameter.h" />
     <ClInclude Include="application\Object\Characters\Enemy\EnemyFactory.h" />

@@ -52,6 +52,7 @@ public:
 	void Initialize();
 	// UI状態を更新する。
 	void Update();
+	void AttributeUIUpdate();
 	// UIを描画する。
 	void Draw();
 	// チーム情報を受け取る
@@ -71,4 +72,6 @@ public:
 	void SetSpecialAttackCooldown(float remainingSeconds);
 	// スキルのクールタイムを受け取る
 	void SetSkillAttackCooldown(float remainingSeconds);
+
+	bool GetIsAttributeMenuOpen() const { return attributeUI_->GetIsAttributeMenuOpen(); }
 };

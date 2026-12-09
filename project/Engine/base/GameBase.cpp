@@ -225,7 +225,7 @@ void GameBase::EndFlame() {
 void GameBase::OpenHttps(const std::wstring& url) { ShellExecuteW(nullptr, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL); }
 
 // DirectXCommonで計測したフレーム経過時間を取得する。
-float GameBase::GetDeltaTime() { return dxCommon_->GetDeltaTime(); }
+float GameBase::GetDeltaTime() { return dxCommon_->GetDeltaTime() * timeScale_; }
 
 // 描画環境が作成済みの場合に、DirectXデバイスを返す。
 ID3D12Device* GameBase::GetD3D12Device() {
