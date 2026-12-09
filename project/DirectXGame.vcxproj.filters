@@ -1339,6 +1339,7 @@
     <ClInclude Include="application\Object\Characters\Enemy\EnemyReactions.h" />
     <ClInclude Include="application\Object\Characters\Enemy\Base\EnemyFreezingEffect.h" />
     <ClInclude Include="application\Object\Player\Move\PlayerMove.h" />
+    <ClInclude Include="application\GameTimer\SlowTime.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />
