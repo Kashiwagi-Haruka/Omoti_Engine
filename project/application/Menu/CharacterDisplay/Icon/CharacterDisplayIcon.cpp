@@ -1,5 +1,6 @@
 #define NOMINMAX
 #include "CharacterDisplayIcon.h"
+#include "Object/Load/GameLoad.h"
 #include "Team/Team.h"
 #include "TextureManager.h"
 #include <algorithm>
@@ -14,7 +15,7 @@ constexpr Vector2 kFramePadding{10.0f, 10.0f};
 } // namespace
 
 void CharacterDisplayIcon::Initialize(const Team& team) {
-	whiteTextureHandle_ = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/white2x2.png");
+	whiteTextureHandle_ = GameLoad::GetInstance()->GetTextureHandle("white2x2");
 	const int characterCount = std::max(0, team.GetOwnedCharacterCount());
 	characterIcon_.clear();
 	flameSprites_.clear();

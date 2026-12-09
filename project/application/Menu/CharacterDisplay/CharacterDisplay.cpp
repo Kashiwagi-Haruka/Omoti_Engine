@@ -1,6 +1,7 @@
 #include "CharacterDisplay.h"
 #include "Input.h"
 #include "Model/ModelManager.h"
+#include "Object/Load/GameLoad.h"
 #include "Object3d/Object3dCommon.h"
 #include "PlayCommand/PlayCommand.h"
 #include "SpriteCommon.h"
@@ -37,7 +38,7 @@ void CharacterDisplay::Initialize(const Team& team) {
 	switchLeftGuideSprite_ = std::make_unique<Sprite>();
 	switchRightGuideSprite_ = std::make_unique<Sprite>();
 
-	uint32_t switchHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/CharacterDIsplay/LeftRight.png");
+	uint32_t switchHandle = GameLoad::GetInstance()->GetTextureHandle("characterDisplaySwitch");
 
 	switchLeftGuideSprite_->Initialize(switchHandle);
 
