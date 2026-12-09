@@ -131,7 +131,10 @@ void GameLoad::GameSceneLoad() {
 	    {"attackOperationPadNormal",      "Resources/2d/AttackOperation/Pad/X.png"   },
 	    {"attackOperationPadSpecial",      "Resources/2d/AttackOperation/Pad/Y.png"     },
 
-		{"tutorialWindow", "Resources/2d/tuatorial/TutorialWindow.png"}
+		{"tutorialWindow", "Resources/2d/tuatorial/TutorialWindow.png"},
+	
+		{"characterDisplaySwitch", "Resources/2d/CharacterDIsplay/LeftRight.png"}
+	
 	};
 
 	nextRequest_ = 0;
