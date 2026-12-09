@@ -279,6 +279,11 @@ void GameScene::Update() {
 		return;
 	}
 	uimanager->AttributeUIUpdate();
+	if (uimanager->GetIsAttributeMenuOpen()) {
+		GameBase::GetInstance()->SetTimeScale(0.1f);
+	} else {
+		GameBase::GetInstance()->SetTimeScale(1.0f);
+	}
 	UpdateCharacterDeath(deltaTime);
 	lightManager_.Update(*player);
 
