@@ -1,5 +1,6 @@
 #define NOMINMAX
 #include "Input.h"
+#include "GameBase.h"
 #include <algorithm>
 #include <cassert>
 #include <cmath>
@@ -307,7 +308,7 @@ void Input::Update() {
 	// カーソル表示が強制されている間は、中央固定を解除する。
 	isCursorStability = (isCursorVisibilityForceEnabled_ && isCursorVisibilityForced_) ? false : isCursorStabilityRequested_;
 	ApplyCursorVisibility(isCursorVisibilityForceEnabled_ ? isCursorVisibilityForced_ : isCursorVisibleRequested_);
-
+	
 	// ゲームパッド
 	prePadState_ = padState_;
 	preXInputState_ = xInputState_;
@@ -315,6 +316,32 @@ void Input::Update() {
 	// XInputはユーザーインデックス0のデバイスを取得する。
 	xInputState_ = {};
 	isXInputConnected_ = XInputGetState(0, &xInputState_) == ERROR_SUCCESS;
+	XINPUT_VIBRATION vibration{};
+
+	if (isXInputConnected_) {
+		if (isVibrationActive_) {
+			vibrationLeft_ = Clamp01(vibrationLeft_);
+			vibrationRight_ = Clamp01(vibrationRight_);
+			vibrationTimer_ -= GameBase::GetInstance()->GetDeltaTime();
+			if (vibrationTimer_ <= 0.0f) {
+				isVibrationActive_ = false;
+				vibrationLeft_ = 0.0f;
+				vibrationRight_ = 0.0f;
+				vibrationTimer_ = 0.0f;
+			}
+		} else {
+			vibrationLeft_ = 0.0f;
+			vibrationRight_ = 0.0f;
+			vibrationTimer_ = 0.0f;
+		}
+
+	} else {
+		vibrationLeft_ = 0.0f;
+		vibrationRight_ = 0.0f;
+	}
+	vibration.wLeftMotorSpeed = static_cast<WORD>(vibrationLeft_ * 65535);
+	vibration.wRightMotorSpeed = static_cast<WORD>(vibrationRight_ * 65535);
+	XInputSetState(0, &vibration);
 
 	if (gamePadDevice_) {
 		HRESULT hr = gamePadDevice_->Acquire();
