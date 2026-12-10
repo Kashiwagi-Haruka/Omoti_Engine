@@ -1,4 +1,5 @@
 #include "StageSelectGate.h"
+#include "GameBase.h"
 #include "Model/ModelManager.h"
 #include "Object3d/Object3dCommon.h"
 
@@ -33,6 +34,9 @@ void StageSelectGate::UpdateTransform() {
 
 	Portal_->SetTranslate(position_);
 	Portal_->SetScale(portalScale_);
+	portalRotationAngle_ += portalRotationSpeed_ * GameBase::GetInstance()->GetDeltaTime();
+	Portal_->SetUvRotate({0.0f, 0.0f, portalRotationAngle_});
+	Portal_->SetUvAnchor({0.5f, 0.5f}); // UV回転の中心をテクスチャの中心に設定
 
 	StageNamePlate_->SetTranslate({position_.x, position_.y + 6.0f, position_.z - 1.5f});
 	StageNamePlate_->SetScale({10.0f, 10.0f, 1.0f});

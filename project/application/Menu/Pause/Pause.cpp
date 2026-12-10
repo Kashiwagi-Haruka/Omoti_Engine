@@ -114,6 +114,7 @@ void Pause::Start() {
 		pauseState_ = PauseState::kStart;
 		action_ = Action::kNone; 
 		Object3dCommon::GetInstance()->SetFullScreenGrayscaleEnabled(false);
+		BG_->Update();
 		isPause_ = true;
 		startTime = 0.0f;
 

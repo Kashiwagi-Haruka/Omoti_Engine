@@ -232,8 +232,8 @@ void Player::Move() {
 			currentSpeed = 0.0f;
 		}
 		const float nextSpeed = std::min(maxMoveSpeed, currentSpeed + accel);
-		velocity_.x = inputDirection.x * nextSpeed;
-		velocity_.z = inputDirection.z * nextSpeed;
+		velocity_.x = inputDirection.x * nextSpeed * GameBase::GetInstance()->GetTimeScale();
+		velocity_.z = inputDirection.z * nextSpeed * GameBase::GetInstance()->GetTimeScale();
 		// 入力方向から目標角度を計算
 		float targetAngle = std::atan2(inputDirection.x, inputDirection.z);
 

@@ -134,7 +134,7 @@ void BaseEnemy::MoveToward(const Vector3& target, float speed) {
 	const Vector3 direction = Function::Normalize(offset);
 	transform_.rotate.y = std::atan2(direction.x, direction.z);
 	if (!IsAttacking()) {
-		transform_.translate += direction * (speed * reactionMoveRate_);
+		transform_.translate += direction * (speed * reactionMoveRate_)*GameBase::GetInstance()->GetTimeScale();
 	}
 }
 

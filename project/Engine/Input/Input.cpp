@@ -871,3 +871,12 @@ bool Input::ReleaseMouseButton(MouseButton button) const {
 	bool prev = (prevMouseState_.rgbButtons[index] & 0x80) != 0;
 	return (!now && prev);
 }
+
+void Input::SetVibration(float leftMotor, float rightMotor){vibrationLeft_ = leftMotor; vibrationRight_ = rightMotor;} // 左右の振動を設定する。0.0f～1.0f
+void Input::SetVibrationLeft(float leftMotor){vibrationLeft_ = leftMotor;}               // 左モーターの振動を設定する。0.0f～1.0f
+void Input::SetVibrationRight(float rightMotor){vibrationRight_ = rightMotor;}             // 右モーターの振動を設定する。0.0f～1.0f
+void Input::VibrationStart(float duration){isVibrationActive_ = true; vibrationTimer_ = duration;}                  // 指定した時間だけ振動する。
+void Input::SetVibrationStop(){isVibrationActive_ = false;}                            // 振動を停止する。
+float Input::GetVibrationLeft() const{ return vibrationLeft_; }                       // 左モーターの振動値を取得する。0.0f～1.0f
+float Input::GetVibrationRight() const{ return vibrationRight_; }                      // 右モーターの振動値を取得する。0.0f～1.0f
+bool Input::IsVibrationActive() const{ return isVibrationActive_; }                       // 振動が有効かどうかを取得する。
