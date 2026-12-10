@@ -34,7 +34,7 @@ const Vector4 kBlack{0.0f, 0.0f, 0.0f, 1.0f};
 const Vector4 kBackground{0.08f, 0.08f, 0.10f, 1.0f};
 const Vector4 kButton{0.25f, 0.25f, 0.30f, 1.0f};
 
-const Vector4 kSelectedTab{0.72f, 0.84f, 1.0f, 1.0f};
+const Vector4 kSelectedTab{0.62f, 0.74f, 0.9f, 1.0f};
 const Vector4 kSelectedItem{0.86f, 0.92f, 1.0f, 1.0f};
 } // namespace
 

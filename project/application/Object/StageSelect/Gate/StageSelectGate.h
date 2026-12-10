@@ -17,8 +17,11 @@ private:
 	Vector3 position_{0.0f, 0.0f, 0.0f};
 
 	// ポータルの表示サイズと判定の半径
-	Vector3 portalScale_{4.0f, 4.0f, 1.0f};
+	Vector3 portalScale_{6.0f, 10.0f, 1.0f};
 	Vector3 portalHalfSize_{2.0f, 2.0f, 0.25f};
+	
+	float portalRotationSpeed_ = 0.5f; // ポータルの回転速度
+	float portalRotationAngle_ = 0.0f; // ポータルの回転角度
 
 	AABB portalAABB_{};
 	Camera* camera_ = nullptr;
