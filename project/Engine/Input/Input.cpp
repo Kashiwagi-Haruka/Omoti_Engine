@@ -329,19 +329,22 @@ void Input::Update() {
 				vibrationRight_ = 0.0f;
 				vibrationTimer_ = 0.0f;
 			}
+
 		} else {
 			vibrationLeft_ = 0.0f;
 			vibrationRight_ = 0.0f;
 			vibrationTimer_ = 0.0f;
 		}
-
+		vibration.wLeftMotorSpeed = static_cast<WORD>(vibrationLeft_ * 65535);
+		vibration.wRightMotorSpeed = static_cast<WORD>(vibrationRight_ * 65535);
+		XInputSetState(0, &vibration);
 	} else {
+		isVibrationActive_ = false;
 		vibrationLeft_ = 0.0f;
 		vibrationRight_ = 0.0f;
+		vibrationTimer_ = 0.0f;
 	}
-	vibration.wLeftMotorSpeed = static_cast<WORD>(vibrationLeft_ * 65535);
-	vibration.wRightMotorSpeed = static_cast<WORD>(vibrationRight_ * 65535);
-	XInputSetState(0, &vibration);
+
 
 	if (gamePadDevice_) {
 		HRESULT hr = gamePadDevice_->Acquire();
