@@ -49,6 +49,8 @@ class CameraController {
 	float normalAttackIdleTimer_ = 1.0f; // 通常攻撃ボタンが押されていない時間
 	Transform switchStartTransform_{};   // カメラ切り替え開始時の変換情報
 
+	bool isControlReversed_ = false; // カメラ操作の反転状態
+
 	/// <summary>
 	/// 指定されたカメラモードの回転をプレイヤーカメラへ引き継ぐ
 	/// </summary>

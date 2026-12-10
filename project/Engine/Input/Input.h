@@ -70,6 +70,11 @@ class Input {
 	bool isCursorVisibilityForceEnabled_ = false;
 	bool isCursorVisibilityForced_ = true;
 
+	bool isVibrationActive_ = false; // 振動が有効かどうか
+	float vibrationLeft_ = 0.0f;     // 左モーターの振動値
+	float vibrationRight_ = 0.0f;    // 右モーターの振動値
+	float vibrationTimer_ = 0.0f;    // 振動の残り時間
+
 public:
 	// 共有インスタンスを取得する。初回アクセス時に生成する。
 	static Input* GetInstance();
@@ -164,6 +169,16 @@ public:
 	bool TriggerButton(PadButton button); // ボタンが押された瞬間か
 	bool ReleaseButton(PadButton button); // ボタンが離されているか
 	// ReleaseButtonは、押下状態から非押下状態へ変化したフレームを判定する。
+
+	void SetVibration(float leftMotor, float rightMotor); // 左右の振動を設定する。0.0f～1.0f
+	void SetVibrationLeft(float leftMotor);               // 左モーターの振動を設定する。0.0f～1.0f
+	void SetVibrationRight(float rightMotor);             // 右モーターの振動を設定する。0.0f～1.0f
+	void VibrationStart(float duration);                  // 指定した時間だけ振動する。
+	void SetVibrationStop();                              // 振動を停止する。
+	float GetVibrationLeft() const;                       // 左モーターの振動値を取得する。0.0f～1.0f
+	float GetVibrationRight() const;                      // 右モーターの振動値を取得する。0.0f～1.0f
+	bool IsVibrationActive() const;                       // 振動が有効かどうかを取得する。
+
 
 	// ジョイスティック
 
