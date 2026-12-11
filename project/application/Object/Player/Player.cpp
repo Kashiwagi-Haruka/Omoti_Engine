@@ -238,18 +238,9 @@ void Player::Move() {
 		float targetAngle = std::atan2(inputDirection.x, inputDirection.z);
 
 		// 現在の角度と目標角度の差を計算
-		float angleDiff = targetAngle - transform_.rotate.y;
-
-		// 角度を-π〜πの範囲に正規化
-		while (angleDiff > std::numbers::pi_v<float>) {
-			angleDiff -= 2.0f * std::numbers::pi_v<float>;
-		}
-		while (angleDiff < -std::numbers::pi_v<float>) {
-			angleDiff += 2.0f * std::numbers::pi_v<float>;
-		}
-
+		float nearestAngle = Function::GetNearestAngle(transform_.rotate.y, targetAngle);
 		// 滑らかに回転
-		transform_.rotate.y = Function::Lerp(transform_.rotate.y, transform_.rotate.y + angleDiff, rotateTimer);
+		transform_.rotate.y = Function::Lerp(transform_.rotate.y, nearestAngle, rotateTimer);
 	}
 
 	if (!hasInput) {
@@ -327,14 +318,10 @@ void Player::FaceLockOnTarget() {
 	}
 
 	const float targetAngle = std::atan2(toTarget.x, toTarget.z);
-	float angleDiff = targetAngle - transform_.rotate.y;
-	while (angleDiff > std::numbers::pi_v<float>) {
-		angleDiff -= 2.0f * std::numbers::pi_v<float>;
-	}
-	while (angleDiff < -std::numbers::pi_v<float>) {
-		angleDiff += 2.0f * std::numbers::pi_v<float>;
-	}
-	transform_.rotate.y = Function::Lerp(transform_.rotate.y, transform_.rotate.y + angleDiff, rotateTimer);
+	// 現在の角度と目標角度の差を計算
+	float nearestAngle = Function::GetNearestAngle(transform_.rotate.y, targetAngle);
+	// 滑らかに回転
+	transform_.rotate.y = Function::Lerp(transform_.rotate.y, nearestAngle, rotateTimer);
 }
 void Player::Jump() {
 	if (PlayCommand::GetInstance()->GetJUMP() && attack_->IsCanMove() && !isJump && !isfalling) {
