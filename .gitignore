@@ -327,5 +327,6 @@ FodyWeavers.xsd
 **/Dumps/
 *.ini
 *.pdb
+!/project/externals/assimp/lib/Debug/assimp-vc143-mtd.pdb
 **/Log/
 *.log
