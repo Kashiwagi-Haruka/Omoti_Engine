@@ -2,6 +2,8 @@
 #include "Model/ModelManager.h"
 #include "Object3d/Object3dCommon.h"
 #include "GameBase.h"
+#include <algorithm>
+
 void Sizuku::Initialize(){
 	SetAttribute(Attribute::Ice);
 	SetWeaponTypes(WeaponTypes::SWORD);
@@ -50,33 +52,16 @@ desiredAnimationName = Name; }
 void Sizuku::Update() {
 	
 	bool loopAnimation = true;
+	auto loopFinder = std::find_if(animationDefinitions_.begin(), animationDefinitions_.end(), [this](const PlayableAnimationDefinition& def) {
+		return def.name == desiredAnimationName;
+	});
+	if (loopFinder != animationDefinitions_.end()) {
+		loopAnimation = loopFinder->loop;
+	}	
 	
-	if (desiredAnimationName == "Idle"){
-		loopAnimation = true;
-	} else if (desiredAnimationName == "Walk"){
-		loopAnimation = true;
-	} else if (desiredAnimationName == "Attack1"){
-		loopAnimation = false;
-	} else if (desiredAnimationName == "Attack2"){
-		loopAnimation = false;
-	} else if (desiredAnimationName == "Attack3"){
-		loopAnimation = false;
-	} else if (desiredAnimationName == "Attack4"){
-		loopAnimation = false;
-	} else if (desiredAnimationName == "FallAttack") {
-		loopAnimation = false;
-	} else if (desiredAnimationName == "SkillAttack"){
-		loopAnimation = false;
-	} else if (desiredAnimationName == "damage"){
-		loopAnimation = true;
-	} else if (desiredAnimationName == "InitIdle") {
-		loopAnimation = true;
-	}
-
-	
-	const float deltaTime = GameBase::GetInstance()->GetDeltaTime();
 	AnimationManager::PlaybackResult playbackResult{};
-	if (AnimationManager::GetInstance()->UpdatePlayback(animationGroupName_, desiredAnimationName, loopAnimation, deltaTime, kAnimationBlendDuration_, blendedPoseAnimation_, playbackResult)) {
+	if (AnimationManager::GetInstance()->UpdatePlayback(
+	    animationGroupName_, desiredAnimationName, loopAnimation, GameBase::GetInstance()->GetDeltaTime(), kAnimationBlendDuration_, blendedPoseAnimation_, playbackResult)) {
 		animationFinished_ = playbackResult.animationFinished;
 		if (playbackResult.changedAnimation && playbackResult.currentAnimation) {
 			Sizuku_->SetAnimation(playbackResult.currentAnimation, loopAnimation);
