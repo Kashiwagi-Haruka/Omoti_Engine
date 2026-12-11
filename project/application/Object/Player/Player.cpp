@@ -260,9 +260,9 @@ void Player::Move() {
 
 	if (!attack_->IsAttacking() && !attack_->IsFallingAttacking()) {
 		if (hasInput) {
-			models_->SetStateM(PlayerModels::StateM::walk);
+			models_->SetStateM(PlayableAnimationType::Walk);
 		} else if (!attack_->isSkillAttacking() && !attack_->isSpecialAttacking()) {
-			models_->SetStateM(PlayerModels::StateM::idle);
+			models_->SetStateM(PlayableAnimationType::Idle);
 		}
 	}
 
@@ -368,10 +368,10 @@ void Player::Falling() {
 		// ★ 落下攻撃中は急降下
 		if (attack_->IsFallingAttacking()) {
 			velocity_.y -= parameters_.gravity * 3.0f; // 通常の3倍の速度で落下
-			models_->SetStateM(PlayerModels::StateM::fallingAttack);
+			models_->SetStateM(PlayableAnimationType::FallAttack);
 		} else {
 			velocity_.y -= parameters_.gravity;
-			models_->SetStateM(PlayerModels::StateM::idle);
+			models_->SetStateM(PlayableAnimationType::Idle);
 		}
 
 		if (transform_.translate.y <= 3.6f) {
@@ -381,7 +381,7 @@ void Player::Falling() {
 
 			// ★ 落下攻撃が地面に着いたら終了
 			if (attack_->IsFallingAttacking()) {
-				models_->SetStateM(PlayerModels::StateM::idle);
+				models_->SetStateM(PlayableAnimationType::Idle);
 				attack_->EndAttack();
 			}
 

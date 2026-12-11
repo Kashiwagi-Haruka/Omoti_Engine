@@ -7,7 +7,7 @@
 #include <cmath>
 #include <numbers>
 
-PlayerModels::PlayerModels() : state_(StateM::idle) {};
+PlayerModels::PlayerModels() : state_(PlayableAnimationType::Idle) {};
 PlayerModels::~PlayerModels() {};
 
 void PlayerModels::SetCharacterType(const std::string& characterName) {
@@ -20,6 +20,19 @@ void PlayerModels::SetCharacterType(const std::string& characterName) {
 void PlayerModels::Initialize() {
 	playableManager_.Initialize();
 	currentCharacter_ = playableManager_.GetCurrentPlayable();
+	animationDefinitions_ = {
+	    {"Idle",        PlayableAnimationType::Idle,        true },
+	    {"Walk",        PlayableAnimationType::Walk,        true },
+	    {"Attack1",     PlayableAnimationType::Attack1,     false},
+	    {"Attack2",     PlayableAnimationType::Attack2,     false},
+	    {"Attack3",     PlayableAnimationType::Attack3,     false},
+	    {"Attack4",     PlayableAnimationType::Attack4,     false},
+	    {"FallAttack",  PlayableAnimationType::FallAttack,  false},
+	    {"SkillAttack", PlayableAnimationType::SkillAttack, false},
+	    {"damage",      PlayableAnimationType::Damage,      true },
+	    {"InitIdle",    PlayableAnimationType::InitIdle,    true }
+    };
+
 }
 
 void PlayerModels::Update() {
@@ -29,36 +42,10 @@ void PlayerModels::Update() {
 
 	currentCharacter_->SetTransform(player_);
 	std::string animationName = "Idle";
-	switch (state_) {
-	case PlayerModels::idle:
-		animationName = "Idle";
-		break;
-	case PlayerModels::walk:
-		animationName = "Walk";
-		break;
-	case PlayerModels::attack1:
-		animationName = "Attack1";
-		break;
-	case PlayerModels::attack2:
-		animationName = "Attack2";
-		break;
-	case PlayerModels::attack3:
-		animationName = "Attack3";
-		break;
-	case PlayerModels::attack4:
-		animationName = "Attack4";
-		break;
-	case PlayerModels::fallingAttack:
-		animationName = "FallAttack";
-		break;
-	case PlayerModels::skillAttack:
-		animationName = "SkillAttack";
-		break;
-	case PlayerModels::damage:
-		animationName = "damage";
-		break;
-	default:
-		break;
+
+	auto animationFinder = std::find_if(animationDefinitions_.begin(), animationDefinitions_.end(), [this](const PlayableAnimationDefinition& def) { return def.type == state_; });
+	if (animationFinder != animationDefinitions_.end()) {
+		animationName = animationFinder->name;
 	}
 
 	currentCharacter_->SetAnimation(animationName);

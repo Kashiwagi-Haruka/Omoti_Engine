@@ -89,10 +89,10 @@ void PlayerAttack::Update() {
 		return;
 	}
 	if (isSkillAttack) {
-		models_->SetStateM(PlayerModels::StateM::skillAttack);
+		models_->SetStateM(PlayableAnimationType::SkillAttack);
 	}
 	if (IsSpecialAnimationPlaying()) {
-		models_->SetStateM(PlayerModels::StateM::idle);
+		models_->SetStateM(PlayableAnimationType::Idle);
 	}
 
 	if (!isSkillAttack && !IsSpecialAnimationPlaying()) {
@@ -146,27 +146,27 @@ void PlayerAttack::Update() {
 					sword_->StartAttack(1);
 					SEManager::GetInstance()->Play(SEManager::SEType::NormalAttack);
 					SEManager::GetInstance()->Play(SEManager::SEType::NormalAttack2);
-					models_->SetStateM(PlayerModels::StateM::attack1);
+					models_->SetStateM(PlayableAnimationType::Attack1);
 					break;
 				case 2:
 					attackState_ = AttackState::kWeakAttack2;
 					sword_->StartAttack(2);
 					SEManager::GetInstance()->Play(SEManager::SEType::NormalAttack);
 					SEManager::GetInstance()->Play(SEManager::SEType::NormalAttack2);
-					models_->SetStateM(PlayerModels::StateM::attack2);
+					models_->SetStateM(PlayableAnimationType::Attack2);
 					break;
 				case 3:
 					attackState_ = AttackState::kWeakAttack3;
 					sword_->StartAttack(3);
 					SEManager::GetInstance()->Play(SEManager::SEType::NormalAttack);
 					SEManager::GetInstance()->Play(SEManager::SEType::NormalAttack2);
-					models_->SetStateM(PlayerModels::StateM::attack3);
+					models_->SetStateM(PlayableAnimationType::Attack3);
 					break;
 				case 4:
 					attackState_ = AttackState::kWeakAttack4;
 					sword_->StartAttack(4);
 					SEManager::GetInstance()->Play(SEManager::SEType::EndAttack);
-					models_->SetStateM(PlayerModels::StateM::attack4);
+					models_->SetStateM(PlayableAnimationType::Attack4);
 					break;
 				}
 			}
@@ -176,7 +176,7 @@ void PlayerAttack::Update() {
 			if (attackHoldTimer_ >= heavyAttackThreshold_ && isAttacking_) {
 				attackState_ = AttackState::kStrongAttack;
 				sword_->StartAttack(6);
-				models_->SetStateM(PlayerModels::StateM::attack4);
+				models_->SetStateM(PlayableAnimationType::Attack4);
 
 				comboStep_ = 0;
 				canCombo_ = false;
