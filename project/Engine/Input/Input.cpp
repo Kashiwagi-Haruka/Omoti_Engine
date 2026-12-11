@@ -206,7 +206,7 @@ bool IsImGuiCapturingKeyboard() {
 // privateコンストラクターで生成し、共有インスタンスを返す。
 Input* Input::GetInstance() {
 	if (instance_ == nullptr) {
-		instance_ = std::unique_ptr<Input>(new Input());
+		instance_ = std::make_unique<Input>();
 	}
 	return instance_.get();
 }

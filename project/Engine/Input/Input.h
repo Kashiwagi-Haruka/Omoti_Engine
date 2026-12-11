@@ -79,6 +79,8 @@ public:
 	// 共有インスタンスを取得する。初回アクセス時に生成する。
 	static Input* GetInstance();
 
+	Input() = default;
+
 	// 入力管理を複製・移動できないようにする。
 	Input(const Input&) = delete;
 	Input& operator=(const Input&) = delete;
@@ -259,8 +261,7 @@ public:
 	void SetDeadZone(float deadZone);
 
 private:
-	// 外部からの直接生成を防ぎ、GetInstance経由で生成する。
-	Input() = default;
+
 
 	// Windowsのカーソル表示カウンターを調整して表示状態を反映する。
 	void ApplyCursorVisibility(bool isVisible);
