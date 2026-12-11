@@ -16,7 +16,7 @@ public:
 	void Draw();
 
 private:
-
+	void ClearSlotDisplay(int index);
 	void UpdateInputDisplayMode();
 
 	enum class InputDisplayMode {
