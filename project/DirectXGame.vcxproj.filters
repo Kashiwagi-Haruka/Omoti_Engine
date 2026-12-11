@@ -1,92 +1,92 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <FxCompile Include="Resources\shader\FullScreenCopy\CopyImage.VS.hlsl">
-      <Filter>Resources</Filter>
-    </FxCompile>
     <FxCompile Include="Resources\shader\Sprite\Font.PS.hlsl">
       <Filter>Resources</Filter>
     </FxCompile>
-    <FxCompile Include="Resources\shader\Object3d\PS_Shader\Object3dEmissive.PS.hlsl">
-      <Filter>Resources</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Object3d\PS_Shader\Object3dGrid.PS.hlsl">
-      <Filter>Resources</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Object3d\PS_Shader\Object3dMirror.PS.hlsl">
-      <Filter>Resources</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Object3d\PS_Shader\Object3dPortal.PS.hlsl">
-      <Filter>Resources</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Object3d\VS_Shader\Object3dPortal.VS.hlsl">
-      <Filter>Resources</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Object3d\PS_Shader\Object3dShadowMap.PS.hlsl">
-      <Filter>Resources</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Object3d\VS_Shader\Object3dShadowMap.VS.hlsl">
-      <Filter>Resources</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Object3d\PS_Shader\Object3dToon.PS.hlsl">
-      <Filter>Resources</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Particle\Particle.CS.hlsl">
-      <Filter>Resources</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Particle\Particle.PS.hlsl">
-      <Filter>Resources</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Particle\Particle.VS.hlsl">
-      <Filter>Resources</Filter>
+    <FxCompile Include="Resources\shader\Sprite\Font.PS.hlsl">
+      <Filter>Resources\PS</Filter>
     </FxCompile>
     <FxCompile Include="Resources\shader\Object3d\VS_Shader\Object3d.VS.hlsl">
-      <Filter>Resources</Filter>
+      <Filter>Resources\VS</Filter>
     </FxCompile>
-    <FxCompile Include="Resources\shader\Object3d\PS_Shader\Object3d.PS.hlsl">
-      <Filter>Resources</Filter>
+    <FxCompile Include="Resources\shader\Object3d\VS_Shader\Object3dPortal.VS.hlsl">
+      <Filter>Resources\VS</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Object3d\VS_Shader\Object3dShadowMap.VS.hlsl">
+      <Filter>Resources\VS</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Particle\Particle.CS.hlsl">
+      <Filter>Resources\CS</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Particle\Particle.PS.hlsl">
+      <Filter>Resources\PS</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Particle\Particle.VS.hlsl">
+      <Filter>Resources\VS</Filter>
     </FxCompile>
     <FxCompile Include="Resources\shader\Object3d\CS_Shader\Skinning.CS.hlsl">
-      <Filter>Resources</Filter>
+      <Filter>Resources\CS</Filter>
     </FxCompile>
     <FxCompile Include="Resources\shader\Object3d\VS_Shader\SkinningObject3d.VS.hlsl">
-      <Filter>Resources</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Sprite\Sprite.VS.hlsl">
-      <Filter>Resources</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Sprite\Sprite.PS.hlsl">
-      <Filter>Resources</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Particle\UpdateParticle.CS.hlsl">
-      <Filter>Resources</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Sprite\Font.PS.hlsl">
-      <Filter>Resources</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Object3d\PS_Shader\MaterialColorOnlyObject3d.PS.hlsl">
-      <Filter>Resources</Filter>
+      <Filter>Resources\VS</Filter>
     </FxCompile>
     <FxCompile Include="Resources\shader\Object3d\VS_Shader\SkinningObject3dOutline.VS.hlsl">
-      <Filter>Resources</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Object3d\PS_Shader\SkinningObject3dToonOutline.PS.hlsl">
-      <Filter>Resources</Filter>
+      <Filter>Resources\VS</Filter>
     </FxCompile>
     <FxCompile Include="Resources\shader\Object3d\VS_Shader\SkinningObject3dToonOutline.VS.hlsl">
-      <Filter>Resources</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Skybox\Skybox.VS.hlsl">
-      <Filter>Resources</Filter>
+      <Filter>Resources\VS</Filter>
     </FxCompile>
     <FxCompile Include="Resources\shader\Skybox\Skybox.PS.hlsl">
-      <Filter>Resources</Filter>
+      <Filter>Resources\PS</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Skybox\Skybox.VS.hlsl">
+      <Filter>Resources\VS</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Particle\UpdateParticle.CS.hlsl">
+      <Filter>Resources\CS</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Object3d\PS_Shader\MaterialColorOnlyObject3d.PS.hlsl">
+      <Filter>Resources\Object3d\PS</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Object3d\PS_Shader\Object3d.PS.hlsl">
+      <Filter>Resources\Object3d\PS</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Object3d\PS_Shader\Object3dEmissive.PS.hlsl">
+      <Filter>Resources\Object3d\PS</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Object3d\PS_Shader\Object3dGrid.PS.hlsl">
+      <Filter>Resources\Object3d\PS</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Object3d\PS_Shader\Object3dMirror.PS.hlsl">
+      <Filter>Resources\Object3d\PS</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Object3d\PS_Shader\Object3dPortal.PS.hlsl">
+      <Filter>Resources\Object3d\PS</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Object3d\PS_Shader\Object3dShadowMap.PS.hlsl">
+      <Filter>Resources\Object3d\PS</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Object3d\PS_Shader\Object3dToon.PS.hlsl">
+      <Filter>Resources\Object3d\PS</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Object3d\PS_Shader\SkinningObject3dToonOutline.PS.hlsl">
+      <Filter>Resources\Object3d\PS</Filter>
     </FxCompile>
     <FxCompile Include="Resources\shader\Object3d\PS_Shader\SpecialGaugeEmissive.PS.hlsl">
-      <Filter>Resources</Filter>
+      <Filter>Resources\Object3d\PS</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Sprite\Sprite.PS.hlsl">
+      <Filter>Resources\Sprite</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Sprite\Sprite.VS.hlsl">
+      <Filter>Resources\Sprite</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\FullScreenCopy\CopyImage.VS.hlsl">
+      <Filter>Resources\FullScreenCopy</Filter>
     </FxCompile>
     <FxCompile Include="Resources\shader\FullScreenCopy\CopyImage.PS.hlsl">
-      <Filter>Resources\PS</Filter>
+      <Filter>Resources\FullScreenCopy</Filter>
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1345,26 +1345,26 @@
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />
-    <None Include="Resources\shader\Particle\Particle.hlsli">
-      <Filter>Resources</Filter>
-    </None>
-    <None Include="Resources\shader\Sprite\Sprite.hlsli">
-      <Filter>Resources</Filter>
-    </None>
-    <None Include="Resources\shader\Skybox\Skybox.hlsli">
-      <Filter>Resources</Filter>
-    </None>
-    <None Include="Resources\shader\Object3d\hlsliCommon\Overlay.hlsli">
-      <Filter>Resources</Filter>
-    </None>
-    <None Include="Resources\shader\FullScreenCopy\CopyImage.hlsli">
-      <Filter>Resources\hlsli</Filter>
-    </None>
     <None Include="Resources\shader\Object3d\hlsliCommon\Dissolve.hlsli">
       <Filter>Resources\hlsli</Filter>
     </None>
     <None Include="Resources\shader\Object3d\Object3d.hlsli">
       <Filter>Resources\hlsli</Filter>
+    </None>
+    <None Include="Resources\shader\Object3d\hlsliCommon\Overlay.hlsli">
+      <Filter>Resources\hlsli</Filter>
+    </None>
+    <None Include="Resources\shader\Particle\Particle.hlsli">
+      <Filter>Resources\hlsli</Filter>
+    </None>
+    <None Include="Resources\shader\Skybox\Skybox.hlsli">
+      <Filter>Resources\hlsli</Filter>
+    </None>
+    <None Include="Resources\shader\FullScreenCopy\CopyImage.hlsli">
+      <Filter>Resources\FullScreenCopy</Filter>
+    </None>
+    <None Include="Resources\shader\Sprite\Sprite.hlsli">
+      <Filter>Resources\Sprite</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
@@ -1691,6 +1691,27 @@
     </Filter>
     <Filter Include="Resources\PS">
       <UniqueIdentifier>{0aaa328f-76d9-4183-ae84-10804903573d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resources\VS">
+      <UniqueIdentifier>{af8f2658-91ca-44c4-a341-44844c0141c8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resources\CS">
+      <UniqueIdentifier>{70fe1816-6d84-4b75-883f-5211888e581f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resources\Object3d">
+      <UniqueIdentifier>{af38b855-d8eb-4959-9a64-66ae4003e584}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resources\Object3d\PS">
+      <UniqueIdentifier>{6cf33672-ed21-460c-8925-53f991dc0479}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resources\Sprite">
+      <UniqueIdentifier>{99fb8f5e-19a0-4584-b064-7974742d8f4d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resources\FullScreenCopy">
+      <UniqueIdentifier>{7ef8cb2f-5c15-4104-b52f-7925d402b3d7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resources\Particle">
+      <UniqueIdentifier>{d4fa25f8-a068-461b-83d5-eef309a22c66}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>
