@@ -3,27 +3,16 @@
 #include "Function.h"
 #include "Object/Characters/Playable/Base/PlayableBase.h"
 #include "Object/Characters/Playable/PlayableManager.h"
+#include "Object/Characters/Playable/PlayableAnimationDefinition.h"
 #include "Transform.h"
+#include <array>
 #include <optional>
 #include <string>
 class PlayerModels {
 
-public:
-	enum StateM {
-		idle,
-		walk,
-		attack1,
-		attack2,
-		attack3,
-		attack4,
-		fallingAttack,
-		skillAttack,
-		damage,
-
-	};
-
 private:
-	StateM state_;
+	PlayableAnimationType state_;
+	std::vector<PlayableAnimationDefinition> animationDefinitions_;
 	Camera* camera_;
 	Transform player_;
 	bool animationFinished_;
@@ -35,7 +24,7 @@ public:
 	~PlayerModels();
 	void SetCamera(Camera* camera) { camera_ = camera; };
 	void SetPlayerTransform(Transform player) { player_ = player; };
-	void SetStateM(StateM state) { state_ = state; }
+	void SetStateM(PlayableAnimationType state) { state_ = state; }
 	void SetCharacterType(const std::string& characterName);
 	void Initialize();
 	void Update();
