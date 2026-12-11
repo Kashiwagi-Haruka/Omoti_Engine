@@ -1,6 +1,7 @@
 #pragma once
 #include "Engine/math/RigidBody.h"
 #include "Vector3.h"
+#include "Object/Characters/Base/Attribute.h"
 #include <string>
 #include <vector>
 
