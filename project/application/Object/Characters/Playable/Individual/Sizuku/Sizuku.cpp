@@ -30,6 +30,19 @@ void Sizuku::Initialize(){
 	Sizuku_->SetShininess(20.0f);
 	Sizuku_->SetOutlineWidth(2.0f);
 	Sizuku_->SetOutlineColor({66.0f/255.0f,48.0f/255.0f,48.0f/255.0f,1.0f});
+
+	animationDefinitions_ = {
+	    {"Idle",        PlayableAnimationType::Idle,        true },
+	    {"Walk",        PlayableAnimationType::Walk,        true },
+	    {"Attack1",     PlayableAnimationType::Attack1,     false},
+	    {"Attack2",     PlayableAnimationType::Attack2,     false},
+	    {"Attack3",     PlayableAnimationType::Attack3,     false},
+	    {"Attack4",     PlayableAnimationType::Attack4,     false},
+	    {"FallAttack",  PlayableAnimationType::FallAttack,  false},
+	    {"SkillAttack", PlayableAnimationType::SkillAttack, false},
+	    {"damage",      PlayableAnimationType::Damage,      true },
+	    {"InitIdle",    PlayableAnimationType::InitIdle,    true }
+    };
 }
 void Sizuku::SetCamera(Camera* camera) { camera_ = camera; }
 void Sizuku::SetAnimation(std::string Name){ 

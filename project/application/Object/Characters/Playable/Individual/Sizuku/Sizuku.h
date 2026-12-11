@@ -5,6 +5,7 @@
 #include "Function.h"
 #include "Object/Characters/Playable/Base/PlayableBase.h"
 #include "Object3d/Object3d.h"
+#include "Object/Characters/Playable/PlayableAnimationDefinition.h"
 #include <memory>
 #include <string>
 class Sizuku : public PlayableBase {
@@ -23,6 +24,7 @@ class Sizuku : public PlayableBase {
 	const float kAnimationBlendDuration_ = 0.3f;
 	bool animationFinished_ = false;
 	std::string desiredAnimationName = "Idle";
+	std::vector<PlayableAnimationDefinition> animationDefinitions_;
 
 public:
 	void Initialize();
