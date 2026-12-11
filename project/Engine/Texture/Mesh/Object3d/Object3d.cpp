@@ -269,19 +269,19 @@ void Object3d::SetModel(const std::string& filePath) {
 	}
 }
 void Object3d::SetCamera(Camera* camera) { camera_ = camera; }
-void Object3d::SetScale(Vector3 scale) {
+void Object3d::SetScale(const Vector3& scale) {
 	transform_.scale = scale;
 	isUseSetWorld = false;
 }
-void Object3d::SetRotate(Vector3 rotate) {
+void Object3d::SetRotate(const Vector3& rotate) {
 	transform_.rotate = rotate;
 	isUseSetWorld = false;
 }
-void Object3d::SetTranslate(Vector3 translate) {
+void Object3d::SetTranslate(const Vector3& translate) {
 	transform_.translate = translate;
 	isUseSetWorld = false;
 }
-void Object3d::SetColor(Vector4 color) {
+void Object3d::SetColor(const Vector4& color) {
 	if (materialData_) {
 		materialData_->color = color;
 	}
@@ -326,14 +326,14 @@ void Object3d::SetUvTransform(const Matrix4x4& uvTransform) {
 		materialData_->uvTransform = uvTransform;
 	}
 }
-void Object3d::SetUvTransform(Vector3 scale, Vector3 rotate, Vector3 translate, Vector2 anchor) {
+void Object3d::SetUvTransform(const Vector3& scale, const Vector3& rotate, const Vector3& translate, const Vector2& anchor) {
 	uvScale_ = scale;
 	uvRotate_ = rotate;
 	uvTranslate_ = translate;
 	uvAnchor_ = anchor;
 	SetUvTransform(Function::MakeAffineMatrix(uvScale_, uvRotate_, uvTranslate_, uvAnchor_));
 }
-void Object3d::SetUvAnchor(Vector2 anchor) {
+void Object3d::SetUvAnchor(const Vector2& anchor) {
 	uvAnchor_ = anchor;
 	SetUvTransform(Function::MakeAffineMatrix(uvScale_, uvRotate_, uvTranslate_, uvAnchor_));
 }
@@ -451,9 +451,9 @@ Vector4 Object3d::GetDissolveEdgeColor() const {
 	}
 	return {1.0f, 0.35f, 0.05f, 1.0f};
 }
-void Object3d::SetOverlayTexture(std::string textureName) { overlayTextureIndex_ = TextureManager::GetInstance()->GetTextureIndexByfilePath(textureName); }
+void Object3d::SetOverlayTexture(const std::string& textureName) { overlayTextureIndex_ = TextureManager::GetInstance()->GetTextureIndexByfilePath(textureName); }
 
-void Object3d::SetOverlayNoiseTexture(std::string textureName) { overlayNoiseTextureIndex_ = TextureManager::GetInstance()->GetTextureIndexByfilePath(textureName); }
+void Object3d::SetOverlayNoiseTexture(const std::string& textureName) { overlayNoiseTextureIndex_ = TextureManager::GetInstance()->GetTextureIndexByfilePath(textureName); }
 
 void Object3d::SetOverlayEnabled(bool enabled) {
 	assert(overlayData_);
@@ -461,7 +461,7 @@ void Object3d::SetOverlayEnabled(bool enabled) {
 	overlayData_->enabled = enabled ? 1 : 0;
 }
 
-void Object3d::SetOverlayPlacement(Vector2 center, Vector2 size) {
+void Object3d::SetOverlayPlacement(const Vector2& center, const Vector2& size) {
 	assert(overlayData_);
 	overlayData_->center = center;
 	overlayData_->size = {std::max(size.x, 0.0001f), std::max(size.y, 0.0001f)};
@@ -471,7 +471,7 @@ void Object3d::SetOverlayAmount(float amount) {
 	assert(overlayData_);
 	overlayData_->amount = std::clamp(amount, 0.0f, 1.0f);
 }
-void Object3d::SetOverlayBlendMode(OverlayBlendMode mode) {
+void Object3d::SetOverlayBlendMode(const OverlayBlendMode& mode) {
 	assert(overlayData_);
 	overlayData_->blendMode = static_cast<int32_t>(mode);
 }

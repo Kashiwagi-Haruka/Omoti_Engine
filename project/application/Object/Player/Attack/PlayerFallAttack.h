@@ -9,7 +9,7 @@ class PlayerFallAttack {
 
 	public:
 	void Initialize();
-	void Update(Camera* camera,Transform playerT);
+	void Update(Camera* camera,const Transform& playerT);
 	void Draw();
 
 

@@ -47,7 +47,7 @@ void Sizuku::Initialize(){
     };
 }
 void Sizuku::SetCamera(Camera* camera) { camera_ = camera; }
-void Sizuku::SetAnimation(std::string Name){ 
+void Sizuku::SetAnimation(const std::string& Name){ 
 desiredAnimationName = Name; }
 void Sizuku::Update() {
 	

@@ -42,17 +42,17 @@ Vector3 TransformVM(const Vector3& vector, const Matrix4x4& matrix4x4);
 // 逆行列を計算する
 Matrix4x4 Inverse(const Matrix4x4& m);
 // 平行移動行列を生成する
-Matrix4x4 MakeTranslateMatrix(Vector3 translate);
+Matrix4x4 MakeTranslateMatrix(const Vector3& translate);
 // 平行移動行列を生成する（スカラー指定）
 Matrix4x4 MakeTranslateMatrix(float x, float y, float z);
 // 拡大縮小行列を生成する
-Matrix4x4 MakeScaleMatrix(Vector3 scale);
+Matrix4x4 MakeScaleMatrix(const Vector3& scale);
 // SRT（オイラー回転）行列を生成する
-Matrix4x4 MakeAffineMatrix(Vector3 scale, Vector3 rotate, Vector3 translate);
+Matrix4x4 MakeAffineMatrix(const Vector3& scale, const Vector3& rotate, const Vector3& translate);
 // SRT（オイラー回転）行列を生成する（アンカー指定）
-Matrix4x4 MakeAffineMatrix(Vector3 scale, Vector3 rotate, Vector3 translate, Vector2 anchor);
+Matrix4x4 MakeAffineMatrix(const Vector3& scale, const Vector3& rotate, const Vector3& translate, const Vector2& anchor);
 // SRT（クォータニオン回転）行列を生成する
-Matrix4x4 MakeAffineMatrix(Vector3 scale, Vector4 rotate, Vector3 translate);
+Matrix4x4 MakeAffineMatrix(const Vector3& scale, const Vector4& rotate, const Vector3& translate);
 
 // 透視投影行列を生成する
 Matrix4x4 MakePerspectiveFovMatrix(float fovY, float aspectRatio, float nearClip, float farClip);
@@ -118,5 +118,5 @@ Vector2 operator-(const Vector2& v1, const Vector2& v2);
 Vector2 operator*(const Vector2& v, float scalar);
 Vector2 operator*(float scalar, const Vector2& v);
 Vector2 operator/(const Vector2& v, float scalar);
-Vector2& operator+=(Vector2& v1, const Vector2& v2);
-Vector2& operator-=(Vector2& v1, const Vector2& v2);
+Vector2& operator+=( Vector2& v1, const Vector2& v2);
+Vector2& operator-=( Vector2& v1, const Vector2& v2);

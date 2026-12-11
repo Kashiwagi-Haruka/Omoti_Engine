@@ -114,18 +114,18 @@ const std::string& GetModelFilePath() const { return modelFilePath_; }
 
 void SetCamera(Camera* camera);
 
-void SetTranslate(Vector3 translate);
-void SetRotate(Vector3 Rotate);
-void SetScale(Vector3 Scale);
-void SetTransform(Transform transform) {
+void SetTranslate(const Vector3& translate);
+void SetRotate(const Vector3& Rotate);
+void SetScale(const Vector3& Scale);
+void SetTransform(const Transform& transform) {
 	transform_ = transform;
 	isUseSetWorld = false;
 }
-void SetWorldMatrix(Matrix4x4 matrix) {
+void SetWorldMatrix(const Matrix4x4& matrix) {
 	worldMatrix = matrix;
 	isUseSetWorld = true;
 }
-void SetColor(Vector4 color);
+void SetColor(const Vector4& color);
 void SetEnableLighting(bool enable);
 void SetGrayscaleEnabled(bool enable);
 void SetSepiaEnabled(bool enable);
@@ -134,20 +134,20 @@ void SetDistortionFalloff(float falloff);
 void SetOutlineColor(const Vector4& color);
 void SetOutlineWidth(float width);
 void SetUvTransform(const Matrix4x4& uvTransform);
-void SetUvTransform(Vector3 scale, Vector3 rotate, Vector3 translate, Vector2 anchor = {0.0f, 0.0f});
-void SetUvAnchor(Vector2 anchor);
+void SetUvTransform(const Vector3& scale, const Vector3& rotate, const Vector3& translate, const Vector2& anchor = {0.0f, 0.0f});
+void SetUvAnchor(const Vector2& anchor);
 void SetShininess(float shininess);
 void SetEnvironmentCoefficient(float coefficient);
 void SetDissolveEnabled(bool enable);
 void SetDissolveThreshold(float threshold);
 void SetDissolveEdgeWidth(float width);
 void SetDissolveEdgeColor(const Vector4& color);
-void SetOverlayTexture(std::string TextureName);
-void SetOverlayNoiseTexture(std::string NoiseTextureName);
+void SetOverlayTexture(const std::string& TextureName);
+void SetOverlayNoiseTexture(const std::string& NoiseTextureName);
 void SetOverlayEnabled(bool enabled);
-void SetOverlayPlacement(Vector2 center, Vector2 size);
+void SetOverlayPlacement(const Vector2& center, const Vector2& size);
 void SetOverlayAmount(float amount);
-void SetOverlayBlendMode(OverlayBlendMode mode);
+void SetOverlayBlendMode(const OverlayBlendMode& mode);
 
 Vector4 GetColor() const;
 bool IsLightingEnabled() const;
@@ -171,12 +171,11 @@ void SetAnimation(const Animation::AnimationData* animation, bool loop = true) {
 }
 void SetSkinCluster(SkinCluster* skinCluster) { skinCluster_ = skinCluster; }
 void ResetAnimationTime(float time = 0.0f) { animationTime_ = time; }
-Vector3 GetTranslate() { return transform_.translate; }
-Vector3 GetRotate() { return transform_.rotate; }
-Vector3 GetScale() { return transform_.scale; }
+Vector3 GetTranslate() const{ return transform_.translate; }
+Vector3 GetRotate()const { return transform_.rotate; }
+Vector3 GetScale() const { return transform_.scale; }
 Transform GetTransform() const { return transform_; }
 void SetEditorId(const std::string& id) { editorId_ = id; }
 const std::string& GetEditorId() const { return editorId_; }
 const Matrix4x4& GetWorldMatrix() const { return worldMatrix; }
-}
-;
+};

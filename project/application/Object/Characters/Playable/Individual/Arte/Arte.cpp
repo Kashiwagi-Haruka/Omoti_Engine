@@ -34,7 +34,7 @@ void Arte::Initialize() {
 	arte_->SetOutlineColor({99.0f / 255.0f, 48.0f / 255.0f, 48.0f / 255.0f, 1.0f});
 }
 
-void Arte::SetAnimation(std::string name) { desiredAnimationName_ = std::move(name); }
+void Arte::SetAnimation(const std::string& name) { desiredAnimationName_ = std::move(name); }
 
 void Arte::SetCamera(Camera* camera) { camera_ = camera; }
 

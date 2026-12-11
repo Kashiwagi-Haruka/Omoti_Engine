@@ -715,27 +715,27 @@ void Primitive::Draw() {
 }
 
 void Primitive::SetCamera(Camera* camera) { camera_ = camera; }
-void Primitive::SetTranslate(Vector3 translate) {
+void Primitive::SetTranslate(const Vector3& translate) {
 	transform_.translate = translate;
 	isUseSetWorld = false;
 	useLinePositions_ = false;
 }
-void Primitive::SetRotate(Vector3 rotate) {
+void Primitive::SetRotate(const Vector3& rotate) {
 	transform_.rotate = rotate;
 	isUseSetWorld = false;
 	useLinePositions_ = false;
 }
-void Primitive::SetScale(Vector3 scale) {
+void Primitive::SetScale(const Vector3& scale) {
 	transform_.scale = scale;
 	isUseSetWorld = false;
 	useLinePositions_ = false;
 }
-void Primitive::SetTransform(Transform transform) {
+void Primitive::SetTransform(const Transform& transform) {
 	transform_ = transform;
 	isUseSetWorld = false;
 	useLinePositions_ = false;
 }
-void Primitive::SetWorldMatrix(Matrix4x4 matrix) {
+void Primitive::SetWorldMatrix(const Matrix4x4& matrix) {
 	worldMatrix = matrix;
 	isUseSetWorld = true;
 	useLinePositions_ = false;
@@ -775,7 +775,7 @@ void Primitive::SetMeshData(const std::vector<VertexData>& vertices, const std::
 		textureIndex_ = TextureManager::GetInstance()->GetTextureIndexByfilePath(texturePath_);
 	}
 }
-void Primitive::SetColor(Vector4 color) {
+void Primitive::SetColor(const Vector4& color) {
 	materialResource_->Map(0, nullptr, reinterpret_cast<void**>(&materialData_));
 	materialData_->color = color;
 	materialResource_->Unmap(0, nullptr);
@@ -790,26 +790,26 @@ void Primitive::SetUvTransform(const Matrix4x4& uvTransform) {
 	materialData_->uvTransform = uvTransform;
 	materialResource_->Unmap(0, nullptr);
 }
-void Primitive::SetUvTransform(Vector3 scale, Vector3 rotate, Vector3 translate, Vector2 anchor) {
+void Primitive::SetUvTransform(const Vector3& scale, const Vector3& rotate, const Vector3& translate, const Vector2& anchor) {
 	uvScale_ = scale;
 	uvRotate_ = rotate;
 	uvTranslate_ = translate;
 	uvAnchor_ = anchor;
 	SetUvTransform(Function::MakeAffineMatrix(uvScale_, uvRotate_, uvTranslate_, uvAnchor_));
 }
-void Primitive::SetUvScale(Vector3 scale) {
+void Primitive::SetUvScale(const Vector3& scale) {
 	uvScale_ = scale;
 	SetUvTransform(Function::MakeAffineMatrix(uvScale_, uvRotate_, uvTranslate_, uvAnchor_));
 }
-void Primitive::SetUvRotate(Vector3 rotate) {
+void Primitive::SetUvRotate(const Vector3& rotate) {
 	uvRotate_ = rotate;
 	SetUvTransform(Function::MakeAffineMatrix(uvScale_, uvRotate_, uvTranslate_, uvAnchor_));
 }
-void Primitive::SetUvTranslate(Vector3 translate) {
+void Primitive::SetUvTranslate(const Vector3& translate) {
 	uvTranslate_ = translate;
 	SetUvTransform(Function::MakeAffineMatrix(uvScale_, uvRotate_, uvTranslate_, uvAnchor_));
 }
-void Primitive::SetUvAnchor(Vector2 anchor) {
+void Primitive::SetUvAnchor(const Vector2& anchor) {
 	uvAnchor_ = anchor;
 	SetUvTransform(Function::MakeAffineMatrix(uvScale_, uvRotate_, uvTranslate_, uvAnchor_));
 }
