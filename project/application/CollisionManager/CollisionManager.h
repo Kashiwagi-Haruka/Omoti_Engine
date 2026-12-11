@@ -38,7 +38,7 @@ public:
 	/// <returns> 衝突している = true </returns>
 	bool CheckCollision(std::string name, std::string name2);
 
-	void HitSpecialBall(Player& player, std::unique_ptr<BaseEnemy>& enemy, EnemyManager& enemyManager, SpecialGaugeBallManager* specialGaugeBallManager, Attribute playerAttackAttribute);
+	void HitSpecialBall(Player& player, BaseEnemy& enemy, EnemyManager& enemyManager, SpecialGaugeBallManager* specialGaugeBallManager, Attribute playerAttackAttribute);
 
 	/// <summary>
 	/// ゲームシーンの衝突判定を処理する

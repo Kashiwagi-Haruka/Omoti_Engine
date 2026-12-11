@@ -4,47 +4,29 @@
     <FxCompile Include="Resources\shader\Sprite\Font.PS.hlsl">
       <Filter>Resources</Filter>
     </FxCompile>
-    <FxCompile Include="Resources\shader\Sprite\Font.PS.hlsl">
-      <Filter>Resources\PS</Filter>
-    </FxCompile>
     <FxCompile Include="Resources\shader\Object3d\VS_Shader\Object3d.VS.hlsl">
-      <Filter>Resources\VS</Filter>
+      <Filter>Resources\Object3d\VS</Filter>
     </FxCompile>
     <FxCompile Include="Resources\shader\Object3d\VS_Shader\Object3dPortal.VS.hlsl">
-      <Filter>Resources\VS</Filter>
+      <Filter>Resources\Object3d\VS</Filter>
     </FxCompile>
     <FxCompile Include="Resources\shader\Object3d\VS_Shader\Object3dShadowMap.VS.hlsl">
-      <Filter>Resources\VS</Filter>
+      <Filter>Resources\Object3d\VS</Filter>
     </FxCompile>
     <FxCompile Include="Resources\shader\Particle\Particle.CS.hlsl">
-      <Filter>Resources\CS</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Particle\Particle.PS.hlsl">
-      <Filter>Resources\PS</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Particle\Particle.VS.hlsl">
-      <Filter>Resources\VS</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Object3d\CS_Shader\Skinning.CS.hlsl">
-      <Filter>Resources\CS</Filter>
+      <Filter>Resources\Particle\CS</Filter>
     </FxCompile>
     <FxCompile Include="Resources\shader\Object3d\VS_Shader\SkinningObject3d.VS.hlsl">
-      <Filter>Resources\VS</Filter>
+      <Filter>Resources\Object3d\VS</Filter>
     </FxCompile>
     <FxCompile Include="Resources\shader\Object3d\VS_Shader\SkinningObject3dOutline.VS.hlsl">
-      <Filter>Resources\VS</Filter>
+      <Filter>Resources\Object3d\VS</Filter>
     </FxCompile>
     <FxCompile Include="Resources\shader\Object3d\VS_Shader\SkinningObject3dToonOutline.VS.hlsl">
-      <Filter>Resources\VS</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Skybox\Skybox.PS.hlsl">
-      <Filter>Resources\PS</Filter>
-    </FxCompile>
-    <FxCompile Include="Resources\shader\Skybox\Skybox.VS.hlsl">
-      <Filter>Resources\VS</Filter>
+      <Filter>Resources\Object3d\VS</Filter>
     </FxCompile>
     <FxCompile Include="Resources\shader\Particle\UpdateParticle.CS.hlsl">
-      <Filter>Resources\CS</Filter>
+      <Filter>Resources\Particle\CS</Filter>
     </FxCompile>
     <FxCompile Include="Resources\shader\Object3d\PS_Shader\MaterialColorOnlyObject3d.PS.hlsl">
       <Filter>Resources\Object3d\PS</Filter>
@@ -76,9 +58,6 @@
     <FxCompile Include="Resources\shader\Object3d\PS_Shader\SpecialGaugeEmissive.PS.hlsl">
       <Filter>Resources\Object3d\PS</Filter>
     </FxCompile>
-    <FxCompile Include="Resources\shader\Sprite\Sprite.PS.hlsl">
-      <Filter>Resources\Sprite</Filter>
-    </FxCompile>
     <FxCompile Include="Resources\shader\Sprite\Sprite.VS.hlsl">
       <Filter>Resources\Sprite</Filter>
     </FxCompile>
@@ -87,6 +66,27 @@
     </FxCompile>
     <FxCompile Include="Resources\shader\FullScreenCopy\CopyImage.PS.hlsl">
       <Filter>Resources\FullScreenCopy</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Object3d\CS_Shader\Skinning.CS.hlsl">
+      <Filter>Resources\Object3d</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Particle\Particle.VS.hlsl">
+      <Filter>Resources\Particle</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Skybox\Skybox.VS.hlsl">
+      <Filter>Resources\SkyBox</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Particle\Particle.PS.hlsl">
+      <Filter>Resources\Particle</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Skybox\Skybox.PS.hlsl">
+      <Filter>Resources\SkyBox</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Sprite\Font.PS.hlsl">
+      <Filter>Resources\Sprite\PS</Filter>
+    </FxCompile>
+    <FxCompile Include="Resources\shader\Sprite\Sprite.PS.hlsl">
+      <Filter>Resources\Sprite\PS</Filter>
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1346,25 +1346,25 @@
   <ItemGroup>
     <None Include=".editorconfig" />
     <None Include="Resources\shader\Object3d\hlsliCommon\Dissolve.hlsli">
-      <Filter>Resources\hlsli</Filter>
+      <Filter>Resources\Object3d\hlsli</Filter>
     </None>
     <None Include="Resources\shader\Object3d\Object3d.hlsli">
-      <Filter>Resources\hlsli</Filter>
+      <Filter>Resources\Object3d\hlsli</Filter>
     </None>
     <None Include="Resources\shader\Object3d\hlsliCommon\Overlay.hlsli">
-      <Filter>Resources\hlsli</Filter>
-    </None>
-    <None Include="Resources\shader\Particle\Particle.hlsli">
-      <Filter>Resources\hlsli</Filter>
-    </None>
-    <None Include="Resources\shader\Skybox\Skybox.hlsli">
-      <Filter>Resources\hlsli</Filter>
+      <Filter>Resources\Object3d\hlsli</Filter>
     </None>
     <None Include="Resources\shader\FullScreenCopy\CopyImage.hlsli">
       <Filter>Resources\FullScreenCopy</Filter>
     </None>
     <None Include="Resources\shader\Sprite\Sprite.hlsli">
       <Filter>Resources\Sprite</Filter>
+    </None>
+    <None Include="Resources\shader\Particle\Particle.hlsli">
+      <Filter>Resources\Particle</Filter>
+    </None>
+    <None Include="Resources\shader\Skybox\Skybox.hlsli">
+      <Filter>Resources\SkyBox</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
@@ -1686,18 +1686,6 @@
     <Filter Include="Engine\Editor\Data\Audio">
       <UniqueIdentifier>{17e5ad5e-cf6b-4790-b360-8dade2520b27}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Resources\hlsli">
-      <UniqueIdentifier>{edf6a26d-e1af-47f2-bb78-1d4000bf0a4d}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Resources\PS">
-      <UniqueIdentifier>{0aaa328f-76d9-4183-ae84-10804903573d}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Resources\VS">
-      <UniqueIdentifier>{af8f2658-91ca-44c4-a341-44844c0141c8}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Resources\CS">
-      <UniqueIdentifier>{70fe1816-6d84-4b75-883f-5211888e581f}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Resources\Object3d">
       <UniqueIdentifier>{af38b855-d8eb-4959-9a64-66ae4003e584}</UniqueIdentifier>
     </Filter>
@@ -1712,6 +1700,21 @@
     </Filter>
     <Filter Include="Resources\Particle">
       <UniqueIdentifier>{d4fa25f8-a068-461b-83d5-eef309a22c66}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resources\Particle\CS">
+      <UniqueIdentifier>{70fe1816-6d84-4b75-883f-5211888e581f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resources\SkyBox">
+      <UniqueIdentifier>{4f01a463-c46a-43d3-bd1b-7aa735089574}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resources\Object3d\VS">
+      <UniqueIdentifier>{af8f2658-91ca-44c4-a341-44844c0141c8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resources\Sprite\PS">
+      <UniqueIdentifier>{0aaa328f-76d9-4183-ae84-10804903573d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resources\Object3d\hlsli">
+      <UniqueIdentifier>{edf6a26d-e1af-47f2-bb78-1d4000bf0a4d}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>
