@@ -96,7 +96,7 @@ Vector3 Lerp(const Vector3& start, const Vector3& end, float ratio) {
 // floatを線形補間する
 float Lerp(float start, float end, float ratio) { return start + (end - start) * ratio; }
 // 平行移動行列を作る
-Matrix4x4 MakeTranslateMatrix(Vector3 translate) {
+Matrix4x4 MakeTranslateMatrix(const Vector3& translate) {
 	Matrix4x4 result{};
 	result.m[0][0] = 1.0f;
 	result.m[1][1] = 1.0f;
@@ -125,7 +125,7 @@ Matrix4x4 Function::MakeTranslateMatrix(float x, float y, float z) {
 }
 
 // 拡大縮小行列を作る
-Matrix4x4 MakeScaleMatrix(Vector3 scale) {
+Matrix4x4 MakeScaleMatrix(const Vector3& scale) {
 	Matrix4x4 result{};
 	result.m[0][0] = scale.x;
 	result.m[1][1] = scale.y;
@@ -237,10 +237,10 @@ Vector3 Cross(const Vector3& v1, const Vector3& v2) {
 }
 
 // SRT行列を作る（オイラー角）
-Matrix4x4 MakeAffineMatrix(Vector3 scale, Vector3 rotate, Vector3 translate) { return MakeAffineMatrix(scale, rotate, translate, {0.0f, 0.0f}); }
+Matrix4x4 MakeAffineMatrix(const Vector3& scale, const Vector3& rotate, const Vector3& translate) { return MakeAffineMatrix(scale, rotate, translate, {0.0f, 0.0f}); }
 
 // SRT行列を作る（オイラー角・アンカー指定）
-Matrix4x4 MakeAffineMatrix(Vector3 scale, Vector3 rotate, Vector3 translate, Vector2 anchor) {
+Matrix4x4 MakeAffineMatrix(const Vector3& scale, const Vector3& rotate, const Vector3& translate, const Vector2& anchor) {
 	Matrix4x4 result{};
 
 	Matrix4x4 rotateX = MakeRotateXMatrix(rotate.x);
@@ -258,7 +258,7 @@ Matrix4x4 MakeAffineMatrix(Vector3 scale, Vector3 rotate, Vector3 translate, Vec
 }
 
 // SRT行列を作る（クォータニオン）
-Matrix4x4 MakeAffineMatrix(Vector3 scale, Vector4 rotate, Vector3 translate) {
+Matrix4x4 MakeAffineMatrix(const Vector3& scale, const Vector4& rotate, const Vector3& translate) {
 	Matrix4x4 scaleMatrix = MakeScaleMatrix(scale);
 	Matrix4x4 rotateMatrix = MakeRotateMatrix(rotate);
 	Matrix4x4 scaleRotateMatrix = Multiply(scaleMatrix, rotateMatrix);

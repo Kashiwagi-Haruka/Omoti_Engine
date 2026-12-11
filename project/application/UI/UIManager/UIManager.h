@@ -65,7 +65,7 @@ public:
 	// プレイヤーHP最大値を設定する。
 	void SetPlayerHPMax(int HPMax);
 	// プレイヤーパラメータを設定する。
-	void SetPlayerParameters(Parameters parameters);
+	void SetPlayerParameters(const Parameters& parameters);
 	// 現在のダッシュゲージを設定する。
 	void SetPlayerDashGauge(float dashGauge, float dashGaugeMax, bool isDashUIView);
 	// 必殺技のクールタイムを受け取る

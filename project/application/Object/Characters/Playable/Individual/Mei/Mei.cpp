@@ -35,7 +35,7 @@ void Mei::Initialize() {
 	mei_->SetOutlineColor({99.0f / 255.0f, 48.0f / 255.0f, 48.0f / 255.0f, 1.0f});
 }
 
-void Mei::SetAnimation(std::string name) { desiredAnimationName_ = std::move(name); }
+void Mei::SetAnimation(const std::string& name) { desiredAnimationName_ = std::move(name); }
 
 void Mei::SetCamera(Camera* camera) { camera_ = camera; }
 

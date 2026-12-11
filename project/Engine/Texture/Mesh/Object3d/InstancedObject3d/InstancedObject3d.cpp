@@ -241,19 +241,19 @@ void InstancedObject3d::SetModel(const std::string& filePath) {
 	model_ = ModelManager::GetInstance()->FindModel(filePath);
 }
 void InstancedObject3d::SetCamera(Camera* camera) { camera_ = camera; }
-void InstancedObject3d::SetScale(Vector3 scale) {
+void InstancedObject3d::SetScale(const Vector3& scale) {
 	transform_.scale = scale;
 	isUseSetWorld = false;
 }
-void InstancedObject3d::SetRotate(Vector3 rotate) {
+void InstancedObject3d::SetRotate(const Vector3& rotate) {
 	transform_.rotate = rotate;
 	isUseSetWorld = false;
 }
-void InstancedObject3d::SetTranslate(Vector3 translate) {
+void InstancedObject3d::SetTranslate(const Vector3& translate) {
 	transform_.translate = translate;
 	isUseSetWorld = false;
 }
-void InstancedObject3d::SetColor(Vector4 color) {
+void InstancedObject3d::SetColor(const Vector4& color) {
 	if (materialData_) {
 		materialData_->color = color;
 	}
@@ -288,14 +288,14 @@ void InstancedObject3d::SetUvTransform(const Matrix4x4& uvTransform) {
 		materialData_->uvTransform = uvTransform;
 	}
 }
-void InstancedObject3d::SetUvTransform(Vector3 scale, Vector3 rotate, Vector3 translate, Vector2 anchor) {
+void InstancedObject3d::SetUvTransform(const Vector3& scale, const Vector3& rotate, const Vector3& translate, const Vector2& anchor) {
 	uvScale_ = scale;
 	uvRotate_ = rotate;
 	uvTranslate_ = translate;
 	uvAnchor_ = anchor;
 	SetUvTransform(Function::MakeAffineMatrix(uvScale_, uvRotate_, uvTranslate_, uvAnchor_));
 }
-void InstancedObject3d::SetUvAnchor(Vector2 anchor) {
+void InstancedObject3d::SetUvAnchor(const Vector2& anchor) {
 	uvAnchor_ = anchor;
 	SetUvTransform(Function::MakeAffineMatrix(uvScale_, uvRotate_, uvTranslate_, uvAnchor_));
 }

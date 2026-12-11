@@ -104,15 +104,15 @@ public:
 	// 使用するカメラを設定
 	void SetCamera(Camera* camera);
 	// 平行移動を設定
-	void SetTranslate(Vector3 translate);
+	void SetTranslate(const Vector3& translate);
 	// 回転を設定
-	void SetRotate(Vector3 rotate);
+	void SetRotate(const Vector3& rotate);
 	// 拡大縮小を設定
-	void SetScale(Vector3 scale);
+	void SetScale(const Vector3& scale);
 	// Transform をまとめて設定
-	void SetTransform(Transform transform);
+	void SetTransform(const Transform& transform);
 	// 外部で計算したワールド行列を直接設定
-	void SetWorldMatrix(Matrix4x4 matrix);
+	void SetWorldMatrix(const Matrix4x4& matrix);
 	// Line 用の始点・終点を設定
 	void SetLinePositions(const Vector3& start, const Vector3& end);
 	// Ring 用の内径・外径を X/Y ごとに設定
@@ -120,16 +120,16 @@ public:
 	// メッシュデータを外部から差し替え
 	void SetMeshData(const std::vector<VertexData>& vertices, const std::vector<uint32_t>& indices);
 	// ベースカラーを設定
-	void SetColor(Vector4 color);
+	void SetColor(const Vector4& color);
 	// ライティング有効/無効
 	void SetEnableLighting(bool enable);
 	// UV 変換行列を設定
 	void SetUvTransform(const Matrix4x4& uvTransform);
-	void SetUvTransform(Vector3 scale, Vector3 rotate, Vector3 translate, Vector2 anchor = {0.0f, 0.0f});
-	void SetUvScale(Vector3 scale);
-	void SetUvRotate(Vector3 rotate);
-	void SetUvTranslate(Vector3 translate);
-	void SetUvAnchor(Vector2 anchor);
+	void SetUvTransform(const Vector3& scale, const Vector3& rotate, const Vector3& translate, const Vector2& anchor = {0.0f, 0.0f});
+	void SetUvScale(const Vector3& scale);
+	void SetUvRotate(const Vector3& rotate);
+	void SetUvTranslate(const Vector3& translate);
+	void SetUvAnchor(const Vector2& anchor);
 	// スペキュラの鋭さを設定
 	void SetShininess(float shininess);
 	// 環境マップ反射係数を設定

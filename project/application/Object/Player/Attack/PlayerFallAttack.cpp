@@ -6,7 +6,7 @@ void PlayerFallAttack::Initialize(){
 	fallingEffectObject_->SetModel("FallingEffect");
 }
 
-void PlayerFallAttack::Update(Camera* camera,Transform playerT){
+void PlayerFallAttack::Update(Camera* camera,const Transform& playerT){
 	fallingEffectTransform_.scale = playerT.scale;
 	fallingEffectTransform_.translate = playerT.translate;
 	fallingEffectTransform_.translate.y -= 1.0f;

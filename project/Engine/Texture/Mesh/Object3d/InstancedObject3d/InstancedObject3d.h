@@ -76,26 +76,26 @@ public:
 
 	void SetCamera(Camera* camera);
 
-	void SetTranslate(Vector3 translate);
-	void SetRotate(Vector3 Rotate);
-	void SetScale(Vector3 Scale);
-	void SetTransform(Transform transform) {
+	void SetTranslate(const Vector3& translate);
+	void SetRotate(const Vector3& Rotate);
+	void SetScale(const Vector3& Scale);
+	void SetTransform(const Transform& transform) {
 		transform_ = transform;
 		isUseSetWorld = false;
 	}
-	void SetWorldMatrix(Matrix4x4 matrix) {
+	void SetWorldMatrix(const Matrix4x4& matrix) {
 		worldMatrix = matrix;
 		isUseSetWorld = true;
 	}
-	void SetColor(Vector4 color);
+	void SetColor(const Vector4& color);
 	void SetEnableLighting(bool enable);
 	void SetGrayscaleEnabled(bool enable);
 	void SetSepiaEnabled(bool enable);
 	void SetDistortionStrength(float strength);
 	void SetDistortionFalloff(float falloff);
 	void SetUvTransform(const Matrix4x4& uvTransform);
-	void SetUvTransform(Vector3 scale, Vector3 rotate, Vector3 translate, Vector2 anchor = {0.0f, 0.0f});
-	void SetUvAnchor(Vector2 anchor);
+	void SetUvTransform(const Vector3& scale, const Vector3& rotate, const Vector3& translate,const Vector2& anchor = {0.0f, 0.0f});
+	void SetUvAnchor(const Vector2& anchor);
 	void SetShininess(float shininess);
 	void SetEnvironmentCoefficient(float coefficient);
 	Vector4 GetColor() const;
@@ -114,9 +114,9 @@ public:
 	}
 	void SetSkinCluster(SkinCluster* skinCluster) { skinCluster_ = skinCluster; }
 	void ResetAnimationTime(float time = 0.0f) { animationTime_ = time; }
-	Vector3 GetTranslate() { return transform_.translate; }
-	Vector3 GetRotate() { return transform_.rotate; }
-	Vector3 GetScale() { return transform_.scale; }
+	Vector3 GetTranslate()const { return transform_.translate; }
+	Vector3 GetRotate() const { return transform_.rotate; }
+	Vector3 GetScale() const { return transform_.scale; }
 	Transform GetTransform() const { return transform_; }
 	const Matrix4x4& GetWorldMatrix() const { return worldMatrix; }
 	void SetSpawnOrigin(const Vector3& origin) { spawnOrigin_ = origin; }

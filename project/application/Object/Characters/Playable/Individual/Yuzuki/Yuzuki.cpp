@@ -34,7 +34,7 @@ void Yuzuki::Initialize() {
 	yuzuki_->SetOutlineColor({99.0f / 255.0f, 48.0f / 255.0f, 48.0f / 255.0f, 1.0f});
 }
 
-void Yuzuki::SetAnimation(std::string name) { desiredAnimationName_ = std::move(name); }
+void Yuzuki::SetAnimation(const std::string& name) { desiredAnimationName_ = std::move(name); }
 
 void Yuzuki::SetCamera(Camera* camera) { camera_ = camera; }
 
