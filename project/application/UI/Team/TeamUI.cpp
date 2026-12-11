@@ -76,15 +76,7 @@ void TeamUI::Initialize(const Team& team) {
 		const int characterIndex = team.GetMemberCharacterIndex(i);
 		displayedCharacterIndices_[i] = characterIndex;
 		if (!team.GetHasMember(i) || characterIndex < 0) {
-			characterNameTexts_[i].SetString(U"");
-			characterNameTexts_[i].UpdateLayout(false);
-			iconSprites_[i].reset();
-			hpBarSprites_[i].reset();
-			hpBarBackgroundSprites_[i].reset();
-			padSprites_[i].reset();
-			keyboardSprites_[i].reset();
-			specialGaugeFlameSprites_[i].reset();
-			specialGaugeSprites_[i].reset();
+			ClearSlotDisplay(i);
 			continue;
 		}
 
@@ -165,18 +157,10 @@ void TeamUI::Update(const Team& team) {
 	for (int i = 0; i < kMaxMembersCount; ++i) {
 		const int characterIndex = team.GetMemberCharacterIndex(i);
 		if (!team.GetHasMember(i) || characterIndex < 0) {
-			characterNameTexts_[i].SetString(U"");
-			characterNameTexts_[i].UpdateLayout(false);
-			iconSprites_[i].reset();
-			hpBarSprites_[i].reset();
-			hpBarBackgroundSprites_[i].reset();
-			padSprites_[i].reset();
-			keyboardSprites_[i].reset();
-			specialGaugeFlameSprites_[i].reset();
-			specialGaugeSprites_[i].reset();
-			displayedCharacterIndices_[i] = -1;
+			ClearSlotDisplay(i);
 			continue;
 		}
+
 
 		if (!iconSprites_[i]) {
 			iconSprites_[i] = std::make_unique<Sprite>();
@@ -340,4 +324,17 @@ void TeamUI::UpdateInputDisplayMode() {
 	if (isKeyboardInput) {
 		inputDisplayMode_ = InputDisplayMode::Keyboard;
 	}
+}
+
+void TeamUI::ClearSlotDisplay(int index){
+	characterNameTexts_[index].SetString(U"");
+	characterNameTexts_[index].UpdateLayout(false);
+	iconSprites_[index].reset();
+	hpBarSprites_[index].reset();
+	hpBarBackgroundSprites_[index].reset();
+	padSprites_[index].reset();
+	keyboardSprites_[index].reset();
+	specialGaugeFlameSprites_[index].reset();
+	specialGaugeSprites_[index].reset();
+	displayedCharacterIndices_[index] = -1;
 }
