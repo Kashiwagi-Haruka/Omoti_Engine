@@ -1,6 +1,7 @@
 #pragma once
 #include "Object/Characters/Base/Attribute.h"
 #include "SizukuSpecialAttributeBase.h"
+#include <array>
 #include <memory>
 class Camera;
 class SizukuSpecial {
@@ -13,6 +14,21 @@ class SizukuSpecial {
 	Transform sizukuTransform_{};
 	Camera* camera_ = nullptr;
 	SizukuSpecialContext Context() const { return {sizukuTransform_, camera_, sizukuHeight_, elapsedTime_}; }
+
+	struct flowerDamageInfo {
+		Attribute attribute;
+		float startElapsedTime;
+		float endElapsedTime;
+	};
+
+	std::array<flowerDamageInfo, 6> flowerDamageInfos_ = {
+	    {{Attribute::Fire, 1.0f, 1.35f},
+	     {Attribute::Ice, 3.0f, 5.0f},
+	     {Attribute::Wind, .6f, 4.0f},
+	     {Attribute::Thunder, .5f, 2.1f},
+	     {Attribute::Imaginary, 1.5f, 1.9f},
+	     {Attribute::Quantum, .9f, 1.4f}}
+    };
 
 public:
 	SizukuSpecial();

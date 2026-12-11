@@ -81,20 +81,14 @@ void SizukuSpecial::End() {
 bool SizukuSpecial::IsFlowerDamaging() const {
 	if (!isStarted_)
 		return false;
-	switch (attribute_) {
-	case Attribute::Fire:
-		return elapsedTime_ >= 1 && elapsedTime_ < 1.35f;
-	case Attribute::Wind:
-		return elapsedTime_ >= .6f && elapsedTime_ < 4;
-	case Attribute::Thunder:
-		return elapsedTime_ >= .5f && elapsedTime_ < 2.1f;
-	case Attribute::Imaginary:
-		return elapsedTime_ >= 1.5f && elapsedTime_ < 1.9f;
-	case Attribute::Quantum:
-		return elapsedTime_ >= .9f && elapsedTime_ < 1.4f;
-	default:
-		return elapsedTime_ >= 3 && elapsedTime_ < 5;
+
+	auto it = std::find_if(flowerDamageInfos_.begin(), flowerDamageInfos_.end(), [this](const flowerDamageInfo& info) { return info.attribute == attribute_; });
+	if (it == flowerDamageInfos_.end()) {
+		return elapsedTime_ >= 3.0f && elapsedTime_ < 5.0f;
 	}
+	return it != flowerDamageInfos_.end() && elapsedTime_ >= it->startElapsedTime && elapsedTime_ < it->endElapsedTime;
+
+
 }
 bool SizukuSpecial::IsRainDamaging() const { return isStarted_ && (attribute_ == Attribute::Ice || attribute_ == Attribute::None) && elapsedTime_ >= 5; }
 void SizukuSpecial::Draw(Camera* camera) {
