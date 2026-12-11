@@ -122,14 +122,8 @@ bool CollisionManager::HandleGameSceneCollisions(
 					normalAttackHits.push_back({enemy.get(), enemy->GetPosition()});
 				}
 
-				bool isCritical = false;
-				const int damage = DamageMath::CalculatePlayerToEnemyDamage(
-				    player.GetCurrentBaseParameter(), player.GetCurrentCombatParameter(), enemy->GetBaseParameter(), enemy->GetParameter(), playerAttackAttribute, &isCritical);
-				ApplyEnemyHit(*enemy, enemyManager, player, playerAttackAttribute, damage, isCritical);
+				HitSpecialBall(player, enemy, enemyManager, specialGaugeBallManager, playerAttackAttribute);
 
-				if (specialGaugeBallManager) {
-					specialGaugeBallManager->SpawnDrops(enemy->GetPosition(), 1);
-				}
 				if (swordComboStep == 4) {
 					enemy->ApplyFinalComboBackStep();
 				}
@@ -145,14 +139,7 @@ bool CollisionManager::HandleGameSceneCollisions(
 
 			if (hitSkill && enemy->GetLastSkillDamageId() != skillDamageId) {
 				didPlayerAttackHitEnemy = true;
-				bool isCritical = false;
-				const int damage = DamageMath::CalculatePlayerToEnemyDamage(
-				    player.GetCurrentBaseParameter(), player.GetCurrentCombatParameter(), enemy->GetBaseParameter(), enemy->GetParameter(), playerAttackAttribute, &isCritical);
-				ApplyEnemyHit(*enemy, enemyManager, player, playerAttackAttribute, damage, isCritical);
-
-				if (specialGaugeBallManager) {
-					specialGaugeBallManager->SpawnDrops(enemy->GetPosition(), 1);
-				}
+				HitSpecialBall(player, enemy, enemyManager, specialGaugeBallManager, playerAttackAttribute);
 				enemy->SetLastSkillDamageId(skillDamageId);
 				tryEnemyFlinch(enemy.get());
 			}
@@ -165,14 +152,7 @@ bool CollisionManager::HandleGameSceneCollisions(
 			if (RigidBody::isCollision(specialAabb, enemyAabb) && enemy->GetLastSkillDamageId() != specialDamageId) {
 				if (enemy->CanTakeDamage()) {
 					didPlayerAttackHitEnemy = true;
-					bool isCritical = false;
-					const int damage = DamageMath::CalculatePlayerToEnemyDamage(
-					    player.GetCurrentBaseParameter(), player.GetCurrentCombatParameter(), enemy->GetBaseParameter(), enemy->GetParameter(), playerAttackAttribute, &isCritical);
-					ApplyEnemyHit(*enemy, enemyManager, player, playerAttackAttribute, damage, isCritical);
-
-					if (specialGaugeBallManager) {
-						specialGaugeBallManager->SpawnDrops(enemy->GetPosition(), 1);
-					}
+					HitSpecialBall(player, enemy, enemyManager, specialGaugeBallManager, playerAttackAttribute);
 					enemy->SetLastSkillDamageId(specialDamageId);
 					enemy->TriggerDamageInvincibility();
 					tryEnemyFlinch(enemy.get());
@@ -190,14 +170,7 @@ bool CollisionManager::HandleGameSceneCollisions(
 					}
 
 					didPlayerAttackHitEnemy = true;
-					bool isCritical = false;
-					const int damage = DamageMath::CalculatePlayerToEnemyDamage(
-					    player.GetCurrentBaseParameter(), player.GetCurrentCombatParameter(), enemy->GetBaseParameter(), enemy->GetParameter(), playerAttackAttribute, &isCritical);
-					ApplyEnemyHit(*enemy, enemyManager, player, playerAttackAttribute, damage, isCritical);
-
-					if (specialGaugeBallManager) {
-						specialGaugeBallManager->SpawnDrops(enemy->GetPosition(), 1);
-					}
+					HitSpecialBall(player,enemy,enemyManager,specialGaugeBallManager,playerAttackAttribute);
 					enemy->SetLastSkillDamageId(rainDamageId);
 					enemy->TriggerDamageInvincibility();
 					tryEnemyFlinch(enemy.get());
@@ -346,4 +319,14 @@ bool CollisionManager::HandleGameSceneCollisions(
 		*outNormalAttackHitEnemy = selectedHit ? selectedHit->enemy : nullptr;
 	}
 	return didNormalAttackHitEnemy;
+}
+void CollisionManager::HitSpecialBall(Player& player,std::unique_ptr<BaseEnemy>&enemy,EnemyManager& enemyManager,SpecialGaugeBallManager*specialGaugeBallManager,Attribute playerAttackAttribute){
+	bool isCritical = false;
+	const int damage = DamageMath::CalculatePlayerToEnemyDamage(
+	    player.GetCurrentBaseParameter(), player.GetCurrentCombatParameter(), enemy->GetBaseParameter(), enemy->GetParameter(), playerAttackAttribute, &isCritical);
+	ApplyEnemyHit(*enemy, enemyManager, player, playerAttackAttribute, damage, isCritical);
+
+	if (specialGaugeBallManager) {
+		specialGaugeBallManager->SpawnDrops(enemy->GetPosition(), 1);
+	}
 }
