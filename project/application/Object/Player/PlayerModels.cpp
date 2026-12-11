@@ -3,6 +3,7 @@
 #include "GameBase.h"
 #include "Model/ModelManager.h"
 #include "Object3d/Object3dCommon.h"
+#include <algorithm>
 #include "imgui.h"
 #include <cmath>
 #include <numbers>

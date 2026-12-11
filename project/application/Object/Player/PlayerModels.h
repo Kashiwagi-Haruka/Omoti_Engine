@@ -5,7 +5,7 @@
 #include "Object/Characters/Playable/PlayableManager.h"
 #include "Object/Characters/Playable/PlayableAnimationDefinition.h"
 #include "Transform.h"
-#include <array>
+#include <vector>
 #include <optional>
 #include <string>
 class PlayerModels {
