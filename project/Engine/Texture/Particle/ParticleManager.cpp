@@ -313,10 +313,10 @@ void ParticleManager::Emit(
 	dxCommon_->GetCommandList()->SetPipelineState(emitComputePipelineState_.Get());
 	dxCommon_->GetCommandList()->SetComputeRootSignature(computeRootSignature_.Get());
 	dxCommon_->GetCommandList()->SetComputeRootDescriptorTable(0, srvManager_->GetGPUDescriptorHandle(particleUavIndex_));
-	dxCommon_->GetCommandList()->SetComputeRootConstantBufferView(1, emitterResource_->GetGPUVirtualAddress());
-	dxCommon_->GetCommandList()->SetComputeRootConstantBufferView(2, perFrameResource_->GetGPUVirtualAddress());
-	dxCommon_->GetCommandList()->Dispatch(kParticleDispatchCount, 1, 1);
+	dxCommon_->GetCommandList()->SetComputeRoot32BitConstants(1, sizeof(EmitterSphere) / sizeof(uint32_t), emitterData_, 0);
 
+	dxCommon_->GetCommandList()->SetComputeRoot32BitConstants(2, sizeof(PerFrame) / sizeof(uint32_t), perFrameData_, 0);
+	dxCommon_->GetCommandList()->Dispatch(kParticleDispatchCount, 1, 1);
 	D3D12_RESOURCE_BARRIER uavBarriers[3]{};
 	uavBarriers[0].Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
 	uavBarriers[0].UAV.pResource = particleResource_.Get();
@@ -456,12 +456,23 @@ void ParticleManager::CreateComputePipeline() {
 	rootParameters[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
 	rootParameters[0].DescriptorTable.NumDescriptorRanges = 1;
 	rootParameters[0].DescriptorTable.pDescriptorRanges = uavRanges;
-	rootParameters[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+	// EmitterSphere
+	rootParameters[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
+
 	rootParameters[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-	rootParameters[1].Descriptor.ShaderRegister = 0;
-	rootParameters[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+
+	rootParameters[1].Constants.ShaderRegister = 0;
+	rootParameters[1].Constants.RegisterSpace = 0;
+	rootParameters[1].Constants.Num32BitValues = sizeof(EmitterSphere) / sizeof(uint32_t);
+
+	// PerFrame
+	rootParameters[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
+
 	rootParameters[2].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-	rootParameters[2].Descriptor.ShaderRegister = 1;
+
+	rootParameters[2].Constants.ShaderRegister = 1;
+	rootParameters[2].Constants.RegisterSpace = 0;
+	rootParameters[2].Constants.Num32BitValues = sizeof(PerFrame) / sizeof(uint32_t);
 
 	D3D12_ROOT_SIGNATURE_DESC rootSignatureDesc{};
 	rootSignatureDesc.NumParameters = _countof(rootParameters);
@@ -541,8 +552,9 @@ void ParticleManager::UpdateParticlesByCompute() {
 	dxCommon_->GetCommandList()->SetPipelineState(updateComputePipelineState_.Get());
 	dxCommon_->GetCommandList()->SetComputeRootSignature(computeRootSignature_.Get());
 	dxCommon_->GetCommandList()->SetComputeRootDescriptorTable(0, srvManager_->GetGPUDescriptorHandle(particleUavIndex_));
-	dxCommon_->GetCommandList()->SetComputeRootConstantBufferView(1, updateEmitterResource_->GetGPUVirtualAddress());
-	dxCommon_->GetCommandList()->SetComputeRootConstantBufferView(2, updatePerFrameResource_->GetGPUVirtualAddress());
+	dxCommon_->GetCommandList()->SetComputeRoot32BitConstants(1, sizeof(EmitterSphere) / sizeof(uint32_t), updateEmitterData_, 0);
+
+	dxCommon_->GetCommandList()->SetComputeRoot32BitConstants(2, sizeof(PerFrame) / sizeof(uint32_t), updatePerFrameData_, 0);
 	dxCommon_->GetCommandList()->Dispatch(kParticleDispatchCount, 1, 1);
 
 	D3D12_RESOURCE_BARRIER uavBarriers[3]{};
@@ -606,8 +618,9 @@ void ParticleManager::InitializeParticlesByCompute() {
 	dxCommon_->GetCommandList()->SetPipelineState(emitComputePipelineState_.Get());
 	dxCommon_->GetCommandList()->SetComputeRootSignature(computeRootSignature_.Get());
 	dxCommon_->GetCommandList()->SetComputeRootDescriptorTable(0, srvManager_->GetGPUDescriptorHandle(particleUavIndex_));
-	dxCommon_->GetCommandList()->SetComputeRootConstantBufferView(1, initEmitterResource_->GetGPUVirtualAddress());
-	dxCommon_->GetCommandList()->SetComputeRootConstantBufferView(2, initPerFrameResource_->GetGPUVirtualAddress());
+	dxCommon_->GetCommandList()->SetComputeRoot32BitConstants(1, sizeof(EmitterSphere) / sizeof(uint32_t), initEmitterData_, 0);
+
+	dxCommon_->GetCommandList()->SetComputeRoot32BitConstants(2, sizeof(PerFrame) / sizeof(uint32_t), initPerFrameData_, 0);
 	dxCommon_->GetCommandList()->Dispatch(kParticleDispatchCount, 1, 1);
 
 	D3D12_RESOURCE_BARRIER uavBarriers[3]{};
