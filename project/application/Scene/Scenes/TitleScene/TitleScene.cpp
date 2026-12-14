@@ -65,7 +65,7 @@ void TitleScene::Initialize() {
 	pressSpaceSprite = std::make_unique<Sprite>();
 	pressSpaceSprite->Initialize(pressSpaceHandle);
 	pressSpaceSprite->SetAnchorPoint({0.5f, 0.5f});
-	pressSpaceSprite->SetTextureRange({0, 0}, {768, 768});
+	pressSpaceSprite->SetTextureRange({0, 0}, {887, 768});
 	pressSpaceSprite->SetScale(pressSpaceSize);
 	pressSpaceSprite->SetPosition(pressSpacePos);
 	pressSpaceSprite->Update();
