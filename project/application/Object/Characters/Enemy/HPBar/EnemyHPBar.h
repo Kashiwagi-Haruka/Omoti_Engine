@@ -2,6 +2,7 @@
 #include "Primitive/Primitive.h"
 #include "Vector3.h"
 #include <memory>
+#include <string>
 class Camera;
 class EnemyHPBar {
 
@@ -17,7 +18,7 @@ class EnemyHPBar {
 	void ApplyBillboardTransform();
 
 public:
-	void Initialize();
+	void Initialize(const std::string& texturePath = "Resources/2d/HPBar/Enemy/HP.png");
 	void Update();
 	void Draw();
 	void SetHP(int HP);
