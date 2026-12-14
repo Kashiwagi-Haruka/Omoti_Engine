@@ -25,7 +25,11 @@ public:
 
 	
 	std::vector<Text> menuTexts_;	
+	std::vector<Text> cameraMenuTexts_;
 	std::unique_ptr<Sprite> window_;
+
+	Vector2 menuOffset_ = {32.0f,70.0f};
+	
 
 public:
 

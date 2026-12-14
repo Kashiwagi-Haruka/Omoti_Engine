@@ -6,10 +6,12 @@
 #include <array>
 namespace{
 static const int kMenuCount = 4;
+static const int kCameraMenuCount = 5;
 constexpr std::array<Option::Menu, kMenuCount> menuActions = {Option::Menu::kCAMERA, Option::Menu::kSOUND, Option::Menu::kVIEW, Option::Menu::kBACK};
 
 std::u32string menuStrings[kMenuCount] = {
     U"カメラ", U"サウンド", U"表示",U"戻る"};
+std::u32string cameraMenuStrings[kCameraMenuCount] = {U"縦感度", U"横感度", U"上下反転", U"左右反転", U"戻る"};
 }
 
 Option::Option() { window_ = std::make_unique<Sprite>(); }
@@ -18,13 +20,13 @@ Option::~Option() {}
 void Option::Initialize() {
 	menuTexts_.clear();
 	uint32_t fontHandle = FreeTypeManager::CreateFace("Resources/Font/JF-Dot-jiskan24-2000.ttf", 0);
-	FreeTypeManager::SetPixelSizes(fontHandle, 48, 48);
+	FreeTypeManager::SetPixelSizes(fontHandle, 42, 42);
 	for (int i = 0; i < kMenuCount; ++i) {
 		Text text;
 		text.Initialize(fontHandle);
 		text.SetSize({300.0f, 100.0f});
 		text.SetString(menuStrings[i]);
-		text.SetPosition({640.0f, 100.0f + i * 100.0f});
+		text.SetPosition({400.0f+i*menuOffset_.x, 270.0f + i * menuOffset_.y});
 		text.SetAlign(TextAlign::Center);
 		text.SetColor({0.0f, 0.0f, 0.0f, 1.0f});
 		text.UpdateLayout(false);
