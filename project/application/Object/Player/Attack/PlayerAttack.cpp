@@ -207,7 +207,7 @@ void PlayerAttack::Update() {
 	if (command->GetSKILL_ATTACK() && !isSkillAttack && IsSkillAttackReady()) {
 		ResetNormalAttackState();
 		isSkillAttack = true;
-		skillAttackCooldowns_[characterName_] = kSkillAttackCooldownDuration_;
+		skillAttackCooldowns_[characterName_] = kSkillAttackCooldownDuration_ * skillCooldownMultiplier_;
 		attackState_ = AttackState::kSkillAttack;
 		skill_->SetAttribute(models_->GetCurrentAttribute());
 		skill_->StartAttack(playerTransform_);

@@ -8,6 +8,7 @@
 #include "SizukuSkillQuantum.h"
 #include "SizukuSkillThunder.h"
 #include "SizukuSkillWind.h"
+#include "ParticleManager.h"
 #include <cmath>
 #include <numbers>
 SizukuSkill::SizukuSkill() {
@@ -93,7 +94,10 @@ void SizukuSkill::Initialize() {
         .rotate{0,    0,    0   },
         .translate{0,    0,    0   }
     };
-	skillEmitter_ = std::make_unique<ParticleEmitter>("skill");
+	// 通常属性
+	normalEmitter_ = std::make_unique<ParticleEmitter>("skill");
+	skillEmitter_ = normalEmitter_.get();
+
 	skillEmitter_->SetTransform(particle_);
 	skillEmitter_->SetFrequency(1.0f);
 	skillEmitter_->SetCount(10);
@@ -101,6 +105,22 @@ void SizukuSkill::Initialize() {
 	skillEmitter_->SetAreaMin(Vector3{-transform_.scale.x, 0, -transform_.scale.z});
 	skillEmitter_->SetAreaMax(Vector3{transform_.scale.x, 1.0f, transform_.scale.z});
 	skillEmitter_->SetLife(1.0f);
+
+	// 虚数属性
+	ParticleManager::GetInstance()->CreateParticleGroupIfMissing("imaginarySkill", "Resources/2d/Effect/ImaginaryIceEffect.png");
+
+	imaginaryEmitter_ = std::make_unique<ParticleEmitter>("imaginarySkill");
+	imaginaryEmitter_->SetTransform(particle_);
+	imaginaryEmitter_->SetFrequency(0.15f);
+	imaginaryEmitter_->SetCount(2);
+	imaginaryEmitter_->SetAcceleration(Vector3{0, 0.01f, 0});
+	imaginaryEmitter_->SetAreaMin(Vector3{-transform_.scale.x, 0, -transform_.scale.z});
+	imaginaryEmitter_->SetAreaMax(Vector3{transform_.scale.x, 1.0f, transform_.scale.z});
+	imaginaryEmitter_->SetLife(1.5f);
+
+	// 画像本来の色を維持
+	imaginaryEmitter_->SetBeforeColor({1.0f, 1.0f, 1.0f, 1.0f});
+	imaginaryEmitter_->SetAfterColor({1.0f, 1.0f, 1.0f, 0.0f});
 	iceFlowers_ = std::make_unique<std::vector<Object3d>>();
 	iceFlowers_->clear();
 	iceFlowerTransforms_.clear();
@@ -278,8 +298,20 @@ void SizukuSkill::StartAttributeSkill(const Transform& playerTransform, const Ve
 
 	skillUpObject_->SetColor(primaryColor);
 	skillUnderObject_->SetColor(secondaryColor);
-	skillEmitter_->SetBeforeColor(primaryColor);
-	skillEmitter_->SetAfterColor({secondaryColor.x, secondaryColor.y, secondaryColor.z, 0.0f});
+	skillUpObject_->SetColor(primaryColor);
+	skillUnderObject_->SetColor(secondaryColor);
+
+	if (attribute_ == Attribute::Imaginary) {
+
+		skillEmitter_ = imaginaryEmitter_.get();
+
+	} else {
+
+		skillEmitter_ = normalEmitter_.get();
+
+		skillEmitter_->SetBeforeColor(primaryColor);
+		skillEmitter_->SetAfterColor({secondaryColor.x, secondaryColor.y, secondaryColor.z, 0.0f});
+	}
 
 	damageTransform2_.translate.y = -5.0f;
 	isSkillEnd = false;

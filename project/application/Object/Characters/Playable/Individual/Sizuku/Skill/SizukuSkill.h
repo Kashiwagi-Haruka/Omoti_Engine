@@ -24,7 +24,11 @@ private:
 	std::unique_ptr<Object3d> debugDamageBox2_;
 	std::unique_ptr<Object3d> skillUpObject_;
 	std::unique_ptr<Object3d> skillUnderObject_;
-	std::unique_ptr<ParticleEmitter> skillEmitter_;
+	std::unique_ptr<ParticleEmitter> normalEmitter_;
+	std::unique_ptr<ParticleEmitter> imaginaryEmitter_;
+
+	// 現在使用するパーティクル
+	ParticleEmitter* skillEmitter_ = nullptr;
 	Transform particle_;
 	Transform transform_;
 	Transform damageTransform1_;
