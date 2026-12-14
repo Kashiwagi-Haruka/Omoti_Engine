@@ -34,8 +34,13 @@ const Vector4 kBlack{0.0f, 0.0f, 0.0f, 1.0f};
 const Vector4 kBackground{0.08f, 0.08f, 0.10f, 1.0f};
 const Vector4 kButton{0.25f, 0.25f, 0.30f, 1.0f};
 
-const Vector4 kSelectedTab{0.62f, 0.74f, 0.9f, 1.0f};
-const Vector4 kSelectedItem{0.86f, 0.92f, 1.0f, 1.0f};
+// 選択中：山吹色 #FFB11B
+const Vector4 kSelectedTab{1.0f, 177.0f / 255.0f, 27.0f / 255.0f, 1.0f};
+
+const Vector4 kSelectedItem{1.0f, 177.0f / 255.0f, 27.0f / 255.0f, 1.0f};
+
+// カーソルが上にある：濃い水色 #0099CC
+const Vector4 kHoverColor{0.0f, 153.0f / 255.0f, 204.0f / 255.0f, 1.0f};
 } // namespace
 
 void HelpDisplay::Initialize() {
@@ -369,32 +374,74 @@ float HelpDisplay::GetMaxListScroll() const {
 float HelpDisplay::GetMaxDetailScroll() const { return std::max(0.0f, detailContentHeight_ - detailRect_.height); }
 
 void HelpDisplay::UpdateLayout() {
+
 	PlaceText(*backText_, backRect_.x + 12.0f, backRect_.y + kTextTopPadding, backRect_.width - 24.0f);
 
+	// カーソル座標
+	const Vector2 pointer = cursor_ ? cursor_->GetPosition() : Vector2{-10000.0f, -10000.0f};
+
+	// -----------------------------------------
+	// タブ
+	// -----------------------------------------
 	for (std::size_t i = 0; i < tabs_.size(); ++i) {
+
 		auto& tab = tabs_[i];
+
 		const Rect rect = GetTabRect(i);
 
 		PlaceSprite(*tab.background, rect);
 
-		tab.background->SetColor(i == selectedTab_ ? kSelectedTab : kWhite);
+		const bool isSelected = (i == selectedTab_);
+		const bool isHovered = rect.Contains(pointer);
 
+		Vector4 color = kWhite;
+
+		// 選択中は山吹色
+		if (isSelected) {
+			color = kSelectedTab;
+		}
+		// カーソルが上にある場合は濃い水色
+		else if (isHovered) {
+			color = kHoverColor;
+		}
+
+		tab.background->SetColor(color);
 		tab.background->Update();
 
 		PlaceText(*tab.titleText, rect.x + 8.0f, rect.y + kTextTopPadding, std::max(1.0f, rect.width - 16.0f));
 	}
 
+	// -----------------------------------------
+	// ヘルプ項目
+	// -----------------------------------------
 	if (selectedTab_ < tabs_.size()) {
+
 		auto& items = tabs_[selectedTab_].items;
 
 		for (std::size_t i = 0; i < items.size(); ++i) {
+
 			auto& item = items[i];
+
 			const Rect rect = GetItemRect(i);
 
 			PlaceSprite(*item.background, rect);
 
-			item.background->SetColor(hasSelection_ && i == selectedItem_ ? kSelectedItem : kWhite);
+			const bool isSelected = hasSelection_ && i == selectedItem_;
 
+			const bool isHovered = listRect_.Contains(pointer) && rect.Contains(pointer);
+
+			Vector4 color = kWhite;
+
+			// 選択中は山吹色
+			if (isSelected) {
+				color = kSelectedItem;
+			}
+			// カーソルが上にある場合は濃い水色
+			else if (isHovered) {
+				color = kHoverColor;
+			}
+
+			item.background->SetColor(color);
 			item.background->Update();
 
 			PlaceText(*item.titleText, rect.x + 12.0f, rect.y + kTextTopPadding, rect.width - 24.0f);

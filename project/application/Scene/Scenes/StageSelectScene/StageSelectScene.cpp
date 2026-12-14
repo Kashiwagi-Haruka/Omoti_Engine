@@ -4,7 +4,8 @@
 #include "Object3d/Object3dCommon.h"
 #include "SceneManager.h"
 #include "Sprite/SpriteCommon.h"
-
+#include "Light/CommonLight/PointCommonLight.h"
+#include <array>
 #include <cmath>
 
 StageSelectScene::StageSelectScene() {
@@ -16,7 +17,7 @@ StageSelectScene::StageSelectScene() {
 	field_ = std::make_unique<Field>();
 }
 
-void StageSelectScene::Finalize() {}
+void StageSelectScene::Finalize() { Object3dCommon::GetInstance()->SetPointLights(nullptr, 0); }
 
 void StageSelectScene::Initialize() {
 	ModelManager::GetInstance()->LoadModel("Resources/3d/Rasen/Select/gate", "gate");
@@ -30,9 +31,33 @@ void StageSelectScene::Initialize() {
 
 	player_->Initialize(cameraController_->GetCamera());
 
-	// 仮配置。プレイヤーの初期位置は {-5, 3.6, -5}。
-	tutorialStageGate_->SetPosition({-5.0f, 3.6f, 5.0f});
-	stage1Gate_->SetPosition({5.0f, 3.6f, 5.0f});
+// ゲートの座標
+	const Vector3 tutorialGatePosition = {-5.0f, 3.6f, 5.0f};
+	const Vector3 stage1GatePosition = {5.0f, 3.6f, 5.0f};
+
+	tutorialStageGate_->SetPosition(tutorialGatePosition);
+	stage1Gate_->SetPosition(stage1GatePosition);
+
+	// ゲート用のポイントライト
+	std::array<PointCommonLight, 2> gateLights{};
+
+	const std::array<Vector3, 2> gatePositions = {tutorialGatePosition, stage1GatePosition};
+
+	for (size_t i = 0; i < gateLights.size(); ++i) {
+		auto& light = gateLights[i];
+
+		// 紫色
+		light.color = {0.65f, 0.15f, 1.0f, 1.0f};
+
+		// ゲートの少し手前
+		light.position = {gatePositions[i].x, gatePositions[i].y, gatePositions[i].z - 0.5f};
+
+		light.intensity = 3.0f;
+		light.radius = 8.0f;
+		light.decay = 1.5f;
+	}
+
+	Object3dCommon::GetInstance()->SetPointLights(gateLights.data(), static_cast<uint32_t>(gateLights.size()));
 
 	tutorialStageGate_->SetCamera(cameraController_->GetCamera());
 	field_->Initialize(cameraController_->GetCamera());
