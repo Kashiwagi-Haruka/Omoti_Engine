@@ -25,8 +25,11 @@ void PlayerCamera::Update() {
 
 	const Vector2 mouseMove = Input::GetInstance()->GetMouseMove();
 	const Vector2 rightStick = Input::GetInstance()->GetJoyStickRXY();
-	float horizontal = GameSettings::horizontalSensitivity / 50.0f;
 
+	// ゲームの時間倍率を取得
+	const float timeScale = GameBase::GetInstance()->GetTimeScale();
+
+	float horizontal = GameSettings::horizontalSensitivity / 50.0f;
 	float vertical = GameSettings::verticalSensitivity / 50.0f;
 
 	if (GameSettings::invertHorizontal) {
@@ -37,9 +40,11 @@ void PlayerCamera::Update() {
 		vertical *= -1.0f;
 	}
 
-	orbitYaw_ += (mouseMove.x * mouseSensitivity_ + rightStick.x * stickSensitivity_) * horizontal;
+	// 横回転
+	orbitYaw_ += (mouseMove.x * mouseSensitivity_ + rightStick.x * stickSensitivity_) * horizontal * timeScale;
 
-	orbitPitch_ += (mouseMove.y * mouseSensitivity_ - rightStick.y * stickSensitivity_) * vertical;
+	// 縦回転
+	orbitPitch_ += (mouseMove.y * mouseSensitivity_ - rightStick.y * stickSensitivity_) * vertical * timeScale;
 	const float maxPitch = 1.2f;
 	const float minPitch = -1.2f;
 	if (orbitPitch_ > maxPitch) {

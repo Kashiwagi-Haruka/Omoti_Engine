@@ -98,12 +98,14 @@ void Player::SetCharacterType(const std::string& characterName) {
 Attribute Player::GetCurrentAttribute() const { return models_->GetCurrentAttribute(); }
 
 void Player::SetCurrentAttribute(Attribute attribute) {
-	if (models_ && IsSizuku()) {
-		models_->SetCurrentAttribute(attribute);
+	if (!models_ || !CanChangeAttribute()) {
+		return;
+	}
 
-		if (team_ && team_->GetActiveCharacterName() == currentCharacterName_) {
-			team_->SetActiveMemberAttribute(attribute);
-		}
+	models_->SetCurrentAttribute(attribute);
+
+	if (team_ && team_->GetActiveCharacterName() == currentCharacterName_) {
+		team_->SetActiveMemberAttribute(attribute);
 	}
 }
 
