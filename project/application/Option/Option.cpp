@@ -5,7 +5,7 @@
 #include <array>
 namespace{
 static const int kMenuCount = 4;
-constexpr std::array<Option::State, kMenuCount> stateActions = {Option::State::kMain, Option::State::kCamera, Option::State::kSound, Option::State::kView};
+constexpr std::array<Option::Menu, kMenuCount> menuActions = {Option::Menu::kCAMERA, Option::Menu::kSOUND, Option::Menu::kVIEW, Option::Menu::kBACK};
 
 std::u32string menuStrings[kMenuCount] = {
     U"カメラ", U"サウンド", U"表示",U"戻る"};
@@ -30,6 +30,7 @@ void Option::Initialize() {
 		menuTexts_.push_back(text);
 	}
 	state_ = State::kMain;
+	isEnd_ = false;
 }
 void Option::Update() {
 
@@ -40,11 +41,24 @@ void Option::Update() {
 		} else if (PlayCommand::GetInstance()->GetDownUI() && !PlayCommand::GetInstance()->GetUpUI()) {
 			selectIndex_ = (selectIndex_ + 1) % kMenuCount;
 		}
-
+		switch (menu_) {
+		case Option::Menu::kCAMERA:
+			break;
+		case Option::Menu::kSOUND:
+			break;
+		case Option::Menu::kVIEW:
+			break;
+		case Option::Menu::kBACK:
+			isEnd_ = true;
+			break;
+		default:
+			break;
+		}
 		if (PlayCommand::GetInstance()->GetDESIDE()) {
-			state_ = stateActions[selectIndex_];
-		} else if (PlayCommand::GetInstance()->GetESCAPE()) {
-			menu_ = Menu::kBACK;
+			menu_ = menuActions[selectIndex_];
+		}
+		if (PlayCommand::GetInstance()->GetESCAPE()) {
+			isEnd_ = true;
 		}
 		break;
 	case Option::State::kCamera:
