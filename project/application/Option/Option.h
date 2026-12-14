@@ -1,8 +1,10 @@
 #pragma once
 #include "Text/Text.h"
+#include "Sprite.h"
 #include <vector>
 class Option {
-
+public:
+	enum class State { kMain, kCamera, kSound, kView };
 	enum class Menu {
 		// カメラ
 		kCAMERA,
@@ -14,9 +16,17 @@ class Option {
 		kBACK,
 	};
 
+
+	Menu menu_;
+	int selectIndex_;
+	State state_;
+	bool isEnd_;
+
+	
 	std::vector<Text> menuTexts_;	
 
 public:
+
 	Option();
 	~Option();
 	void Initialize();
