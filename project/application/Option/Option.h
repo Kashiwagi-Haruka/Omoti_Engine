@@ -2,6 +2,7 @@
 #include "Text/Text.h"
 #include "Sprite.h"
 #include <vector>
+#include <memory>
 class Option {
 public:
 	enum class State { kMain, kCamera, kSound, kView };
@@ -24,6 +25,7 @@ public:
 
 	
 	std::vector<Text> menuTexts_;	
+	std::unique_ptr<Sprite> window_;
 
 public:
 

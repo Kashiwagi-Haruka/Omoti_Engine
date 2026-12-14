@@ -2,6 +2,7 @@
 #include "Text/FreetypeManager/FreeTypeManager.h"
 #include "SpriteCommon.h"
 #include "PlayCommand/PlayCommand.h"
+#include "Object/Load/Gameload.h"
 #include <array>
 namespace{
 static const int kMenuCount = 4;
@@ -11,7 +12,7 @@ std::u32string menuStrings[kMenuCount] = {
     U"カメラ", U"サウンド", U"表示",U"戻る"};
 }
 
-Option::Option() {}
+Option::Option() { window_ = std::make_unique<Sprite>(); }
 Option::~Option() {}
 
 void Option::Initialize() {
@@ -29,6 +30,8 @@ void Option::Initialize() {
 		text.UpdateLayout(false);
 		menuTexts_.push_back(text);
 	}
+	window_->Initialize(GameLoad::GetInstance()->GetTextureHandle("optionWindow"));
+	window_->SetScale({1280.0f, 720.f});
 	Open();
 }
 void Option::Open(){
@@ -86,8 +89,11 @@ void Option::Update() {
 		
 		menuText.Update();
 	}
+	window_->Update();
 }
 void Option::Draw() {
+	SpriteCommon::GetInstance()->DrawCommon();
+	window_->Draw();
 	SpriteCommon::GetInstance()->DrawCommonFont();
 	for (auto& menuText : menuTexts_) {
 		menuText.Draw();
