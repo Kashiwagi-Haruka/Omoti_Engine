@@ -21,6 +21,7 @@ Option::~Option() {}
 
 void Option::Initialize() {
 	menuTexts_.clear();
+	cameraMenuTexts_.clear();
 	uint32_t fontHandle = FreeTypeManager::CreateFace("Resources/Font/JF-Dot-jiskan24-2000.ttf", 0);
 	FreeTypeManager::SetPixelSizes(fontHandle, 42, 42);
 	for (int i = 0; i < kMenuCount; ++i) {
@@ -36,8 +37,9 @@ void Option::Initialize() {
 	}
 	for (int i = 0; i < kCameraMenuCount; ++i) {
 		Text text;
+		text.Initialize(fontHandle);
 		text.SetSize({300.0f, 100.0f});
-		text.SetString(menuStrings[i]);
+		text.SetString(cameraMenuStrings[i]);
 		text.SetPosition({400.0f + i * menuOffset_.x, 270.0f + i * menuOffset_.y});
 		text.SetAlign(TextAlign::Center);
 		text.SetColor({0.0f, 0.0f, 0.0f, 1.0f});
@@ -146,8 +148,11 @@ void Option::Draw() {
 		}
 		break;
 	case Option::State::kCamera:
-		for (auto& cameraMenuText : cameraMenuTexts_) {
-			cameraMenuText.Draw();
+		for (int i = 0; i < static_cast<int>(cameraMenuTexts_.size()); ++i) {
+			if (std::abs(i - scrollIndex_) > 2.0f) {
+				continue;
+			}
+			cameraMenuTexts_[i].Draw();
 		}
 		break;
 	case Option::State::kSound:
