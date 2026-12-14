@@ -131,6 +131,8 @@ public:
 	void SetParameters(const Parameters& p) { parameters_ = p; }
 	Vector3 GetRotate() const{ return transform_.rotate; }
 	Vector3 GetScale() const{ return transform_.scale; }
+	// 属性変更が可能か
+	bool CanChangeAttribute() const { return IsSizuku() && attack_ && !attack_->isSkillAttacking() && !attack_->isSpecialAttacking() && !attack_->IsSpecialAnimationPlaying(); }
 	void Damage(int amount) {
 		if (attack_ && attack_->isSpecialAttacking()) {
 			return;

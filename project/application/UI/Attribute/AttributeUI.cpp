@@ -28,7 +28,7 @@ void AttributeUI::Initialize() {
 void AttributeUI::Update() {
 	auto* input = Input::GetInstance();
 	const bool wasOpen = isAttributeMenuOpen_;
-	isAttributeMenuOpen_ = player_ && player_->IsSizuku() && (input->PushLeftTrigger() || input->PushKey(DIK_Y));
+	isAttributeMenuOpen_ = player_ && player_->CanChangeAttribute() && (input->PushLeftTrigger() || input->PushKey(DIK_Y));
 	if (isAttributeMenuOpen_) {
 		input->SetIsCursorStability(false);
 		if (!wasOpen) {

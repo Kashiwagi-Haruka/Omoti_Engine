@@ -492,7 +492,7 @@ void TutorialScene::Update() {
 	frame.isPaused = pause_->IsPause();
 	const bool handlingPause = pauseWasOpen || frame.isPaused;
 	const bool wasAttributeMenuOpen = isAttributeMenuOpen_;
-	isAttributeMenuOpen_ = !handlingHelp && !handlingPause && step == Step::AttributeChange && player_->IsSizuku() && (input->PushKey(DIK_Y) || input->PushLeftTrigger());
+	isAttributeMenuOpen_ = !handlingHelp && !handlingPause && step == Step::AttributeChange && player_->CanChangeAttribute() && (input->PushKey(DIK_Y) || input->PushLeftTrigger());
 
 	if (!handlingHelp && !handlingPause) {
 		// カーソルを固定する前に、キーを離した位置で属性を確定する。
