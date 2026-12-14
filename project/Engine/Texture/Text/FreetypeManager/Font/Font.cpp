@@ -1,3 +1,4 @@
+#define NOMINMAX
 #include "Font.h"
 #include "DirectXCommon.h"
 #include "Function.h"
@@ -5,6 +6,8 @@
 #include "SpriteCommon.h"
 #include "SrvManager/SrvManager.h"
 #include "TextureManager.h"
+#include <algorithm>
+
 void Font::Initialize(uint32_t Handle) {
 
 	textureIndex = Handle;
@@ -115,10 +118,20 @@ void Font::Update() {
 			bottom = -bottom;
 		}
 	}
-	vertexData[0].position = { left, top, 0.0f, 1.0f };
-	vertexData[1].position = { right, top, 0.0f, 1.0f };
-	vertexData[2].position = { left, bottom, 0.0f, 1.0f };
-	vertexData[3].position = { right, bottom, 0.0f, 1.0f };
+	const float margin = 10.0f;
+
+	float mx = margin / std::max(transform_.scale.x, 1.0f);
+	float my = margin / std::max(transform_.scale.y, 1.0f);
+
+	vertexData[0].position = {left - mx, top - my, 0.0f, 1.0f};
+	vertexData[1].position = {right + mx, top - my, 0.0f, 1.0f};
+	vertexData[2].position = {left - mx, bottom + my, 0.0f, 1.0f};
+	vertexData[3].position = {right + mx, bottom + my, 0.0f, 1.0f};
+
+	vertexData[0].texcoord = {-mx, -my};
+	vertexData[1].texcoord = {1.0f + mx, -my};
+	vertexData[2].texcoord = {-mx, 1.0f + my};
+	vertexData[3].texcoord = {1.0f + mx, 1.0f + my};
 
 	// World
 	Matrix4x4 world = Function::MakeAffineMatrix(transform_.scale, transform_.rotate, transform_.translate);

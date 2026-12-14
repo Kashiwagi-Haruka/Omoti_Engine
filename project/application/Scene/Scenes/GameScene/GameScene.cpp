@@ -18,6 +18,8 @@
 #include "Rasen/Rasen.h"
 #include "SceneManager.h"
 #include "Sprite/SpriteCommon.h"
+#include "Option/GameSettings.h"
+#include <numbers>
 #include <algorithm>
 #include <cmath>
 
@@ -442,7 +444,29 @@ void GameScene::Update() {
 	}
 	cameraController->Update();
 
-	if (remoteCamera_) {
+if (GameSettings::showRemoteCamera && remoteCamera_) {
+
+		Transform transform = kRemoteCameraTransform;
+
+		switch (GameSettings::remoteCameraAngle) {
+
+		case GameSettings::RemoteCameraAngle::Default:
+			// 現在のカメラ設定を維持
+			break;
+
+		case GameSettings::RemoteCameraAngle::TopDown: {
+
+			Vector3 playerPos = player->GetPosition();
+
+			transform.translate = {playerPos.x, playerPos.y + 25.0f, playerPos.z};
+
+			transform.rotate = {std::numbers::pi_v<float> * 0.5f, 0.0f, 0.0f};
+
+			break;
+		}
+		}
+
+		remoteCamera_->SetCameraTransform(transform);
 		remoteCamera_->Update();
 	}
 
@@ -480,8 +504,12 @@ void GameScene::Draw() {
 	}
 
 	if (remoteCamera_ && remoteCamera_->BeginRender()) {
-		DrawRemoteCameraScene(remoteCamera_->GetCamera());
-		remoteCamera_->EndRender();
+		if (GameSettings::showRemoteCamera && remoteCamera_ && remoteCamera_->BeginRender()) {
+
+			DrawRemoteCameraScene(remoteCamera_->GetCamera());
+
+			remoteCamera_->EndRender();
+		}
 
 		Camera* mainCamera = cameraController->GetCamera();
 		player->SetCamera(mainCamera);
@@ -513,7 +541,8 @@ void GameScene::Draw() {
 		openWorld_->Draw();
 	}
 
-	if (remoteCamera_) {
+	if (GameSettings::showRemoteCamera && remoteCamera_) {
+
 		remoteCamera_->Draw();
 	}
 

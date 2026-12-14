@@ -1342,6 +1342,8 @@
     <ClInclude Include="application\Object\Player\Move\PlayerMove.h" />
     <ClInclude Include="application\SpecialText\SpecialText.h" />
     <ClInclude Include="application\Object\Characters\Playable\PlayableAnimationDefinition.h" />
+    <ClInclude Include="application\Option\CameraSettings.h" />
+    <ClInclude Include="application\Option\GameSettings.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />

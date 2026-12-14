@@ -91,7 +91,13 @@ void GameLoad::GameSceneLoad() {
 	    {"pause",	                "Resources/2d/pause/Pause.png"  },
 	    {"pauseSelect",              "Resources/2d/Pause/Select.png"             },
 	    {"pauseTitleBack",           "Resources/2d/Pause/TitleBack.png"          },
-	    {"optionWindow",                   "Resources/2d/Pause/Option/OptionWindow.png"	                                                          },
+	    {"optionWindow",                   "Resources/2d/Pause/Option/OptionWindow.png"                    },
+
+	    {"optionFrame",                    "Resources/2d/Pause/Option/OptionFlame.png"                     },
+
+	    {"optionONOFF",                    "Resources/2d/Pause/Option/OptionONOFF.png"                     },
+
+	    {"optionDirection",                "Resources/2d/Pause/Option/OptionDirectionButton.png"           },
 
 	    {"white2x2",  "Resources/2d/white2x2.png"	     },
 	    {"cursor",             "Resources/2d/Cursor.png"            },
