@@ -169,6 +169,9 @@ void Pause::Update() {
 
 			if (PlayCommand::GetInstance()->GetDESIDE()) {
 				action_ = kMenuActions[selectIndex_];
+				if (action_ == Action::kOptions) {
+					option_->Open();
+				}
 			} else if (PlayCommand::GetInstance()->GetESCAPE()) {
 				action_ = Action::kResume;
 			}

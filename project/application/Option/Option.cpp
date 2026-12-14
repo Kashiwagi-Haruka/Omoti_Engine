@@ -29,10 +29,7 @@ void Option::Initialize() {
 		text.UpdateLayout(false);
 		menuTexts_.push_back(text);
 	}
-	state_ = State::kMain;
-	isEnd_ = false;
-	selectIndex_ = 0;
-	menu_ = Menu::kCAMERA;
+	Open();
 }
 void Option::Open(){
 	state_ = State::kMain;
