@@ -34,6 +34,13 @@ void Option::Initialize() {
 	selectIndex_ = 0;
 	menu_ = Menu::kCAMERA;
 }
+void Option::Open(){
+	state_ = State::kMain;
+	isEnd_ = false;
+	selectIndex_ = 0;
+	menu_ = Menu::kCAMERA;
+
+}
 void Option::Update() {
 
 	switch (state_) {
@@ -73,9 +80,13 @@ void Option::Update() {
 	default:
 		break;
 	}
-
-
 	for (auto& menuText : menuTexts_) {
+
+		menuText.SetColor({0.0f, 0.0f, 0.0f, 1.0f});
+	}
+	menuTexts_[selectIndex_].SetColor({1.0f, 1.0f, 1.0f, 1.0f});
+	for (auto& menuText : menuTexts_) {
+		
 		menuText.Update();
 	}
 }

@@ -30,6 +30,7 @@ public:
 	Option();
 	~Option();
 	void Initialize();
+	void Open();
 	void Update();
 	void Draw();
 	bool GetIsEnd() const { return isEnd_; };
