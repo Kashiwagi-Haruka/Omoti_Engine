@@ -29,7 +29,8 @@ void SceneManager::Finalize() {
 		scene_->Finalize();
 		scene_.reset();
 	}
-
+	portalSprite_.reset();
+	isPortalTransition_ = false;
 	// 切り替え待ちのシーンは、Initialize前なので所有権の解放のみ行う。
 	nextscene_.reset();
 	currentSceneName_.clear();
@@ -39,7 +40,58 @@ void SceneManager::Finalize() {
 	// この呼び出しで自身も破棄されるため、以降はメンバーへアクセスしない。
 	instance_.reset();
 }
+void SceneManager::EnsurePortalSprite() {
 
+	if (portalSprite_) {
+		return;
+	}
+
+	uint32_t textureHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/3d/Rasen/Select/Portal.png");
+
+	portalSprite_ = std::make_unique<Sprite>();
+
+	portalSprite_->Initialize(textureHandle);
+
+	portalSprite_->SetPosition({0.0f, 0.0f});
+
+	portalSprite_->SetColor({1.0f, 1.0f, 1.0f, 1.0f});
+}
+void SceneManager::DrawPortalTransition(float progress) {
+
+	EnsurePortalSprite();
+
+	const float width = GameBase::GetInstance()->GetScreenWidth();
+
+	const float height = GameBase::GetInstance()->GetScreenHeight();
+
+	if (width <= 0.0f || height <= 0.0f) {
+		return;
+	}
+
+	const float aspect = width / height;
+
+	// 1回転
+	constexpr float kTwoPi = 6.28318530718f;
+
+	// 回転量
+	const float rotation = progress * kTwoPi;
+
+	SpriteCommon::GetInstance()->DrawCommon();
+
+	SpriteCommon::GetInstance()->SetBlendMode(BlendMode::kBlendModeAlpha);
+
+	portalSprite_->SetScale({width, height});
+
+	portalSprite_->SetPosition({0.0f, 0.0f});
+
+	portalSprite_->SetPortalEffect(progress, rotation, aspect);
+
+	portalSprite_->Update();
+	portalSprite_->Draw();
+}
+float SceneManager::GetOutDuration() const { return isPortalTransition_ ? portalOutDuration_ : fadeOutDuration_; }
+
+float SceneManager::GetInDuration() const { return isPortalTransition_ ? portalInDuration_ : fadeInDuration_; }
 // シーンの再初期化、フェード遷移、シーン本体の更新を行う。
 void SceneManager::Update() {
 	// フェードをフレーム数ではなく、経過秒数で進める。
@@ -64,6 +116,14 @@ void SceneManager::Update() {
 	// シーン切り替え（全シーン共通フェード）
 	// 現在のシーンがある場合は、まず画面を暗転させる。
 	if (nextscene_ && scene_ && transitionState_ == TransitionState::None) {
+
+		// ステージセレクトからゲームの場合のみ
+		isPortalTransition_ = currentSceneName_ == "StageSelect" && nextSceneName_ == "Game";
+
+		if (isPortalTransition_) {
+			EnsurePortalSprite();
+		}
+
 		transitionState_ = TransitionState::FadingOut;
 		transitionTimer_ = 0.0f;
 	}
@@ -118,6 +178,13 @@ void SceneManager::Update() {
 			transitionState_ = TransitionState::None;
 			transitionTimer_ = 0.0f;
 		}
+		if (transitionTimer_ >= GetInDuration()) {
+
+			transitionState_ = TransitionState::None;
+			transitionTimer_ = 0.0f;
+
+			isPortalTransition_ = false;
+		}
 	}
 
 	// フェード処理とは別に、現在のシーンの更新を行う。
@@ -148,24 +215,34 @@ void SceneManager::Draw() {
 
 // シーンの上に重ねる黒いフェード用スプライトを描画する。
 void SceneManager::DrawOverlay() {
+
 	const float alpha = GetFadeAlpha();
 
-	// 完全に透明な場合は描画しない。
 	if (alpha <= 0.0f) {
 		return;
 	}
 
-	// 初回のみ、フェード用スプライトを生成する。
+	// ポータル遷移
+	if (isPortalTransition_) {
+
+		DrawPortalTransition(alpha);
+
+		return;
+	}
+
+	// 通常の黒フェード
 	EnsureFadeSprite();
 
-	// スプライト用の共通描画設定と、アルファ合成を設定する。
 	SpriteCommon::GetInstance()->DrawCommon();
+
 	SpriteCommon::GetInstance()->SetBlendMode(BlendMode::kBlendModeAlpha);
 
-	// 画面全体を覆う黒いスプライトの不透明度を更新する。
 	fadeSprite_->SetColor({0.0f, 0.0f, 0.0f, alpha});
+
 	fadeSprite_->SetScale({GameBase::GetInstance()->GetScreenWidth(), GameBase::GetInstance()->GetScreenHeight()});
+
 	fadeSprite_->SetPosition({0.0f, 0.0f});
+
 	fadeSprite_->Update();
 	fadeSprite_->Draw();
 }
@@ -220,19 +297,18 @@ void SceneManager::EnsureFadeSprite() {
 	fadeSprite_->SetColor({0, 0, 0, 1});
 }
 
-// 現在のフェード状態に対応する不透明度を求める。
 float SceneManager::GetFadeAlpha() const {
+
 	if (transitionState_ == TransitionState::FadingOut) {
-		// フェードアウトでは、透明から不透明へ変化させる。
-		return std::clamp(transitionTimer_ / fadeOutDuration_, 0.0f, 1.0f);
+
+		return std::clamp(transitionTimer_ / GetOutDuration(), 0.0f, 1.0f);
 	}
 
 	if (transitionState_ == TransitionState::FadingIn) {
-		// フェードインでは、不透明から透明へ変化させる。
-		return std::clamp(1.0f - (transitionTimer_ / fadeInDuration_), 0.0f, 1.0f);
+
+		return std::clamp(1.0f - transitionTimer_ / GetInDuration(), 0.0f, 1.0f);
 	}
 
-	// 遷移中でなければ透明にする。
 	return 0.0f;
 }
 

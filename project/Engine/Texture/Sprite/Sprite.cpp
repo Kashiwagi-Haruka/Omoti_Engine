@@ -61,6 +61,9 @@ void Sprite::Initialize(uint32_t Handle) {
 	materialResource->Map(0, nullptr, reinterpret_cast<void**>(&matSprite));
 	matSprite->color = Vector4(1.0f, 1.0f, 1.0f, 1.0f); // 白 or テクスチャの色
 	matSprite->enableLighting = false;
+	matSprite->portalProgress = -1.0f;
+	matSprite->portalRotation = 0.0f;
+	matSprite->portalAspect = 1.0f;
 	matSprite->uvTransform = Function::MakeIdentity4x4();
 	material = matSprite;
 	materialResource->Unmap(0, nullptr);
@@ -163,7 +166,12 @@ void Sprite::Update() {
 }
 
 void Sprite::SetColor(const Vector4& color) { material->color = color; };
+void Sprite::SetPortalEffect(float progress, float rotation, float aspect) {
 
+	material->portalProgress = progress;
+	material->portalRotation = rotation;
+	material->portalAspect = aspect;
+}
 void Sprite::SetTextureRange(const Vector2& leftTop, const Vector2& TextureSize) {
 	textureLeftTop = leftTop;
 	textureSize = TextureSize;
