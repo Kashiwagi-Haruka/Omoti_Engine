@@ -87,9 +87,12 @@ void GameLoad::GameSceneLoad() {
 	    {"phase5",    "Resources/2d/phase5.png"          },
 	    {"warning",                  "Resources/2d/warnig.png"                   },
 	    {"bossHpBar",                "Resources/2d/BossHpBar.png"                },
+
 	    {"pause",	                "Resources/2d/pause/Pause.png"  },
 	    {"pauseSelect",              "Resources/2d/Pause/Select.png"             },
 	    {"pauseTitleBack",           "Resources/2d/Pause/TitleBack.png"          },
+	    {"optionWindow",                   "Resources/2d/Pause/Option/OptionWindow.png"	                                                          },
+
 	    {"white2x2",  "Resources/2d/white2x2.png"	     },
 	    {"cursor",             "Resources/2d/Cursor.png"            },
 	    {"controller",         "Resources/2d/controller.png"        },
