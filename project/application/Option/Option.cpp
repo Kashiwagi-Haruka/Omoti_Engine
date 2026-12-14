@@ -3,6 +3,8 @@
 #include "SpriteCommon.h"
 #include "PlayCommand/PlayCommand.h"
 #include "Object/Load/Gameload.h"
+#include <algorithm>
+#include <cmath>
 #include <array>
 namespace{
 static const int kMenuCount = 4;
@@ -32,6 +34,16 @@ void Option::Initialize() {
 		text.UpdateLayout(false);
 		menuTexts_.push_back(text);
 	}
+	for (int i = 0; i < kCameraMenuCount; ++i) {
+		Text text;
+		text.SetSize({300.0f, 100.0f});
+		text.SetString(menuStrings[i]);
+		text.SetPosition({400.0f + i * menuOffset_.x, 270.0f + i * menuOffset_.y});
+		text.SetAlign(TextAlign::Center);
+		text.SetColor({0.0f, 0.0f, 0.0f, 1.0f});
+		text.UpdateLayout(false);
+		cameraMenuTexts_.push_back(text);
+	}
 	window_->Initialize(GameLoad::GetInstance()->GetTextureHandle("optionWindow"));
 	window_->SetScale({1280.0f, 720.f});
 	Open();
@@ -57,6 +69,9 @@ void Option::Update() {
 			menu_ = menuActions[selectIndex_];
 			switch (menu_) {
 			case Option::Menu::kCAMERA:
+				state_ = State::kCamera;
+				selectIndex_ = 0;
+				scrollIndex_ = 0.0f;
 				break;
 			case Option::Menu::kSOUND:
 				break;
@@ -72,8 +87,68 @@ void Option::Update() {
 		if (PlayCommand::GetInstance()->GetESCAPE()) {
 			isEnd_ = true;
 		}
+		for (auto& menuText : menuTexts_) {
+
+			menuText.SetColor({0.0f, 0.0f, 0.0f, 1.0f});
+		}
+		menuTexts_[selectIndex_].SetColor({1.0f, 1.0f, 1.0f, 1.0f});
+		for (auto& menuText : menuTexts_) {
+
+			menuText.Update();
+		}
+		break;
+	case Option::State::kCamera: {
+		auto* command = PlayCommand::GetInstance();
+
+		if (command->GetUpUI()) {
+			selectIndex_--;
+		} else if (command->GetDownUI()) {
+			selectIndex_++;
+		}
+
+		selectIndex_ = std::clamp(selectIndex_, 0, kCameraMenuCount - 1);
+
+		scrollIndex_ = std::lerp(scrollIndex_, static_cast<float>(selectIndex_), scrollSpeed_);
+
+		for (int i = 0; i < static_cast<int>(cameraMenuTexts_.size()); ++i) {
+			float offset = static_cast<float>(i) - scrollIndex_;
+
+			cameraMenuTexts_[i].SetPosition({cameraBasePos_.x + offset * menuOffset_.x, cameraBasePos_.y + offset * menuOffset_.y});
+
+			cameraMenuTexts_[i].UpdateLayout(false);
+			cameraMenuTexts_[i].Update(false);
+		}
+
+		if (command->GetESCAPE() || (selectIndex_ == 4 && command->GetDESIDE())) {
+			state_ = State::kMain;
+			selectIndex_ = 0;
+		}
+		break;
+	}
+	case Option::State::kSound:
+		break;
+	case Option::State::kView:
+		break;
+	default:
+		break;
+	}
+
+	window_->Update();
+}
+void Option::Draw() {
+	SpriteCommon::GetInstance()->DrawCommon();
+	window_->Draw();
+	SpriteCommon::GetInstance()->DrawCommonFont();
+	switch (state_) {
+	case Option::State::kMain:
+		for (auto& menuText : menuTexts_) {
+			menuText.Draw();
+		}
 		break;
 	case Option::State::kCamera:
+		for (auto& cameraMenuText : cameraMenuTexts_) {
+			cameraMenuText.Draw();
+		}
 		break;
 	case Option::State::kSound:
 		break;
@@ -82,22 +157,5 @@ void Option::Update() {
 	default:
 		break;
 	}
-	for (auto& menuText : menuTexts_) {
 
-		menuText.SetColor({0.0f, 0.0f, 0.0f, 1.0f});
-	}
-	menuTexts_[selectIndex_].SetColor({1.0f, 1.0f, 1.0f, 1.0f});
-	for (auto& menuText : menuTexts_) {
-		
-		menuText.Update();
-	}
-	window_->Update();
-}
-void Option::Draw() {
-	SpriteCommon::GetInstance()->DrawCommon();
-	window_->Draw();
-	SpriteCommon::GetInstance()->DrawCommonFont();
-	for (auto& menuText : menuTexts_) {
-		menuText.Draw();
-	}
 }
