@@ -179,6 +179,7 @@ public:
 	const Parameter& GetCurrentCombatParameter() const;
 	bool DidStartNormalAttack() const { return attack_->DidStartNormalAttack(); }
 	void SetTeam(Team* team) { team_ = team; }
+	void SetSkillCooldownMultiplier(float multiplier) { attack_->SetSkillCooldownMultiplier(multiplier); }
 
 private:
 	std::string currentCharacterName_ = "Sizuku";

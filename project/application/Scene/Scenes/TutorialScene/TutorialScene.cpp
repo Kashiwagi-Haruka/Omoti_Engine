@@ -100,6 +100,10 @@ void TutorialScene::Initialize() {
 	skyDome_->Initialize(camera);
 	player_->Initialize(camera);
 	player_->SetCharacterType("Sizuku");
+
+	// チュートリアル限定でスキルCTを4分の1にする
+	player_->SetSkillCooldownMultiplier(0.25f);
+
 	field_->Initialize(camera);
 
 	const Transform trainingDummyTransform{
@@ -557,8 +561,16 @@ void TutorialScene::Update() {
 	const float skipProgress = std::clamp(skipHoldTimer_ / kSkipHoldDuration, 0.0f, 1.0f);
 	tutorialUI_->Update(tutorialFlow_.Progress(), skipProgress, -1, skipHoldTimer_ > 0.0f);
 
-	UpdateGuide(frame);
+UpdateGuide(frame);
+
 	if (!helpDisplay_->IsOpen() && !frame.isPaused) {
+
+		// スキルのクールタイム表示
+		uiManager_->SetSkillAttackCooldown(player_->GetSkillAttackCooldownRemaining());
+
+		// 必殺技のクールタイム表示
+		uiManager_->SetSpecialAttackCooldown(player_->GetSpecialAttackCooldownRemaining());
+
 		uiManager_->Update();
 	}
 }

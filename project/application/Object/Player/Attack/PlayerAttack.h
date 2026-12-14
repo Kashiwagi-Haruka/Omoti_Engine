@@ -48,6 +48,7 @@ class PlayerAttack {
 	std::string characterName_ = "Sizuku";
 	std::unordered_map<std::string, float> specialAttackCooldowns_;
 	std::unordered_map<std::string, float> skillAttackCooldowns_;
+	float skillCooldownMultiplier_ = 1.0f;
 
 	// プレイヤーが移動できるか
 	bool canMove_ = true;
@@ -115,4 +116,5 @@ public:
 	PlayerSkill* GetSkill() { return skill_.get(); }
 	PlayerSpecialAttack* GetSpecial() { return special_.get(); }
 	Vector3 GetSkillDamagePosition() const { return skill_->GetDamagePosition(); }
+	void SetSkillCooldownMultiplier(float multiplier) { skillCooldownMultiplier_ = multiplier; }
 };

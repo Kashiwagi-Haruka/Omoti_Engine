@@ -21,11 +21,17 @@ class Sprite {
 		                 // sizeof(TransformationMatrix) == 256 になる
 	};
 
-	struct Material {
+struct Material {
 
 		Vector4 color;
+
 		int enableLighting;
-		float padding[3];
+
+		// ポータル用
+		float portalProgress;
+		float portalRotation;
+		float portalAspect;
+
 		Matrix4x4 uvTransform;
 	};
 
@@ -121,4 +127,5 @@ public:
 		top = 0.0f - anchorPoint.y;
 		bottom = 1.0f - anchorPoint.y;
 	};
+	void SetPortalEffect(float progress, float rotation, float aspect);
 };

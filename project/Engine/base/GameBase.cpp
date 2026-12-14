@@ -7,6 +7,7 @@
 #include "Model/ModelManager.h"
 #include "Object3d/Object3dCommon.h"
 #include "ParticleManager.h"
+#include "SceneManager.h"
 #include "SpriteCommon.h"
 #include "SrvManager/SrvManager.h"
 #include "Text/FreeTypeManager/FreetypeManager.h"
@@ -171,12 +172,16 @@ void GameBase::BeginFlame() {
 
 // ゲーム本体の描画後に、画面への出力を行う。
 void GameBase::EndFlame() {
+
 	imguiM_->End();
 
-	// シーン画像をバックバッファへ描画。
+	// シーン画像をバックバッファへ描画
 	dxCommon_->DrawSceneTextureToBackBuffer();
 
-	// エディターなどのUIを描画。
+	// ポータル・シーン遷移描画
+	SceneManager::GetInstance()->DrawOverlay();
+
+	// エディターUI
 	imguiM_->Draw(dxCommon_.get());
 
 	// ImGuiより後に、FPSを最前面へ描画する。

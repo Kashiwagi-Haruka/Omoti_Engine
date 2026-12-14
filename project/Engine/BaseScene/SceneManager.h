@@ -50,6 +50,22 @@ class SceneManager {
 
 	// フェード状態と経過時間から、不透明度を0～1で求める。
 	float GetFadeAlpha() const;
+	// ポータル遷移
+	std::unique_ptr<Sprite> portalSprite_ = nullptr;
+
+	// ポータル遷移を使用するか
+	bool isPortalTransition_ = false;
+
+	// ポータル初期化
+	void EnsurePortalSprite();
+
+	// ポータル描画
+	void DrawPortalTransition(float progress);
+	const float portalOutDuration_ = 0.85f;
+	const float portalInDuration_ = 0.85f;
+
+	float GetOutDuration() const;
+	float GetInDuration() const;
 
 public:
 	// シーンの生成に使用するファクトリーを設定する。
