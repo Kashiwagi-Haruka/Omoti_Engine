@@ -15,7 +15,7 @@ void SizukuSpecialFire::Start(const SizukuSpecialContext& c) {
 	ConfigureSpecialEmitter(*subEmitter_, {1, .85f, .15f, 1}, 100, 8, 1.4f);
 }
 void SizukuSpecialFire::Update(const SizukuSpecialContext& c, float) {
-	particleTransform_.translate = c.transform.translate + Vector3{0, 8, 0};
+	particleTransform_.translate = c.transform.translate + Vector3{0, 4, 0};
 	mainEmitter_->SetTransform(particleTransform_);
 	subEmitter_->SetTransform(particleTransform_);
 	if (!emitted_ && c.elapsedTime >= 1) {

@@ -110,13 +110,54 @@ void SizukuSpecialCamera::UpdateIceCamera(float deltaTime) {
 }
 
 void SizukuSpecialCamera::UpdateFireCamera(float deltaTime) {
-	// 花火を見上げるため、背後から上空へチルトする。
+
 	animationTime_ += deltaTime;
+
+	// 演出時間
+	const float duration = 3.4f;
+
+	// カメラが引き始める時間と引き終わる時間
+	const float moveStartTime = 0.6f;
+	const float moveEndTime = 1.5f;
+
+	// プレイヤーの向き
 	const float yaw = playerTransform_.rotate.y;
+
+	// 前方向
 	const Vector3 forward = {std::sin(yaw), 0.0f, std::cos(yaw)};
-	transform_.translate = playerTransform_.translate - forward * 7.0f + Vector3{0.0f, 3.5f, 0.0f};
-	LookAt(playerTransform_.translate + Vector3{0.0f, 8.0f, 0.0f});
-	isEnd_ = animationTime_ >= 3.4f;
+
+	// 右方向
+	const Vector3 right = {std::cos(yaw), 0.0f, -std::sin(yaw)};
+
+	// カメラの移動進行度
+	float t = std::clamp((animationTime_ - moveStartTime) / (moveEndTime - moveStartTime), 0.0f, 1.0f);
+
+	// SmoothStep
+	t = t * t * (3.0f - 2.0f * t);
+
+	// カメラの後方距離
+	const float distance = std::lerp(8.0f, 12.0f, t);
+
+	// カメラの高さ
+	const float height = std::lerp(3.0f, 5.0f, t);
+
+	// カメラの横方向へのずれ
+	const float sideOffset = std::lerp(2.0f, 3.0f, t);
+
+	// 注視点の高さ
+	const float lookAtHeight = std::lerp(1.5f, 3.5f, t);
+
+	// カメラの座標
+	transform_.translate = playerTransform_.translate - forward * distance + right * sideOffset + Vector3{0.0f, height, 0.0f};
+
+	// 注視点
+	const Vector3 target = playerTransform_.translate + Vector3{0.0f, lookAtHeight, 0.0f};
+
+	// カメラの向きを設定
+	LookAt(target);
+
+	// 演出終了
+	isEnd_ = animationTime_ >= duration;
 }
 
 void SizukuSpecialCamera::UpdateWindCamera(float deltaTime) {
