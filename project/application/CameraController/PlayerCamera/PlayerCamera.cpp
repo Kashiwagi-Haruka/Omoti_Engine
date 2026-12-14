@@ -1,8 +1,9 @@
 #include "PlayerCamera.h"
-#include "Option/CameraSettings.h"
+#include "Option/GameSettings.h"
 #include "GameBase.h"
 #include "Camera.h"
 #include "Input.h"
+
 #include <imgui.h>
 #include <random>
 #include <cmath>
@@ -24,15 +25,15 @@ void PlayerCamera::Update() {
 
 	const Vector2 mouseMove = Input::GetInstance()->GetMouseMove();
 	const Vector2 rightStick = Input::GetInstance()->GetJoyStickRXY();
-	float horizontal = CameraSettings::horizontalSensitivity / 50.0f;
+	float horizontal = GameSettings::horizontalSensitivity / 50.0f;
 
-	float vertical = CameraSettings::verticalSensitivity / 50.0f;
+	float vertical = GameSettings::verticalSensitivity / 50.0f;
 
-	if (CameraSettings::invertHorizontal) {
+	if (GameSettings::invertHorizontal) {
 		horizontal *= -1.0f;
 	}
 
-	if (CameraSettings::invertVertical) {
+	if (GameSettings::invertVertical) {
 		vertical *= -1.0f;
 	}
 

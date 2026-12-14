@@ -309,6 +309,10 @@ void Pause::Draw() {
 		Object3dCommon::GetInstance()->SetDefaultCamera(previousDefaultCamera);
 		break;
 	case Pause::Action::kOptions:
+		BG_->SetCamera(camera_.get());
+		BG_->Update();
+		Object3dCommon::GetInstance()->DrawCommon();
+		BG_->Draw();
 		option_->Draw();
 		break;
 	case Pause::Action::kLicense:

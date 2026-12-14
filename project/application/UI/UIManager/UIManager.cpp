@@ -1,6 +1,7 @@
 #define NOMINMAX
 #include "UIManager.h"
 #include "Input.h"
+#include "Option/GameSettings.h"
 #include "Object/Player/Player.h"
 #include "PlayCommand/PlayCommand.h"
 #include "GameBase.h"
@@ -84,26 +85,52 @@ void UIManager::AttributeUIUpdate() {
 void UIManager::Draw() {
 
 	SpriteCommon::GetInstance()->DrawCommon();
-	hpBarUI_->Draw();
-	SpriteCommon::GetInstance()->DrawCommon();
-	attackOperationUI_->Draw();
 
+	// HPバーは常時表示
+	hpBarUI_->Draw();
+
+	SpriteCommon::GetInstance()->DrawCommon();
+
+	// アタックUI
+	if (GameSettings::showAttackUI) {
+		attackOperationUI_->Draw();
+	}
+
+	SpriteCommon::GetInstance()->DrawCommon();
+
+	// ダッシュゲージ
 	dashGaugeUI_->Draw();
 
+	// タワーUI
 	towerUI_->Draw();
+
 	SpriteCommon::GetInstance()->DrawCommon();
-	menuUI_->Draw();
+
+	// メニューUI
+	if (GameSettings::showMenuUI) {
+		menuUI_->Draw();
+	}
+
+	// チームUI
 	if (team_) {
 		teamUI_->Draw();
 	}
+
+	// パッドメニュー
 	padMenuUI_->Draw();
 
+	// コントローラー表示
 	controllerSprite_->Draw();
+
+	// カーソル
 	if (PlayCommand::GetInstance()->GetCURSOR_DISPLAY() || attributeUI_->GetIsAttributeMenuOpen()) {
+
 		if (cursolSprite_) {
 			cursolSprite_->Draw();
 		}
 	}
+
+	// 属性変更UI
 	attributeUI_->Draw();
 }
 
