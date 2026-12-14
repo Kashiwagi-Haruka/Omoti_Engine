@@ -3,24 +3,36 @@
 #include "Object/Characters/Playable/Individual/Sizuku/Special/SizukuSpecialParticle.h"
 #include <numbers>
 void SizukuSpecialImaginary::Initialize() {
+
 	field_ = std::make_unique<Primitive>();
+
 	field_->Initialize(
 	    Primitive::Plane, "Resources/3d/Character/Sizuku/Special/"
 	                      "Imaginary/sizukuImaginaryField.png");
+
 	field_->SetEnableLighting(false);
+
 	fieldTransform_.rotate.x = std::numbers::pi_v<float> / 2;
-	emitter_ = CreateSpecialEmitter("sizukuSpecialImaginary");
+
+	// 虚数の花びらパーティクル
+	emitter_ = CreateSpecialEmitter("sizukuSpecialImaginary", "Resources/2d/Effect/ImaginaryIceEffect.png");
 }
 void SizukuSpecialImaginary::Start(const SizukuSpecialContext& c) {
+
 	emitted_ = false;
+
 	particleTransform_ = c.transform;
 	particleTransform_.translate.y += 5;
+
 	fieldTransform_.scale = {14, 14, 1};
 	fieldTransform_.translate = c.transform.translate;
 	fieldTransform_.translate.y -= c.height * 3;
+
 	damagePosition_ = c.transform.translate;
 	damageScale_ = {14, 6, 14};
-	ConfigureSpecialEmitter(*emitter_, {1, .78f, .18f, 1}, 220, 4, 2.2f);
+
+	// 画像本来の色を使用
+	ConfigureSpecialEmitter(*emitter_, {1.0f, 1.0f, 1.0f, 1.0f}, 40, 4.0f, 2.2f);
 }
 void SizukuSpecialImaginary::Update(const SizukuSpecialContext& c, float) {
 	fieldTransform_.translate = c.transform.translate;

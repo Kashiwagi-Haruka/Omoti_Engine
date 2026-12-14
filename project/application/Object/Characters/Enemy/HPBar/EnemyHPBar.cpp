@@ -9,12 +9,13 @@ constexpr float kMinHpRatio = 0.0f;
 constexpr float kMaxHpRatio = 1.0f;
 } // namespace
 
-void EnemyHPBar::Initialize() {
+void EnemyHPBar::Initialize(const std::string& texturePath) {
 	hpBarPrimitive_ = std::make_unique<Primitive>();
-	hpBarPrimitive_->Initialize(Primitive::PrimitiveName::Plane, "Resources/2d/HPBar/Enemy/HP.png");
+
+	hpBarPrimitive_->Initialize(Primitive::PrimitiveName::Plane, texturePath);
+
 	hpBarPrimitive_->SetEnableLighting(false);
 	hpBarPrimitive_->SetCamera(camera_);
-	ApplyBillboardTransform();
 }
 void EnemyHPBar::Update() {
 	if (!hpBarPrimitive_) {
