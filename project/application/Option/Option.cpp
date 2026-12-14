@@ -1,8 +1,12 @@
 #include "Option.h"
 #include "Text/FreetypeManager/FreeTypeManager.h"
 #include "SpriteCommon.h"
+#include "PlayCommand/PlayCommand.h"
+#include <array>
 namespace{
 static const int kMenuCount = 4;
+constexpr std::array<Option::State, kMenuCount> stateActions = {Option::State::kMain, Option::State::kCamera, Option::State::kSound, Option::State::kView};
+
 std::u32string menuStrings[kMenuCount] = {
     U"カメラ", U"サウンド", U"表示",U"戻る"};
 }
@@ -25,8 +29,35 @@ void Option::Initialize() {
 		text.UpdateLayout(false);
 		menuTexts_.push_back(text);
 	}
+	state_ = State::kMain;
 }
 void Option::Update() {
+
+	switch (state_) {
+	case Option::State::kMain:
+		if (PlayCommand::GetInstance()->GetUpUI() && !PlayCommand::GetInstance()->GetDownUI()) {
+			selectIndex_ = (selectIndex_ + kMenuCount - 1) % kMenuCount;
+		} else if (PlayCommand::GetInstance()->GetDownUI() && !PlayCommand::GetInstance()->GetUpUI()) {
+			selectIndex_ = (selectIndex_ + 1) % kMenuCount;
+		}
+
+		if (PlayCommand::GetInstance()->GetDESIDE()) {
+			state_ = stateActions[selectIndex_];
+		} else if (PlayCommand::GetInstance()->GetESCAPE()) {
+			menu_ = Menu::kBACK;
+		}
+		break;
+	case Option::State::kCamera:
+		break;
+	case Option::State::kSound:
+		break;
+	case Option::State::kView:
+		break;
+	default:
+		break;
+	}
+
+
 	for (auto& menuText : menuTexts_) {
 		menuText.Update();
 	}
