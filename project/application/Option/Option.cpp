@@ -31,6 +31,8 @@ void Option::Initialize() {
 	}
 	state_ = State::kMain;
 	isEnd_ = false;
+	selectIndex_ = 0;
+	menu_ = Menu::kCAMERA;
 }
 void Option::Update() {
 
@@ -41,21 +43,22 @@ void Option::Update() {
 		} else if (PlayCommand::GetInstance()->GetDownUI() && !PlayCommand::GetInstance()->GetUpUI()) {
 			selectIndex_ = (selectIndex_ + 1) % kMenuCount;
 		}
-		switch (menu_) {
-		case Option::Menu::kCAMERA:
-			break;
-		case Option::Menu::kSOUND:
-			break;
-		case Option::Menu::kVIEW:
-			break;
-		case Option::Menu::kBACK:
-			isEnd_ = true;
-			break;
-		default:
-			break;
-		}
+		
 		if (PlayCommand::GetInstance()->GetDESIDE()) {
 			menu_ = menuActions[selectIndex_];
+			switch (menu_) {
+			case Option::Menu::kCAMERA:
+				break;
+			case Option::Menu::kSOUND:
+				break;
+			case Option::Menu::kVIEW:
+				break;
+			case Option::Menu::kBACK:
+				isEnd_ = true;
+				break;
+			default:
+				break;
+			}
 		}
 		if (PlayCommand::GetInstance()->GetESCAPE()) {
 			isEnd_ = true;

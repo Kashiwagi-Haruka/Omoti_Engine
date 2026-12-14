@@ -192,6 +192,9 @@ void Pause::Update() {
 			break;
 		case Pause::Action::kOptions:
 			option_->Update();
+			if (option_->GetIsEnd()) {
+				action_ = Action::kNone;
+			}
 			break;
 		case Pause::Action::kLicense:
 			break;
