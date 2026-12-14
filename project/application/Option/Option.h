@@ -1,5 +1,6 @@
 #pragma once
 #include "Text/Text.h"
+#include "CameraSettings.h"
 #include "Sprite.h"
 #include <vector>
 #include <memory>
@@ -30,6 +31,18 @@ public:
 	std::vector<Text> cameraMenuTexts_;
 	std::unique_ptr<Sprite> window_;
 	std::unique_ptr<Sprite> selectFrame_;
+
+	std::unique_ptr<Sprite> verticalButton_;
+	std::unique_ptr<Sprite> horizontalButton_;
+
+	Text verticalValue_;
+	Text horizontalValue_;
+
+	Vector2 buttonBasePos_ = {850.0f, 350.0f};
+	Vector2 buttonSize_ = {210.0f, 70.0f};
+
+	void UpdateCameraSettings();
+	void UpdateCameraUI();
 
 	Vector2 menuOffset_ = {32.0f,70.0f};
 	
