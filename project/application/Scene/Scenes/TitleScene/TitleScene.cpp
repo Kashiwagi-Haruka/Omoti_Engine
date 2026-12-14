@@ -110,18 +110,18 @@ void TitleScene::Update() {
 	OfficialWebsiteSpriteData_.sprite->SetColor({1.0f, 1.0f, 1.0f, 1.0f});
 
 	// 公式サイトスプライトのクリック判定
-	if (Input::GetInstance()->GetMouseX()>( - OfficialWebsiteSpriteData_.sprite->GetScale().x * 0.5f) + OfficialWebsiteSpriteData_.sprite->GetPosition().x &&
-	    Input::GetInstance()->GetMouseX() < OfficialWebsiteSpriteData_.sprite->GetScale().x * 0.5f + OfficialWebsiteSpriteData_.sprite->GetPosition().x) {
-		if (Input::GetInstance()->GetMouseY() > -OfficialWebsiteSpriteData_.sprite->GetScale().y * 0.5f + OfficialWebsiteSpriteData_.sprite->GetPosition().y &&
-		    Input::GetInstance()->GetMouseY() < OfficialWebsiteSpriteData_.sprite->GetScale().y * 0.5f + OfficialWebsiteSpriteData_.sprite->GetPosition().y) {
-			OfficialWebsiteSpriteData_.sprite->SetColor({1.0f, 1.0f, 0.0f, 1.0f});
-			if (Input::GetInstance()->TriggerMouseButton(Input::MouseButton::kLeft)) {
-				GameBase::GetInstance()->OpenHttps(L"https://iceflowergame.github.io/OfficialWebsite/");
-			}
-		} else {
-			
-		}
-	}
+	//if (Input::GetInstance()->GetMouseX()>( - OfficialWebsiteSpriteData_.sprite->GetScale().x * 0.5f) + OfficialWebsiteSpriteData_.sprite->GetPosition().x &&
+	//    Input::GetInstance()->GetMouseX() < OfficialWebsiteSpriteData_.sprite->GetScale().x * 0.5f + OfficialWebsiteSpriteData_.sprite->GetPosition().x) {
+	//	if (Input::GetInstance()->GetMouseY() > -OfficialWebsiteSpriteData_.sprite->GetScale().y * 0.5f + OfficialWebsiteSpriteData_.sprite->GetPosition().y &&
+	//	    Input::GetInstance()->GetMouseY() < OfficialWebsiteSpriteData_.sprite->GetScale().y * 0.5f + OfficialWebsiteSpriteData_.sprite->GetPosition().y) {
+	//		OfficialWebsiteSpriteData_.sprite->SetColor({1.0f, 1.0f, 0.0f, 1.0f});
+	//		if (Input::GetInstance()->TriggerMouseButton(Input::MouseButton::kLeft)) {
+	//			GameBase::GetInstance()->OpenHttps(L"https://iceflowergame.github.io/OfficialWebsite/");
+	//		}
+	//	} else {
+	//		
+	//	}
+	//}
 
 	// スペースキーが押された場合、シーン遷移を開始
 	if (PlayCommand::GetInstance()->GetDESIDE() && !isTransitionOut && !gameLoad->HasLoadError()) {
@@ -163,7 +163,7 @@ void TitleScene::Draw() {
 	BackGroundSpriteData_.sprite->Draw();
 	logoSpriteData_.sprite->Draw();
 	pressSpaceSprite->Draw();
-	OfficialWebsiteSpriteData_.sprite->Draw();
+	/*OfficialWebsiteSpriteData_.sprite->Draw();*/
 	if (isTransitionIn || isTransitionOut) {
 		transition->Draw();
 	}
