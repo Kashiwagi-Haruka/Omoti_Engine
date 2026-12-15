@@ -11,6 +11,7 @@
 
 #include "Engine/Logger/Logger.h"
 #include "Text/FreetypeManager/FreeTypeManager.h"
+#include "Object3d/Object3dCommon.h"
 
 #include <Windows.h>
 #include <nlohmann/json.hpp>
@@ -459,7 +460,7 @@ void HelpDisplay::Draw() {
 	if (!initialized_ || !isOpen_) {
 		return;
 	}
-
+	Object3dCommon::GetInstance()->SetFullScreenGrayscaleEnabled(false);
 	ResetClip();
 
 	DrawSprite(*background_);

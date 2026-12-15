@@ -237,7 +237,7 @@ void Pause::Draw() {
 	Camera* previousDefaultCamera = Object3dCommon::GetInstance()->GetDefaultCamera();
 	switch (action_) {
 	case Pause::Action::kNone:
-
+		Object3dCommon::GetInstance()->SetFullScreenGrayscaleEnabled(false);
 		camera_->Update();
 		BG_->SetCamera(camera_.get());
 
