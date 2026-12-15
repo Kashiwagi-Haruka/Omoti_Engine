@@ -9,9 +9,9 @@ constexpr Vector2 kIconMargin = { 20.0f, 20.0f };
 constexpr Vector2 kIconSize = {40.0f, 40.0f};
 constexpr Vector2 kSelectIconSize = {45.0f, 45.0f};
 
-constexpr Vector2 kKeyIconSize = {60.0f, 32.0f};
-constexpr float kKeyMarginY = 20.0f;
-constexpr Vector2 kKeyAncor = {0.5f, 0.0f};
+constexpr Vector2 kKeyIconSize = {60.0f, 60.0f};
+constexpr float kKeyMarginY = 0.0f;
+constexpr Vector2 kKeyAncor = {0.0f, 0.0f};
 }
 
 Menu::Menu() { 
@@ -90,12 +90,12 @@ void Menu::Draw() {
 	if (pauseSprite_){
 		pauseSprite_->Draw(); 
 	}
-	if (characterDisplaySprite_) {
-		characterDisplaySprite_->Draw();
-	}
-	if (teamSelectSprite_) {
-		teamSelectSprite_->Draw();
-	}
+	//if (characterDisplaySprite_) {
+	//	characterDisplaySprite_->Draw();
+	//}
+	//if (teamSelectSprite_) {
+	//	teamSelectSprite_->Draw();
+	//}
 	if (helpSprite_) {
 		helpSprite_->Draw();
 	}
@@ -104,12 +104,12 @@ void Menu::Draw() {
 	if (pauseKeyboardSprite_) {
 		pauseKeyboardSprite_->Draw();
 	}
-	if (characterDisplayKeyboardSprite_) {
-		characterDisplayKeyboardSprite_->Draw();
-	}
-	if (teamSelectKeyboardSprite_) {
-		teamSelectKeyboardSprite_->Draw();
-	}
+	//if (characterDisplayKeyboardSprite_) {
+	//	characterDisplayKeyboardSprite_->Draw();
+	//}
+	//if (teamSelectKeyboardSprite_) {
+	//	teamSelectKeyboardSprite_->Draw();
+	//}
 	if (helpKeyboardSprite_) {
 		helpKeyboardSprite_->Draw();
 	}
