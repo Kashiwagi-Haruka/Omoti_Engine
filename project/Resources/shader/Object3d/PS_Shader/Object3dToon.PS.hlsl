@@ -174,6 +174,8 @@ PixelShaderOutput main(Object3dVertexShaderOutput input)
     {
         float3 N = normalize(input.normal);
         float lightAccumulation = 0.0f;
+        float3 spotColorAccumulation = float3(0.0f, 0.0f, 0.0f);
+        float spotWeight = 0.0f;
 
         float3 directionalLightVector = -normalize(gDirectionalLight.direction);
         float directionalNdotL = dot(N, directionalLightVector);
@@ -201,7 +203,17 @@ PixelShaderOutput main(Object3dVertexShaderOutput input)
             float cone = dot(-lightDirection, spotDirection);
             float falloff = saturate((cone - spotLight.cosAngle) / (spotLight.cosFalloffStart - spotLight.cosAngle));
             float NdotL = dot(N, lightDirection);
-            lightAccumulation += ComputeToonShadowMask(NdotL) * spotLight.intensity * attenuation * falloff;
+            float spotPower =
+    ComputeToonShadowMask(NdotL)
+    * spotLight.intensity
+    * attenuation
+    * falloff;
+
+            lightAccumulation += spotPower;
+
+            spotColorAccumulation += spotLight.color.rgb * spotPower;
+
+            spotWeight += spotPower;
         }
 
         for (uint index = 0; index < gAreaLightCount.count; ++index)
@@ -227,6 +239,21 @@ PixelShaderOutput main(Object3dVertexShaderOutput input)
 
         float3 baseColor = gMaterial.color.rgb * textureColor.rgb;
         float3 litColor = baseColor * shadeIntensity;
+        if (spotWeight > 0.0001f)
+        {
+            float3 spotColor = spotColorAccumulation / spotWeight;
+
+            float blend = saturate(spotWeight) * 0.75f;
+
+            litColor *= lerp(
+        float3(1.0f, 1.0f, 1.0f),
+        spotColor,
+        blend
+    );
+
+    // 属性色の輝きを少し加える
+            litColor += spotColor * blend * 0.15f;
+        }
         litColor += environmentColor * gMaterial.environmentCoefficient;
 
         output.color.rgb = litColor;

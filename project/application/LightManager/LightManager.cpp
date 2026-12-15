@@ -34,15 +34,28 @@ void LightManager::Initialize() {
 	directionalLight_.direction = {0.0f, -1.0f, 0.5f};
 	directionalLight_.intensity = 1.0f;
 
+// 必殺技用スポットライト
 	activeSpotLightCount_ = 1;
-	spotLights_[0].color = {1.0f, 1.0f, 1.0f, 1.0f};
-	spotLights_[0].position = {-50.0f, 5.0f, -50.0f};
-	spotLights_[0].direction = {0.0f, 1.0f, 0.0f};
-	spotLights_[0].intensity = 0.0f;
-	spotLights_[0].distance = 7.0f;
-	spotLights_[0].decay = 2.0f;
-	spotLights_[0].cosAngle = std::cos(std::numbers::pi_v<float> / 3.0f);
-	spotLights_[0].cosFalloffStart = std::cos(std::numbers::pi_v<float> / 4.0f);
+
+	specialLightT_ = 0.0f;
+
+	auto& spot = spotLights_[0];
+
+	spot.color = {1.0f, 1.0f, 1.0f, 1.0f};
+	spot.position = {0.0f, 8.0f, 0.0f};
+
+	// 真上から真下に照らす
+	spot.direction = {0.0f, -1.0f, 0.0f};
+
+	spot.intensity = 0.0f;
+	spot.distance = 20.0f;
+	spot.decay = 1.5f;
+
+	// 外側の角度 25度
+	spot.cosAngle = std::cos(25.0f * std::numbers::pi_v<float> / 180.0f);
+
+	// 内側の角度 15度
+	spot.cosFalloffStart = std::cos(15.0f * std::numbers::pi_v<float> / 180.0f);
 
 	ApplyLights();
 }
@@ -59,14 +72,102 @@ void LightManager::Update(Player& player) {
 	}
 
 	const Vector3 playerPosition = player.GetPosition();
+
 	pointLights_[2].position = {playerPosition.x, playerPosition.y + 2.0f, playerPosition.z};
+
+	// 必殺技のライト演出
+	UpdateSpecialLight(player);
+
+	// ライトを反映
 	ApplyLights();
+}
+void LightManager::UpdateSpecialLight(Player& player) {
+
+	const bool isSpecial = player.IsSpecialAttacking();
+
+	// 必殺技開始時は暗くする
+	// 必殺技終了時は明るさを戻す
+	const float target = isSpecial ? 1.0f : 0.0f;
+
+	const float speed = isSpecial ? 0.15f : 0.08f;
+
+	specialLightT_ = std::lerp(specialLightT_, target, speed);
+
+	// 補間の端数をなくす
+	if (std::abs(specialLightT_ - target) < 0.001f) {
+		specialLightT_ = target;
+	}
+
+	// 必殺技中の属性色を取得
+	if (isSpecial) {
+
+		switch (player.GetCurrentAttribute()) {
+
+		case Attribute::Fire:
+			specialLightColor_ = {1.0f, 0.15f, 0.03f, 1.0f};
+			break;
+
+		case Attribute::Ice:
+			specialLightColor_ = {0.15f, 0.75f, 1.0f, 1.0f};
+			break;
+
+		case Attribute::Wind:
+			specialLightColor_ = {0.1f, 1.0f, 0.55f, 1.0f};
+			break;
+
+		case Attribute::Thunder:
+			specialLightColor_ = {0.7f, 0.15f, 1.0f, 1.0f};
+			break;
+
+		case Attribute::Imaginary:
+			specialLightColor_ = {1.0f, 0.75f, 0.1f, 1.0f};
+			break;
+
+		case Attribute::Quantum:
+			specialLightColor_ = {0.25f, 0.1f, 1.0f, 1.0f};
+			break;
+
+		default:
+			specialLightColor_ = {1.0f, 1.0f, 1.0f, 1.0f};
+			break;
+		}
+	}
+
+	// プレイヤーの真上に配置
+	const Vector3 pos = player.GetPosition();
+
+	auto& spot = spotLights_[0];
+
+	spot.position = {pos.x, pos.y + 8.0f, pos.z};
+
+	spot.direction = {0.0f, -1.0f, 0.0f};
+
+	spot.color = specialLightColor_;
+
+	// 徐々にスポットライトを強くする
+	spot.intensity = std::lerp(0.0f, 6.0f, specialLightT_);
 }
 
 void LightManager::ApplyLights() {
+
 	auto* object3dCommon = Object3dCommon::GetInstance();
-	object3dCommon->SetDirectionalLight(directionalLight_);
-	object3dCommon->SetPointLights(pointLights_.data(), activePointLightCount_);
+
+	// 元のライト設定をコピー
+	auto directional = directionalLight_;
+
+	// 必殺技中は通常の10%の明るさにする
+	directional.intensity *= std::lerp(1.0f, 0.1f, specialLightT_);
+
+	// ポイントライトもコピー
+	auto points = pointLights_;
+
+	// プレイヤー付近の青いライトを弱める
+	points[2].intensity *= (1.0f - specialLightT_);
+
+	object3dCommon->SetDirectionalLight(directional);
+
+	object3dCommon->SetPointLights(points.data(), activePointLightCount_);
+
 	object3dCommon->SetSpotLights(spotLights_.data(), activeSpotLightCount_);
 }
 
