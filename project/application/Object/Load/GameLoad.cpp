@@ -142,8 +142,9 @@ void GameLoad::GameSceneLoad() {
 
 		{"tutorialWindow", "Resources/2d/tuatorial/TutorialWindow.png"},
 	
-		{"characterDisplaySwitch", "Resources/2d/CharacterDIsplay/LeftRight.png"}
-	
+		{"characterDisplaySwitch", "Resources/2d/CharacterDIsplay/LeftRight.png"},
+		
+		{"specialText",                    "Resources/2d/Text/specialText.png"	                                                          }
 	};
 
 	nextRequest_ = 0;
