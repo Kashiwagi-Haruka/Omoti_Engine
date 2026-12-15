@@ -1,8 +1,8 @@
 #include "MenuManager.h"
-#include "Team/Team.h"
 #include "Input.h"
 #include "PlayCommand/PlayCommand.h"
 #include "SpriteCommon.h"
+#include "Team/Team.h"
 
 MenuManager::MenuManager() {
 	characterDisplay_ = std::make_unique<CharacterDisplay>();
@@ -39,9 +39,6 @@ void MenuManager::Initialize(Team& team) {
 
 	characterDisplay_->Initialize(team);
 	pause_->Initialize();
-
-	// HelpDisplayは初めて開くときに初期化する。
-	// 前回提示したHelpDisplay::Open()がInitialize()を呼ぶ。
 }
 
 void MenuManager::OpenHelpDisplay() {
@@ -54,23 +51,19 @@ void MenuManager::OpenHelpDisplay() {
 }
 
 void MenuManager::Update() {
-	auto* input = Input::GetInstance();
 	auto* command = PlayCommand::GetInstance();
 
 	switch (menuType_) {
 	case Menu::NONE:
-		if (command->GetCharacterDisplay()) {
-			menuType_ = Menu::CharacterDisplay;
-		} else if (command->GetPause()) {
+
+		// キャラクター画面とチーム編成画面への移動を禁止
+		if (command->GetPause()) {
 			menuType_ = Menu::Pause;
 			pause_->Start();
-		} else if (command->GetTeamSelectDisplay()) {
-			menuType_ = Menu::TeamDisplay;
-			LoadTeamDisplay();
-			input->SetIsCursorStability(false);
-			input->SetIsCursorVisible(true);
+
 		} else if (command->GetHelpDisplay()) {
 			OpenHelpDisplay();
+
 		} else {
 			pause_->Update();
 		}
@@ -78,6 +71,7 @@ void MenuManager::Update() {
 
 	case Menu::Pause:
 		pause_->Update();
+
 		if (!pause_->IsPause()) {
 			menuType_ = Menu::NONE;
 		}
@@ -85,6 +79,7 @@ void MenuManager::Update() {
 
 	case Menu::CharacterDisplay:
 		characterDisplay_->Update();
+
 		if (command->GetESCAPE() || command->GetCharacterDisplay()) {
 			menuType_ = Menu::NONE;
 		}
@@ -92,6 +87,7 @@ void MenuManager::Update() {
 
 	case Menu::TeamDisplay:
 		teamDisplay_->Update(*team_);
+
 		if (command->GetTeamSelectDisplay() || command->GetESCAPE()) {
 			Close();
 		}
@@ -104,6 +100,7 @@ void MenuManager::Update() {
 		}
 
 		helpDisplay_->Update();
+
 		if (!helpDisplay_->IsOpen()) {
 			Close();
 		}
@@ -147,11 +144,10 @@ void MenuManager::Close() {
 		team_->ConfirmComposition();
 		UnloadTeamDisplay();
 	}
+
 	if (menuType_ == Menu::HelpDisplay) {
 		helpDisplay_->Close();
 
-		// ゲーム画面に戻る。
-		// Altを押している場合はカーソル表示を維持する。
 		auto* input = Input::GetInstance();
 
 		const bool altHeld = input->PushKey(DIK_LMENU) || input->PushKey(DIK_RMENU);

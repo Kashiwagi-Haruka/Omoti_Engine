@@ -60,12 +60,12 @@ void Team::Initialize() {
 		memberHPMax_[0] = std::max(1, static_cast<int>(std::ceil(ownedCharacters_[0]->GetParameter().HP)));
 		memberHP_[0] = memberHPMax_[0];
 	}
-	if (ownedCharacterIconHandles_.size() >= 2) {
-		occupiedSlots_[1] = true;
-		teamMemberCharacterIndices_[1] = 1;
-		memberHPMax_[1] = std::max(1, static_cast<int>(std::ceil(ownedCharacters_[1]->GetParameter().HP)));
-		memberHP_[1] = memberHPMax_[1];
-	}
+	//if (ownedCharacterIconHandles_.size() >= 2) {
+	//	occupiedSlots_[1] = true;
+	//	teamMemberCharacterIndices_[1] = 1;
+	//	memberHPMax_[1] = std::max(1, static_cast<int>(std::ceil(ownedCharacters_[1]->GetParameter().HP)));
+	//	memberHP_[1] = memberHPMax_[1];
+	//}
 	activeSlotIndex_ = 0;
 	characterSwitchTriggered_ = false;
 	ConfirmComposition();
