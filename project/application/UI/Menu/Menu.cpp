@@ -4,6 +4,7 @@
 #include "Input.h"
 #include "GameBase.h"
 #include "PlayCommand/PlayCommand.h"
+#include <cmath>
 namespace{
 constexpr Vector2 kIconMargin = { 20.0f, 20.0f };
 constexpr Vector2 kIconSize = {40.0f, 40.0f};
@@ -11,7 +12,7 @@ constexpr Vector2 kSelectIconSize = {45.0f, 45.0f};
 
 constexpr Vector2 kKeyIconSize = {60.0f, 60.0f};
 constexpr float kKeyMarginY = 0.0f;
-constexpr Vector2 kKeyAncor = {0.0f, 0.0f};
+constexpr Vector2 kKeyAncor = {1.0f, 0.0f};
 }
 
 Menu::Menu() { 
@@ -69,6 +70,24 @@ void Menu::Initialize() {
 	helpKeyboardSprite_->SetPosition({helpSprite_->GetPosition().x, helpSprite_->GetPosition().y + kKeyMarginY + (kIconSize.y / 2.0f)});
 	helpKeyboardSprite_->SetAnchorPoint(kKeyAncor);
 
+	auto* textureManager = TextureManager::GetInstance();
+
+	// Keyboard
+	pauseKeyTexture_ = textureManager->GetTextureIndexByfilePath("Resources/2d/Menu/Keyboard/PauseKey.png");
+
+	helpKeyTexture_ = textureManager->GetTextureIndexByfilePath("Resources/2d/Menu/Keyboard/HelpKey.png");
+
+	// Pad
+	pausePadTexture_ = textureManager->GetTextureIndexByfilePath("Resources/2d/Menu/Pad/PausePad.png");
+
+	helpPadTexture_ = textureManager->GetTextureIndexByfilePath("Resources/2d/Menu/Pad/HelpPad.png");
+
+	// 初期表示
+	isUsingPad_ = false;
+
+	pauseKeyboardSprite_->Initialize(pauseKeyTexture_);
+	helpKeyboardSprite_->Initialize(helpKeyTexture_);
+
 	pauseSprite_->Update();
 	characterDisplaySprite_->Update();
 	teamSelectSprite_->Update();
@@ -80,11 +99,16 @@ void Menu::Initialize() {
 }
 void Menu::Update() {
 
-	UpdateIcon(pauseSprite_.get(),pauseKeyboardSprite_.get()); 
-	UpdateIcon(characterDisplaySprite_.get(),characterDisplayKeyboardSprite_.get()); 
-	UpdateIcon(teamSelectSprite_.get(),teamSelectKeyboardSprite_.get()); 
-	UpdateIcon(helpSprite_.get(),helpKeyboardSprite_.get()); 
+	// 操作デバイスの更新
+	UpdateInputDevice();
 
+	UpdateIcon(pauseSprite_.get(), pauseKeyboardSprite_.get());
+
+	UpdateIcon(characterDisplaySprite_.get(), characterDisplayKeyboardSprite_.get());
+
+	UpdateIcon(teamSelectSprite_.get(), teamSelectKeyboardSprite_.get());
+
+	UpdateIcon(helpSprite_.get(), helpKeyboardSprite_.get());
 }
 void Menu::Draw() { 
 	if (pauseSprite_){
@@ -135,4 +159,92 @@ void Menu::UpdateIcon(Sprite* sprite,Sprite* keySprite){
 	keySprite->SetColor({1.0f, 1.0f, 1.0f, 1.0f});
 	keySprite->Update();
 	return;
+}
+void Menu::UpdateInputDevice() {
+
+	auto* input = Input::GetInstance();
+
+	const bool prevUsingPad = isUsingPad_;
+
+	bool padInput = false;
+	bool keyboardInput = false;
+
+	// Padのボタン入力
+	for (int i = 0; i < static_cast<int>(Input::PadButton::kMaxButtons); ++i) {
+
+		if (input->TriggerButton(static_cast<Input::PadButton>(i))) {
+
+			padInput = true;
+			break;
+		}
+	}
+
+	// スティック入力
+	constexpr float kStickThreshold = 0.3f;
+
+	if (std::abs(input->GetJoyStickLX()) > kStickThreshold || std::abs(input->GetJoyStickLY()) > kStickThreshold || std::abs(input->GetJoyStickRX()) > kStickThreshold ||
+	    std::abs(input->GetJoyStickRY()) > kStickThreshold) {
+
+		padInput = true;
+	}
+
+	// LT・RT
+	if (input->TriggerLeftTrigger() || input->TriggerRightTrigger()) {
+
+		padInput = true;
+	}
+
+	// キーボード入力
+	for (int i = 0; i < 256; ++i) {
+
+		if (input->TriggerKey(static_cast<BYTE>(i))) {
+			keyboardInput = true;
+			break;
+		}
+	}
+
+	// マウス入力
+	const Vector2 mouseMove = input->GetMouseMove();
+
+	if (mouseMove.x != 0.0f || mouseMove.y != 0.0f || input->GetMouseWheelDelta() != 0.0f || input->TriggerMouseButton(Input::MouseButton::kLeft) ||
+	    input->TriggerMouseButton(Input::MouseButton::kRight) || input->TriggerMouseButton(Input::MouseButton::kMiddle)) {
+
+		keyboardInput = true;
+	}
+
+	// 操作デバイスを決定
+	if (padInput) {
+		isUsingPad_ = true;
+	} else if (keyboardInput) {
+		isUsingPad_ = false;
+	}
+
+	// 操作デバイスが変わった瞬間だけ画像変更
+	if (prevUsingPad != isUsingPad_) {
+		ChangeInputUI();
+	}
+}
+void Menu::ChangeInputUI() {
+
+	if (isUsingPad_) {
+
+		// Pad
+		pauseKeyboardSprite_->SetTextureHandle(pausePadTexture_);
+
+		helpKeyboardSprite_->SetTextureHandle(helpPadTexture_);
+
+	} else {
+
+		// Keyboard
+		pauseKeyboardSprite_->SetTextureHandle(pauseKeyTexture_);
+
+		helpKeyboardSprite_->SetTextureHandle(helpKeyTexture_);
+	}
+
+	// テクスチャ変更後にサイズを再設定
+	pauseKeyboardSprite_->SetScale(kKeyIconSize);
+	helpKeyboardSprite_->SetScale(kKeyIconSize);
+
+	pauseKeyboardSprite_->Update();
+	helpKeyboardSprite_->Update();
 }
