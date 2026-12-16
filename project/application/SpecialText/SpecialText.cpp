@@ -5,11 +5,11 @@ void SpecialText::Initialize(std::string string){
 	changeStart_ = false; 
 	string_ = string;
 	stringSprites_.clear();
-	AddSprite({0, 0});
-	for (auto i = string.begin(); i < string.end(); i++) {
-		AddSprite(GetAlphabetPosition(string_[*i]));
-	}
-	AddSprite({0, 0});
+	//AddSprite({0, 0});
+	//for (auto i = string.begin(); i < string.end(); i++) {
+	//	AddSprite(GetAlphabetPosition(string_[*i]));
+	//}
+	//AddSprite({0, 0});
 }
 Vector2 SpecialText::GetAlphabetPosition(char alphabet) {
 	Vector2 position = {0.0f,0.0f};
