@@ -64,7 +64,10 @@ void MenuManager::Update() {
 		} else if (command->GetHelpDisplay()) {
 			OpenHelpDisplay();
 
-		} else {
+		} else if(command->GetCharacterDisplay()){
+			menuType_ = Menu::CharacterDisplay;
+		}
+		else {
 			pause_->Update();
 		}
 		break;
