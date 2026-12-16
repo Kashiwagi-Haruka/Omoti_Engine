@@ -144,7 +144,7 @@ void GameLoad::GameSceneLoad() {
 	
 		{"characterDisplaySwitch", "Resources/2d/CharacterDIsplay/LeftRight.png"},
 		
-		{"specialText",                    "Resources/2d/Text/specialText.png"	                                                          }
+		{"specialText",                    "Resources/2d/Text/specialtext.png"	                                                          }
 	};
 
 	nextRequest_ = 0;

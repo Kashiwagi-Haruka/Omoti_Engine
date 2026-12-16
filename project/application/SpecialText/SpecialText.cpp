@@ -3,14 +3,15 @@
 
 void SpecialText::Initialize(std::string string){ 
 	changeStart_ = false; 
-	//std::unique_ptr<Sprite> StartSprite;
-	//StartSprite->Initialize(GameLoad::GetInstance()->GetTextureHandle("specialText"));
-	//stringSprites_.push_back(StartSprite);
-	//for (auto& stringSprite : stringSprites_) {
-	//	
-	/*}*/
+	string_ = string;
+	stringSprites_.clear();
+	AddSprite({0, 0});
+	for (auto i = string.begin(); i < string.end(); i++) {
+		AddSprite(GetAlphabetPosition(string_[*i]));
+	}
+	AddSprite({0, 0});
 }
-Vector2 SpecialText::GetAlphabetPosition(std::string alphabet) {
+Vector2 SpecialText::GetAlphabetPosition(char alphabet) {
 	Vector2 position = {0.0f,0.0f};
 	if ("a") {
 		position.x = stringUVSize_.x * 2;
