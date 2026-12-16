@@ -17,8 +17,8 @@ class SpecialText {
 	Vector2 Anchor_;
 
 	
-	Vector2 GetAlphabetPosition(std::string alphabet);
-	
+	Vector2 GetAlphabetPosition(char alphabet);
+	void AddSprite(Vector2 position);
 
 public:
 
