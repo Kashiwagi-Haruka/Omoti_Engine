@@ -669,6 +669,9 @@
     <ClCompile Include="application\Object\Characters\Enemy\Base\EnemyFreezingEffect.cpp" />
     <ClCompile Include="application\Object\Player\Move\PlayerMove.cpp" />
     <ClCompile Include="application\SpecialText\SpecialText.cpp" />
+    <ClCompile Include="application\Inventory\Bag.cpp" />
+    <ClCompile Include="application\Inventory\EquipmentManager.cpp" />
+    <ClCompile Include="application\Menu\Bag\BagMenu.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Camera\Camera.h">
@@ -1344,6 +1347,10 @@
     <ClInclude Include="application\Object\Characters\Playable\PlayableAnimationDefinition.h" />
     <ClInclude Include="application\Option\CameraSettings.h" />
     <ClInclude Include="application\Option\GameSettings.h" />
+    <ClInclude Include="application\Inventory\Bag.h" />
+    <ClInclude Include="application\Inventory\EquipmentManager.h" />
+    <ClInclude Include="application\Inventory\Item.h" />
+    <ClInclude Include="application\Menu\Bag\BagMenu.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />

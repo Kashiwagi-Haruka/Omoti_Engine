@@ -1,3 +1,4 @@
+#include <array>
 enum class EquipmentTypes{
 	HEAD,//頭
 	NECK,//首
@@ -38,13 +39,13 @@ enum class EquipmentName {
 
 struct EquipParameters{
 	EquipUpParametersType parameter;
-	int upgreatCount = 0;
+	
+	int upGreatCount = 0;
 };
+
 class BaseEquipment{
 	EquipmentTypes type_;
 	EquipmentName name_;
-	EquipParameters parameterFirst_;
-	EquipParameters parameterSecond_;
-	EquipParameters parameterThird_;
-	EquipParameters parameterFour_;
+	std::array<EquipParameters,4> parameter_;
+	std::array<std::array<float, 5>, 4> upGreatValue_;
 };

@@ -222,6 +222,8 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
     <ClCompile Include="application\CameraController\LockOnCamera\AutoLockOnCamera\AutoLockOnCamera.cpp" />
     <ClCompile Include="application\Object\Characters\Enemy\EnemyReactions.cpp" />
     <ClCompile Include="application\Object\Characters\Enemy\Base\EnemyFreezingEffect.cpp" />
+    <ClCompile Include="application\Inventory\Bag.cpp" />
+    <ClCompile Include="application\Menu\Bag\BagMenu.cpp" />
     <ClCompile Include="Engine\math\Easing.cpp" />
     <ClCompile Include="Engine\Editor\EditorTool\Command\EditorCommand.cpp" />
     <ClCompile Include="Engine\Audio\AudioMixer.cpp" />
@@ -256,6 +258,7 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
     <ClCompile Include="Engine\Texture\Text\FreetypeManager\Font\Font.cpp" />
     <ClCompile Include="Engine\Texture\Text\FreetypeManager\FreeTypeManager.cpp" />
     <ClCompile Include="Engine\Texture\Text\Text.cpp" />
+    <ClCompile Include="application\Inventory\EquipmentManager.cpp" />
     <ClCompile Include="externals\imgui\imgui.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
@@ -401,6 +404,7 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="application\CameraController\TargetOrbitCamera.h" />
+    <ClInclude Include="application\Inventory\Item.h" />
     <ClInclude Include="application\Menu\CharacterDisplay\CharacterDisplayMenuType.h" />
     <ClInclude Include="application\Object\Characters\Enemy\Base\Parameter\EnemyParameter.h" />
     <ClInclude Include="application\Object\Characters\Enemy\EnemyFactory.h" />
@@ -478,6 +482,8 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
     <ClInclude Include="application\CameraController\LockOnCamera\AutoLockOnCamera\AutoLockOnCamera.h" />
     <ClInclude Include="application\Object\Characters\Enemy\EnemyReactions.h" />
     <ClInclude Include="application\Object\Characters\Enemy\Base\EnemyFreezingEffect.h" />
+    <ClInclude Include="application\Inventory\Bag.h" />
+    <ClInclude Include="application\Menu\Bag\BagMenu.h" />
     <ClInclude Include="Engine\math\Easing.h" />
     <ClInclude Include="Engine\Editor\EditorTool\Command\EditorCommand.h" />
     <ClInclude Include="Engine\Audio\AudioMixer.h" />
@@ -528,6 +534,7 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
     <ClInclude Include="Engine\Texture\Text\FreetypeManager\Font\Font.h" />
     <ClInclude Include="Engine\Texture\Text\FreetypeManager\FreeTypeManager.h" />
     <ClInclude Include="Engine\Texture\Text\Text.h" />
+    <ClInclude Include="application\Inventory\EquipmentManager.h" />
     <ClInclude Include="externals\imgui\imconfig.h" />
     <ClInclude Include="externals\imgui\imgui.h" />
     <ClInclude Include="externals\imgui\imgui_impl_dx12.h" />
