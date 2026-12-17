@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <numeric>
 enum class EquipmentTypes{
 	HEAD,//頭
 	NECK,//首
@@ -41,10 +42,10 @@ enum class EquipmentName {
 
 struct EquipParameters{
 	EquipUpParametersType parameter;
-	float initialValue_;
-	std::array<float, 5> upGradeValue_;
+	float initialValue_{};
+	std::array<float, 5> upGradeValue_{};
 	int upGradeCount = 0;
-	float GetTotalValue() const { return ; }
+	float GetTotalValue() const { return std::accumulate(upGradeValue_.begin(),upGradeValue_.end(),initialValue_); }
 };
 
 class BaseEquipment{
@@ -68,6 +69,7 @@ public:
 	int GetID() const { return ID_; }
 	EquipmentTypes GetType() const { return type_; }
 	EquipmentName GetName() const { return name_; }
-	EquipParameters GetParameters() const { return parameters_; }
+	EquipParameters GetMainParameters() const { return mainParameter_; }
+	std::array<EquipParameters,4> GetSubParameters() const { return subParameters_; }
 	
 };
