@@ -502,6 +502,7 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
     <ClInclude Include="Engine\Editor\EditorTool\ToolBar\ToolBar.h" />
     <ClInclude Include="Engine\Loadfile\TXT\TxtManager.h" />
     <ClInclude Include="Engine\math\QuaternionTransform.h" />
+    <ClInclude Include="Engine\math\Random.h" />
     <ClInclude Include="Engine\ScreenShot\ScreenShot.h" />
     <ClInclude Include="Engine\Texture\Data\Color.h" />
     <ClInclude Include="Engine\Texture\Data\Material.h" />

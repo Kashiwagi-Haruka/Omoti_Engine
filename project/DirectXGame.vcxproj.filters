@@ -1352,6 +1352,7 @@
     <ClInclude Include="application\Inventory\EquipmentManager.h" />
     <ClInclude Include="application\Inventory\Item.h" />
     <ClInclude Include="application\Menu\Bag\BagMenu.h" />
+    <ClInclude Include="Engine\math\Random.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />
