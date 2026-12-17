@@ -5,7 +5,7 @@
 class Bag {
 
 	private:
-	std::unordered_map<BaseEquipment, > equipments_;
+	std::unordered_map<std::uint64_t,BaseEquipment> equipments_;
 	std::int64_t nextEquipmentId_;
 
 	public:

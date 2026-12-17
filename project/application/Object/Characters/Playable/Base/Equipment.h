@@ -8,7 +8,8 @@ enum class EquipmentTypes{
 	SHOES,//靴
 };
 
-enum class EquipUpParametersType{ 
+enum class EquipUpParametersType {
+	NONE,
 	//HP実数値
 	HPRealValue,
 	//HPパーセント
@@ -40,22 +41,33 @@ enum class EquipmentName {
 
 struct EquipParameters{
 	EquipUpParametersType parameter;
+	float initialValue_;
 	std::array<float, 5> upGradeValue_;
 	int upGradeCount = 0;
+	float GetTotalValue() const { return ; }
 };
 
 class BaseEquipment{
 private:
+	int ID_ = 1;
 	EquipmentTypes type_ = EquipmentTypes::HEAD;
 	EquipmentName name_ = EquipmentName::TheDayofDeparture;
-	std::array<EquipParameters, 4> parameters_{};
-	int ID_ = 1;
+	
+	int rarity_ = 3;
+	int level_;
+	int experience_;
+	bool isLocked_;
+
+	EquipParameters mainParameter_;
+	std::array<EquipParameters, 4> subParameters_{};
 
 public:
 	void UpGrade();
+	void AddSubParameter();
+	void UpGradeSubParameter();
 	int GetID() const { return ID_; }
 	EquipmentTypes GetType() const { return type_; }
 	EquipmentName GetName() const { return name_; }
 	EquipParameters GetParameters() const { return parameters_; }
-	float GetTotalValue() const { return parameters_; }
+	
 };
