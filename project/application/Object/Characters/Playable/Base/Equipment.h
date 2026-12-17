@@ -63,6 +63,7 @@ private:
 	std::array<EquipParameters, 4> subParameters_{};
 
 public:
+	void Initialize(EquipUpParametersType mainType, float mainValue);
 	void UpGrade();
 	void AddSubParameter();
 	void UpGradeSubParameter();
