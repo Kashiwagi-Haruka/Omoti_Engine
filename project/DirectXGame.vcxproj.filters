@@ -672,6 +672,7 @@
     <ClCompile Include="application\Inventory\Bag.cpp" />
     <ClCompile Include="application\Inventory\EquipmentManager.cpp" />
     <ClCompile Include="application\Menu\Bag\BagMenu.cpp" />
+    <ClCompile Include="application\Object\Characters\Playable\Base\Equipment.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Camera\Camera.h">
