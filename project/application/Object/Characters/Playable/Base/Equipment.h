@@ -48,36 +48,47 @@ struct EquipParameters{
 	float GetTotalValue() const { return std::accumulate(upGradeValue_.begin(),upGradeValue_.end(),initialValue_); }
 };
 
-class BaseEquipment{
+class BaseEquipment {
+
 private:
-	int ID_ = 1;
 	EquipmentTypes type_ = EquipmentTypes::HEAD;
 	EquipmentName name_ = EquipmentName::TheDayofDeparture;
-	
+
 	int rarity_ = 3;
 	int level_ = 0;
 	int experience_ = 0;
+
 	bool isLocked_ = false;
 
 	EquipParameters mainParameter_{};
 	std::array<EquipParameters, 4> subParameters_{};
 
-
-public:
-	void Initialize(EquipUpParametersType mainType, float mainValue);
-	void UpGrade();
+	// 内部処理
 	void AddSubParameter();
 	void UpGradeSubParameter();
-	std::uint64_t GetID() const { return ID_; }
 
+public:
+	// 初期化
+	void Initialize(EquipUpParametersType mainType, float mainValue);
+
+	// 強化
+	void UpGrade();
+
+	// Getter
 	int GetLevel() const { return level_; }
 
 	int GetRarity() const { return rarity_; }
 
 	bool IsLocked() const { return isLocked_; }
+
 	EquipmentTypes GetType() const { return type_; }
+
 	EquipmentName GetName() const { return name_; }
-	EquipParameters GetMainParameters() const { return mainParameter_; }
-	std::array<EquipParameters,4> GetSubParameters() const { return subParameters_; }
-	
+
+	const EquipParameters& GetMainParameters() const { return mainParameter_; }
+
+	const std::array<EquipParameters, 4>& GetSubParameters() const { return subParameters_; }
+
+	// ロック状態変更
+	void SetLocked(bool locked) { isLocked_ = locked; }
 };

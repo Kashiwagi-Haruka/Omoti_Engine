@@ -17,27 +17,30 @@ private:
 	std::uint64_t nextEquipmentId_ = 1;
 
 public:
-	// 装備を追加
+	// 装備追加
 	std::uint64_t AddEquipment(BaseEquipment equipment);
 
-	// 装備を削除
+	// 装備削除
 	bool RemoveEquipment(std::uint64_t id);
 
-	// 装備を取得
+	// 装備取得
 	const BaseEquipment* GetEquipment(std::uint64_t id) const;
 
-	// 装備の所持確認
+	// 所持確認
 	bool HasEquipment(std::uint64_t id) const;
 
-	// 装備の所持数を取得
+	// 所持数取得
 	std::size_t GetEquipmentCount() const;
 
-	// 全装備のID一覧を取得
+	// 全装備一覧
 	std::vector<std::uint64_t> GetEquipmentList() const;
 
-	// 部位別の装備ID一覧を取得
+	// 部位別装備一覧
 	std::vector<std::uint64_t> GetEquipmentList(EquipmentTypes type) const;
 
-	// 装備を強化
+	// 装備強化
 	bool UpgradeEquipment(std::uint64_t id);
+
+	// ロック状態の変更
+	bool SetEquipmentLocked(std::uint64_t id, bool locked);
 };
