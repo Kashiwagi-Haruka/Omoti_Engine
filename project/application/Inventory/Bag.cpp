@@ -6,16 +6,12 @@
 // 装備追加
 std::uint64_t Bag::AddEquipment(BaseEquipment equipment) {
 
-	// 発行するIDを取得
+	// 発行するID
 	const std::uint64_t id = nextEquipmentId_;
 
-	// IDが無効の場合
 	if (id == 0) {
 		return 0;
 	}
-
-	// 装備にIDを設定
-	equipment.ID_ = id;
 
 	// バッグに登録
 	auto result = equipments_.emplace(id, std::move(equipment));
@@ -33,19 +29,17 @@ std::uint64_t Bag::AddEquipment(BaseEquipment equipment) {
 
 
 // 装備削除
-
 bool Bag::RemoveEquipment(std::uint64_t id) {
 
-	// 装備を検索
 	auto it = equipments_.find(id);
 
-	// 存在しない場合
+	// 装備が存在しない
 	if (it == equipments_.end()) {
 		return false;
 	}
 
-	// ロックされている場合
-	if (it->second.isLocked_) {
+	// ロックされている
+	if (it->second.IsLocked()) {
 		return false;
 	}
 
@@ -55,9 +49,8 @@ bool Bag::RemoveEquipment(std::uint64_t id) {
 	return true;
 }
 
-//==================================================
+
 // 装備取得
-//==================================================
 const BaseEquipment* Bag::GetEquipment(std::uint64_t id) const {
 
 	auto it = equipments_.find(id);
@@ -69,19 +62,15 @@ const BaseEquipment* Bag::GetEquipment(std::uint64_t id) const {
 	return &it->second;
 }
 
-//==================================================
 // 装備所持確認
-//==================================================
 bool Bag::HasEquipment(std::uint64_t id) const { return equipments_.contains(id); }
 
-//==================================================
+
 // 装備所持数
-//==================================================
 std::size_t Bag::GetEquipmentCount() const { return equipments_.size(); }
 
-//==================================================
+
 // 全装備一覧
-//==================================================
 std::vector<std::uint64_t> Bag::GetEquipmentList() const {
 
 	std::vector<std::uint64_t> result;
@@ -138,4 +127,16 @@ bool Bag::UpgradeEquipment(std::uint64_t id) {
 
 	// レベルが上がったか確認
 	return equipment.GetLevel() > beforeLevel;
+}
+bool Bag::SetEquipmentLocked(std::uint64_t id, bool locked) {
+
+	auto it = equipments_.find(id);
+
+	if (it == equipments_.end()) {
+		return false;
+	}
+
+	it->second.SetLocked(locked);
+
+	return true;
 }
