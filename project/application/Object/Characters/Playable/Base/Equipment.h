@@ -1,3 +1,4 @@
+#pragma once
 #include <array>
 enum class EquipmentTypes{
 	HEAD,//頭
@@ -17,9 +18,9 @@ enum class EquipUpParametersType{
 	//攻撃パーセント
 	AttackPercent,
 	//防御実数値
-	DiffenceRealValue,
+	DefenseRealValue,
 	//防御パーセント
-	DiffencePercent,
+	DefensePercent,
 	// クリティカル率
 	CriticalRate,
 	// クリティカルダメージ
@@ -39,13 +40,22 @@ enum class EquipmentName {
 
 struct EquipParameters{
 	EquipUpParametersType parameter;
-	
-	int upGreatCount = 0;
+	std::array<float, 5> upGradeValue_;
+	int upGradeCount = 0;
 };
 
 class BaseEquipment{
-	EquipmentTypes type_;
-	EquipmentName name_;
-	std::array<EquipParameters,4> parameter_;
-	std::array<std::array<float, 5>, 4> upGreatValue_;
+private:
+	EquipmentTypes type_ = EquipmentTypes::HEAD;
+	EquipmentName name_ = EquipmentName::TheDayofDeparture;
+	std::array<EquipParameters, 4> parameters_{};
+	int ID_ = 1;
+
+public:
+	void UpGrade();
+	int GetID() const { return ID_; }
+	EquipmentTypes GetType() const { return type_; }
+	EquipmentName GetName() const { return name_; }
+	EquipParameters GetParameters() const { return parameters_; }
+	float GetTotalValue() const { return parameters_; }
 };
