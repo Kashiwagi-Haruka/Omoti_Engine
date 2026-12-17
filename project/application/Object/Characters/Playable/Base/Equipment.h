@@ -61,14 +61,20 @@ private:
 
 	EquipParameters mainParameter_{};
 	std::array<EquipParameters, 4> subParameters_{};
-	void UpGrade();
-	void AddSubParameter();
-	void UpGradeSubParameter();
+
 
 public:
 	void Initialize(EquipUpParametersType mainType, float mainValue);
+	void UpGrade();
+	void AddSubParameter();
+	void UpGradeSubParameter();
+	std::uint64_t GetID() const { return ID_; }
 
-	int GetID() const { return ID_; }
+	int GetLevel() const { return level_; }
+
+	int GetRarity() const { return rarity_; }
+
+	bool IsLocked() const { return isLocked_; }
 	EquipmentTypes GetType() const { return type_; }
 	EquipmentName GetName() const { return name_; }
 	EquipParameters GetMainParameters() const { return mainParameter_; }
