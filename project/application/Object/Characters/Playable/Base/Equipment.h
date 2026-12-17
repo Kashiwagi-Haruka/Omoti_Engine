@@ -55,11 +55,11 @@ private:
 	EquipmentName name_ = EquipmentName::TheDayofDeparture;
 	
 	int rarity_ = 3;
-	int level_;
-	int experience_;
-	bool isLocked_;
+	int level_ = 0;
+	int experience_ = 0;
+	bool isLocked_ = false;
 
-	EquipParameters mainParameter_;
+	EquipParameters mainParameter_{};
 	std::array<EquipParameters, 4> subParameters_{};
 
 public:

@@ -164,6 +164,7 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
     <ClCompile Include="application\Object\Characters\Enemy\EnemyFactory.cpp" />
     <ClCompile Include="application\Object\Characters\Enemy\Individual\BrainStealer\BrainStealer.cpp" />
     <ClCompile Include="application\Object\Characters\Enemy\Individual\Switch\SwitchEnemy.cpp" />
+    <ClCompile Include="application\Object\Characters\Playable\Base\Equipment.cpp" />
     <ClCompile Include="application\Object\Characters\Playable\Weapon\Allow\Allow.cpp" />
     <ClCompile Include="application\CameraController\LockOnCamera\LockOnCamera.cpp" />
     <ClCompile Include="application\Object\Characters\Enemy\Adhesion\Adhesion.cpp" />
