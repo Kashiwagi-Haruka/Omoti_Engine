@@ -61,12 +61,13 @@ private:
 
 	EquipParameters mainParameter_{};
 	std::array<EquipParameters, 4> subParameters_{};
-
-public:
-	void Initialize(EquipUpParametersType mainType, float mainValue);
 	void UpGrade();
 	void AddSubParameter();
 	void UpGradeSubParameter();
+
+public:
+	void Initialize(EquipUpParametersType mainType, float mainValue);
+
 	int GetID() const { return ID_; }
 	EquipmentTypes GetType() const { return type_; }
 	EquipmentName GetName() const { return name_; }
