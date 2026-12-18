@@ -1,7 +1,12 @@
 #include "EquipmentManager.h"
 
-bool EquipmentManager::Equip(const std::string& characterName, uint64_t equipmentID) {
-
+bool EquipmentManager::Equip(const std::string& characterName, uint64_t equipmentID) { 
+	if (bag_->GetEquipment(equipmentID)) {
+		
+	} else {
+		return false;
+	}
+	return true;
 }
 bool EquipmentManager::UnEquip(const std::string& characterName, EquipmentTypes equipmentType) {
 
