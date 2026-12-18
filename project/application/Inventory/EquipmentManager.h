@@ -10,6 +10,7 @@ class EquipmentManager {
 	//キャラクターごとの装備情報
 	std::unordered_map<std::string, EquipmentSlots> equippedItems_;
 
+	Bag* bag_;
 
 	public:
 
