@@ -1,21 +1,30 @@
 #pragma once
 #include "Object/Characters/Playable/Base/Equipment.h"
+#include "Bag.h"
+#include <optional>
+#include <string>
+#include <cstdint>
 class EquipmentManager {
+	//装備情報
+	using EquipmentSlots = std::array<std::uint64_t,5>;
+	//キャラクターごとの装備情報
+	std::unordered_map<std::string, EquipmentSlots> equippedItems_;
+
 
 	public:
 
 	// 装備する
-	void Equip();
+	bool Equip(const std::string& characterName,uint64_t equipmentID);
 	//	装備を外す
-	void UnEquip();
+	bool UnEquip(const std::string& characterName, EquipmentTypes equipmentType);
 	//装備中のID取得
-	int GetEquippedID()const;
+	uint64_t GetEquippedID(const std::string& characterName, EquipmentTypes equipmentType) const;
 	// 全5部位の取得
-	EquipmentTypes GetEquipmentItems() const;
+	std::array<EquipmentTypes, 5> GetEquipmentItems(const std::string& characterName) const;
 	//	装備中か確認
-	bool isEquipped()const;
+	bool isEquipped(uint64_t equipmentID) const;
 	//誰が装備しているか取得
-	void GetEquipmentOwner();
+	std::optional<std::string> GetEquipmentOwner(uint64_t equipmentID);
 
 
 };

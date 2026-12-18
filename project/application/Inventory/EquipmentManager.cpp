@@ -1,12 +1,12 @@
 #include "EquipmentManager.h"
 
-void EquipmentManager::Equip(){
+bool EquipmentManager::Equip(const std::string& characterName, uint64_t equipmentID) {
 
 }
-void EquipmentManager::UnEquip(){
+bool EquipmentManager::UnEquip(const std::string& characterName, EquipmentTypes equipmentType) {
 
 }
-int EquipmentManager::GetEquippedID()const{}
-EquipmentTypes EquipmentManager::GetEquipmentItems() const {}
-bool EquipmentManager::isEquipped() const {}
-void EquipmentManager::GetEquipmentOwner() {}
+uint64_t EquipmentManager::GetEquippedID(const std::string& characterName, EquipmentTypes equipmentType) const {}
+std::array<EquipmentTypes, 5> EquipmentManager::GetEquipmentItems(const std::string& characterName) const {}
+bool EquipmentManager::isEquipped(uint64_t equipmentID) const {}
+std::optional<std::string> EquipmentManager::GetEquipmentOwner(uint64_t equipmentID) {}
