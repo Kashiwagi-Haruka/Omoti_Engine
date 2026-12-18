@@ -65,12 +65,15 @@ float GetRandomValue(EquipUpParametersType type) {
 }
 
 } // namespace
-void BaseEquipment::Initialize(EquipUpParametersType mainType, float mainValue) {
+void BaseEquipment::Initialize(EquipmentTypes type, EquipUpParametersType mainType, float mainValue) {
 
 	level_ = 0;
 	experience_ = 0;
 	rarity_ = 5;
 	isLocked_ = false;
+
+	//部位設定
+	type_ = type;
 
 	// パラメーターを初期化
 	mainParameter_ = {};
