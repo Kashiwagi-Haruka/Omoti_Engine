@@ -10,10 +10,10 @@ class EquipmentManager {
 	//キャラクターごとの装備情報
 	std::unordered_map<std::string, EquipmentSlots> equippedItems_;
 
-	Bag* bag_;
+	Bag& bag_;
 
 	public:
-
+	explicit EquipmentManager(Bag& bag) : bag_(bag) {}
 	// 装備する
 	bool Equip(const std::string& characterName,uint64_t equipmentID);
 	//	装備を外す
@@ -21,11 +21,11 @@ class EquipmentManager {
 	//装備中のID取得
 	uint64_t GetEquippedID(const std::string& characterName, EquipmentTypes equipmentType) const;
 	// 全5部位の取得
-	std::array<EquipmentTypes, 5> GetEquipmentItems(const std::string& characterName) const;
+	EquipmentSlots GetEquipmentItems(const std::string& characterName) const;
 	//	装備中か確認
 	bool isEquipped(uint64_t equipmentID) const;
 	//誰が装備しているか取得
-	std::optional<std::string> GetEquipmentOwner(uint64_t equipmentID);
+	std::optional<std::string> GetEquipmentOwner(uint64_t equipmentID)const ;
 
 
 };
