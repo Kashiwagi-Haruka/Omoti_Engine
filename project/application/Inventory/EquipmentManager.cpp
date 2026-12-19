@@ -17,8 +17,20 @@ const BaseEquipment* equipment = bag_.GetEquipment(equipmentID);
 	return true;
 }
 bool EquipmentManager::UnEquip(const std::string& characterName, EquipmentTypes equipmentType) { 
-	
-	
+		// キャラクターを検索
+	auto it = equippedItems_.find(characterName);
+	// キャラクターの装備情報が存在しない場合
+	if (it == equippedItems_.end()) {
+		return 0;
+	}
+	// 装備部位を配列の添字に変換
+	std::size_t index = static_cast<std::size_t>(equipmentType);
+
+	// 配列の範囲外なら終了
+	if (index >= it->second.size()) {
+		return 0;
+	}
+	it->second[index] = 0;
 
 	return true; 
 }
@@ -44,7 +56,22 @@ std::uint64_t EquipmentManager::GetEquippedID(const std::string& characterName, 
 	return it->second[index];
 }
 EquipmentManager::EquipmentSlots EquipmentManager::GetEquipmentItems(const std::string& characterName) const {
+	// キャラクターを検索
+	auto it = equippedItems_.find(characterName);
 
+	// キャラクターの装備情報が存在しない場合
+	if (it == equippedItems_.end()) {
+		return {};
+	}
+
+	return it->second;
 }
-bool EquipmentManager::isEquipped(uint64_t equipmentID) const {}
+bool EquipmentManager::isEquipped(uint64_t equipmentID) const {
+	const BaseEquipment* equipment = bag_.GetEquipment(equipmentID);
+
+	if (!equipment) {
+		return false;
+	}
+	return true;
+}
 std::optional<std::string> EquipmentManager::GetEquipmentOwner(uint64_t equipmentID)const {}
