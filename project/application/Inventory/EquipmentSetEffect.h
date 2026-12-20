@@ -1,4 +1,8 @@
 #pragma once
+#include "Bag.h"
+#include "EquipmentManager.h"
+#include <string>
+#include <unordered_map>
 class EquipmentSetEffect {
 public:
 	struct EquipmentSetBonus {
@@ -12,6 +16,6 @@ public:
 
 		float attributeAffinity = 0.0f;
 	};
-	void Update();
+	static EquipmentSetBonus Calculate(const std::string& characterName, const EquipmentManager& equipmentManager, const Bag& bag);
 
 };

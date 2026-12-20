@@ -71,7 +71,8 @@ void BaseEquipment::Initialize(EquipmentName name, EquipmentTypes type, EquipUpP
 	experience_ = 0;
 	rarity_ = 5;
 	isLocked_ = false;
-
+	// 装備シリーズ設定
+	name_ = name;
 	//部位設定
 	type_ = type;
 
