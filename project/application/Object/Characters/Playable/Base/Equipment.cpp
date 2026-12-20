@@ -95,10 +95,7 @@ void BaseEquipment::Initialize(EquipmentName name, EquipmentTypes type, EquipUpP
 // 装備のレベルアップ
 void BaseEquipment::UpGrade() {
 
-	// 仮の最大レベル
-	constexpr int maxLevel = 20;
-
-	if (level_ >= maxLevel) {
+if (level_ >= kMaxLevel) {
 		return;
 	}
 
@@ -246,3 +243,4 @@ void BaseEquipment::UpGradeSubParameter() {
 	// 強化回数を増やす
 	++selectedSub.upGradeCount;
 }
+

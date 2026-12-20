@@ -1,4 +1,5 @@
 #include "EquipmentManager.h"
+#include <utility>
 
 bool EquipmentManager::Equip(const std::string& characterName, uint64_t equipmentID) { 
 const BaseEquipment* equipment = bag_.GetEquipment(equipmentID);
@@ -102,4 +103,64 @@ bool EquipmentManager::RemoveEquipment(uint64_t equipmentID)const{
 
 	// バッグから削除
 	return bag_.RemoveEquipment(equipmentID);
+}
+
+
+bool EquipmentManager::TransferEquipment(const std::string& characterName, std::uint64_t equipmentID, const std::string& expectedOwner) {
+
+	if (characterName.empty()) {
+		return false;
+	}
+
+	const auto* equipment = bag_.GetEquipment(equipmentID);
+
+	if (!equipment) {
+		return false;
+	}
+
+	const auto owner = GetEquipmentOwner(equipmentID);
+
+	if (!owner || *owner != expectedOwner || *owner == characterName) {
+		return false;
+	}
+
+	const auto index = static_cast<std::size_t>(equipment->GetType());
+
+	if (index >= EquipmentSlots{}.size()) {
+		return false;
+	}
+
+	auto& destination = equippedItems_[characterName];
+
+	auto& source = equippedItems_.at(*owner);
+
+	if (source[index] != equipmentID) {
+		return false;
+	}
+
+	std::swap(destination[index], source[index]);
+
+	return true;
+}
+
+int EquipmentManager::GetSetCount(const std::string& characterName, EquipmentName name) const {
+
+	int count = 0;
+
+	const auto slots = GetEquipmentItems(characterName);
+
+	for (const auto id : slots) {
+
+		const auto* equipment = bag_.GetEquipment(id);
+
+		if (!equipment) {
+			continue;
+		}
+
+		if (equipment->GetName() == name) {
+			++count;
+		}
+	}
+
+	return count;
 }

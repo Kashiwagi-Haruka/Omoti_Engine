@@ -1359,6 +1359,7 @@
     <ClInclude Include="application\Inventory\EquipmentSetEffect.h" />
     <ClInclude Include="application\Object\Characters\Base\ParameterCalculator.h" />
     <ClInclude Include="application\GameData\GameData.h" />
+    <ClInclude Include="application\Inventory\EquipmentDatabase.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />

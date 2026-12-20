@@ -137,13 +137,23 @@ void CharacterDisplay::Update(Team& team) {
 	}
 	ImGui::End();
 #endif // USE_IMGUI
-	if (Input::GetInstance()->TriggerKey(DIK_A) && !ownedPlayableNames_.empty()) {
-		const size_t prevIndex = (selectedCharacterIndex_ + ownedPlayableNames_.size() - 1) % ownedPlayableNames_.size();
-		ChangeDisplayedCharacter(prevIndex);
-	}
-	if (Input::GetInstance()->TriggerKey(DIK_D) && !ownedPlayableNames_.empty()) {
-		const size_t nextIndex = (selectedCharacterIndex_ + 1) % ownedPlayableNames_.size();
-		ChangeDisplayedCharacter(nextIndex);
+	const bool canChangeCharacter = selectMenuType_ != CharacterDisplayMenuType::EQUIP || !equip_->IsSubMenuOpen();
+
+	if (canChangeCharacter && !ownedPlayableNames_.empty()) {
+
+		if (Input::GetInstance()->TriggerKey(DIK_A)) {
+
+			const size_t prevIndex = (selectedCharacterIndex_ + ownedPlayableNames_.size() - 1) % ownedPlayableNames_.size();
+
+			ChangeDisplayedCharacter(prevIndex);
+		}
+
+		if (Input::GetInstance()->TriggerKey(DIK_D)) {
+
+			const size_t nextIndex = (selectedCharacterIndex_ + 1) % ownedPlayableNames_.size();
+
+			ChangeDisplayedCharacter(nextIndex);
+		}
 	}
 
 	currentPlayable_->SetCamera(camera_.get());
@@ -179,20 +189,25 @@ void CharacterDisplay::Update(Team& team) {
 		}
 		weapon_->Update();
 		break;
-	case CharacterDisplayMenuType::EQUIP:
+	case CharacterDisplayMenuType::EQUIP: {
+		const bool subMenuOpen = equip_->IsSubMenuOpen();
 
-		if (PlayCommand::GetInstance()->GetUpUI()) {
+		if (!subMenuOpen) {
 
-			selectMenuType_ = CharacterDisplayMenuType::WEAPON;
+			if (PlayCommand::GetInstance()->GetUpUI()) {
+
+				selectMenuType_ = CharacterDisplayMenuType::WEAPON;
+
+				break;
+			}
+
+			if (PlayCommand::GetInstance()->GetDownUI()) {
+
+				selectMenuType_ = CharacterDisplayMenuType::SKILLTREE;
+
+				break;
+			}
 		}
-
-		if (PlayCommand::GetInstance()->GetDownUI()) {
-
-			selectMenuType_ = CharacterDisplayMenuType::SKILLTREE;
-		}
-
-		// 装備操作
-		UpdateEquipmentInput(team);
 
 		equip_->SetCamera(camera_.get());
 
@@ -200,7 +215,10 @@ void CharacterDisplay::Update(Team& team) {
 
 		equip_->Update();
 
+		equip_->UpdateEquipmentUI(team, currentPlayable_->GetRomanizationName());
+
 		break;
+	}
 	case CharacterDisplayMenuType::SKILLTREE:
 		if (PlayCommand::GetInstance()->GetUpUI()) {
 			selectMenuType_ = CharacterDisplayMenuType::EQUIP;
@@ -255,9 +273,15 @@ void CharacterDisplay::Draw() {
 		currentPlayable_->Draw();
 		break;
 	case CharacterDisplayMenuType::EQUIP:
+
 		equip_->Draw();
+
 		Object3dCommon::GetInstance()->DrawCommon(Object3dCommon::DrawCommonType::SkinningToon);
+
 		currentPlayable_->Draw();
+
+		equip_->DrawEquipmentUI();
+
 		break;
 	case CharacterDisplayMenuType::SKILLTREE:
 		skilltree_->Draw();
@@ -285,100 +309,4 @@ void CharacterDisplay::Draw() {
 	characterNameText_.Draw();
 
 	menuText_->Draw();
-}
-void CharacterDisplay::UpdateEquipmentInput(Team& team) {
-
-	if (!currentPlayable_) {
-		return;
-	}
-
-	auto& gameData = GameData::GetInstance();
-
-	auto& equipmentManager = gameData.GetEquipmentManager();
-
-	const auto& bag = gameData.GetBag();
-
-	auto* input = Input::GetInstance();
-
-	const auto& characterName = currentPlayable_->GetRomanizationName();
-
-	// 部位選択
-	const int keys[] = {DIK_1, DIK_2, DIK_3, DIK_4, DIK_5};
-
-	for (int i = 0; i < 5; ++i) {
-
-		if (input->TriggerKey(keys[i])) {
-
-			selectedEquipmentType_ = i;
-			selectedEquipmentIndex_ = 0;
-		}
-	}
-
-	EquipmentTypes type = static_cast<EquipmentTypes>(selectedEquipmentType_);
-
-	// 選択部位の装備一覧
-	auto ids = bag.GetEquipmentList(type);
-
-	// 装備解除
-	if (input->TriggerKey(DIK_X)) {
-
-		if (equipmentManager.UnEquip(characterName, type)) {
-			team.ConfirmComposition();
-		}
-
-		return;
-	}
-
-	if (ids.empty()) {
-		selectedEquipmentIndex_ = 0;
-		return;
-	}
-
-	const int count = static_cast<int>(ids.size());
-
-	// 範囲チェック
-	selectedEquipmentIndex_ = std::clamp(selectedEquipmentIndex_, 0, count - 1);
-
-	// 前の装備
-	if (input->TriggerKey(DIK_LEFT)) {
-
-		selectedEquipmentIndex_ = (selectedEquipmentIndex_ + count - 1) % count;
-	}
-
-	// 次の装備
-	if (input->TriggerKey(DIK_RIGHT)) {
-
-		selectedEquipmentIndex_ = (selectedEquipmentIndex_ + 1) % count;
-	}
-
-	const std::uint64_t selectedID = ids[selectedEquipmentIndex_];
-
-	// 装備
-	if (input->TriggerKey(DIK_RETURN)) {
-
-		if (equipmentManager.Equip(characterName, selectedID)) {
-
-			team.ConfirmComposition();
-		}
-	}
-
-	// 装備強化
-	if (input->TriggerKey(DIK_U)) {
-
-		if (gameData.UpgradeEquipment(selectedID)) {
-
-			team.ConfirmComposition();
-		}
-	}
-
-	// ロック変更
-	if (input->TriggerKey(DIK_L)) {
-
-		const auto* equipment = bag.GetEquipment(selectedID);
-
-		if (equipment) {
-
-			gameData.SetEquipmentLocked(selectedID, !equipment->IsLocked());
-		}
-	}
 }

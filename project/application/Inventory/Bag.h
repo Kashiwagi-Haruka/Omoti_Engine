@@ -1,7 +1,8 @@
 #pragma once
 
 #include "Object/Characters/Playable/Base/Equipment.h"
-
+#include "Item.h"
+#include <limits>
 #include <cstddef>
 #include <cstdint>
 #include <unordered_map>
@@ -12,7 +13,7 @@ class Bag {
 private:
 	// 所持している装備
 	std::unordered_map<std::uint64_t, BaseEquipment> equipments_;
-
+	std::unordered_map<ItemID, int> items_;
 	// 次に発行する装備ID
 	std::uint64_t nextEquipmentId_ = 1;
 
@@ -43,4 +44,14 @@ public:
 
 	// ロック状態の変更
 	bool SetEquipmentLocked(std::uint64_t id, bool locked);
+
+	bool AddItem(ItemID id, int count);
+
+	bool RemoveItem(ItemID id, int count);
+
+	bool HasItem(ItemID id, int count = 1) const;
+
+	int GetItemCount(ItemID id) const;
+
+	const std::unordered_map<ItemID, int>& GetItems() const { return items_; }
 };
