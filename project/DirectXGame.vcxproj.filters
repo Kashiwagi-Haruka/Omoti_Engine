@@ -675,6 +675,7 @@
     <ClCompile Include="application\Object\Characters\Playable\Base\Equipment.cpp" />
     <ClCompile Include="application\Inventory\EquipmentSetEffect.cpp" />
     <ClCompile Include="application\Object\Characters\Base\ParameterCalculator.cpp" />
+    <ClCompile Include="application\GameData\GameData.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Camera\Camera.h">
@@ -1357,6 +1358,7 @@
     <ClInclude Include="Engine\math\Random.h" />
     <ClInclude Include="application\Inventory\EquipmentSetEffect.h" />
     <ClInclude Include="application\Object\Characters\Base\ParameterCalculator.h" />
+    <ClInclude Include="application\GameData\GameData.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />

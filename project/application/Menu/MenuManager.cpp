@@ -81,7 +81,7 @@ void MenuManager::Update() {
 		break;
 
 	case Menu::CharacterDisplay:
-		characterDisplay_->Update();
+		characterDisplay_->Update(*team_);
 
 		if (command->GetESCAPE() || command->GetCharacterDisplay()) {
 			menuType_ = Menu::NONE;
