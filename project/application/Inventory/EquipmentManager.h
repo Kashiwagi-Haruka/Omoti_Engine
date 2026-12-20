@@ -26,6 +26,6 @@ class EquipmentManager {
 	bool isEquipped(uint64_t equipmentID) const;
 	//誰が装備しているか取得
 	std::optional<std::string> GetEquipmentOwner(uint64_t equipmentID)const ;
-
+	bool RemoveEquipment(uint64_t equipmentID) const;
 
 };

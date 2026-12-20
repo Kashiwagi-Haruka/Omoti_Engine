@@ -94,3 +94,12 @@ std::optional<std::string> EquipmentManager::GetEquipmentOwner(std::uint64_t equ
 
 	return std::nullopt;
 }
+bool EquipmentManager::RemoveEquipment(uint64_t equipmentID)const{ 
+    // 装備中なら削除できない
+	if (isEquipped(equipmentID)) {
+		return false;
+	}
+
+	// バッグから削除
+	return bag_.RemoveEquipment(equipmentID);
+}
