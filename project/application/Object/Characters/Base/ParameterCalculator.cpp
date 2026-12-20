@@ -55,7 +55,9 @@ EquipmentBonus ParameterCalculator::CalculateEquipmentBonus(const std::string& c
 			continue;
 		}
 		auto equipment = bag.GetEquipment(id);
-
+		if (!equipment) {
+			continue;
+		}
 		// メインステータス
 		AddEquipmentParameter(bonus, equipment->GetMainParameters());
 
@@ -64,13 +66,29 @@ EquipmentBonus ParameterCalculator::CalculateEquipmentBonus(const std::string& c
 
 			AddEquipmentParameter(bonus, sub);
 		}
-		auto setBonus = EquipmentSetEffect::Calculate(characterName, equipmentManager, bag);
-		bonus.hpPercent += setBonus.hpPercent;
-		bonus.attackPercent += setBonus.attackPercent;
-		bonus.defensePercent += setBonus.defensePercent;
-		bonus.criticalRate += setBonus.criticalRate;
-		bonus.criticalDamage += setBonus.criticalDamage;
-		bonus.attributeAffinity += setBonus.attributeAffinity;
+
 	}
+	auto setBonus = EquipmentSetEffect::Calculate(characterName, equipmentManager, bag);
+	bonus.hpPercent += setBonus.hpPercent;
+	bonus.attackPercent += setBonus.attackPercent;
+	bonus.defensePercent += setBonus.defensePercent;
+	bonus.criticalRate += setBonus.criticalRate;
+	bonus.criticalDamage += setBonus.criticalDamage;
+	bonus.attributeAffinity += setBonus.attributeAffinity;
 	return bonus;
+}
+
+Parameter ParameterCalculator::Calculate(const BaseParameter& base, const Parameter& original, const EquipmentBonus& bonus){
+
+	Parameter result = original;
+
+	result.Attack += base.Attack * (bonus.attackPercent / 100.0f) + bonus.attackFlat;
+	result.Deffence += base.Deffence * (bonus.defensePercent / 100.0f) + bonus.defenseFlat;
+	result.HP += base.HP * (bonus.hpPercent / 100.0f) + bonus.hpFlat;
+	result.CriticalRate += bonus.criticalRate;
+	result.CriticalDamage += bonus.criticalDamage;
+	result.AttributeAffinity += bonus.attributeAffinity;
+
+
+	return result;
 }
