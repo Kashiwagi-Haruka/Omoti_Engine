@@ -71,15 +71,6 @@ class CharacterDisplay {
 	uint32_t characterNameFontHandle_ = 0;
 	size_t selectedCharacterIndex_ = 0;
 
-	// 選択中の装備部位
-	int selectedEquipmentType_ = 0;
-
-	// 選択中の装備番号
-	int selectedEquipmentIndex_ = 0;
-
-	// 装備操作
-	void UpdateEquipmentInput(Team& team);
-
 	void RebuildOwnedCharacters(const Team& team);
 	void ChangeDisplayedCharacter(size_t characterIndex);
 
@@ -122,4 +113,13 @@ public:
 	/// </summary>
 	/// <returns></returns>
 	const Transform& GetCameraTransform() const { return cameraTransform_; }
+
+	bool ConsumedEquipmentBack() const { return selectMenuType_ == CharacterDisplayMenuType::EQUIP && equip_ && equip_->ConsumedBack(); }
+
+	void ResetEquipmentMenu() {
+
+		if (equip_) {
+			equip_->ResetMenu();
+		}
+	}
 };

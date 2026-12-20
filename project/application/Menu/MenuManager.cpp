@@ -80,13 +80,20 @@ void MenuManager::Update() {
 		}
 		break;
 
-	case Menu::CharacterDisplay:
+case Menu::CharacterDisplay: {
 		characterDisplay_->Update(*team_);
 
-		if (command->GetESCAPE() || command->GetCharacterDisplay()) {
+		const bool back = command->GetESCAPE() && !characterDisplay_->ConsumedEquipmentBack();
+
+		if (back || command->GetCharacterDisplay()) {
+
+			characterDisplay_->ResetEquipmentMenu();
+
 			menuType_ = Menu::NONE;
 		}
+
 		break;
+	}
 
 	case Menu::TeamDisplay:
 		teamDisplay_->Update(*team_);

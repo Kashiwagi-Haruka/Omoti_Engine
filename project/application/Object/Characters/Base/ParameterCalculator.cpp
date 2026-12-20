@@ -59,7 +59,7 @@ EquipmentBonus ParameterCalculator::CalculateEquipmentBonus(const std::string& c
 			continue;
 		}
 		// メインステータス
-		AddEquipmentParameter(bonus, equipment->GetMainParameters());
+		AddEquipmentParameter(bonus, equipment->GetFinalMainParameter());
 
 		// サブステータス
 		for (const auto& sub : equipment->GetSubParameters()) {

@@ -140,3 +140,57 @@ bool Bag::SetEquipmentLocked(std::uint64_t id, bool locked) {
 
 	return true;
 }
+
+bool Bag::AddItem(ItemID id, int count) {
+
+	if (count <= 0) {
+		return false;
+	}
+
+	const int current = GetItemCount(id);
+
+	if (count > (std::numeric_limits<int>::max)() - current) {
+		return false;
+	}
+
+	items_[id] = current + count;
+
+	return true;
+}
+
+bool Bag::RemoveItem(ItemID id, int count) {
+
+	if (!HasItem(id, count)) {
+		return false;
+	}
+
+	auto it = items_.find(id);
+
+	it->second -= count;
+
+	if (it->second == 0) {
+		items_.erase(it);
+	}
+
+	return true;
+}
+
+bool Bag::HasItem(ItemID id, int count) const {
+
+	if (count <= 0) {
+		return false;
+	}
+
+	return GetItemCount(id) >= count;
+}
+
+int Bag::GetItemCount(ItemID id) const {
+
+	const auto it = items_.find(id);
+
+	if (it == items_.end()) {
+		return 0;
+	}
+
+	return it->second;
+}

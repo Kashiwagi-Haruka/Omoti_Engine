@@ -68,6 +68,52 @@ private:
 	void UpGradeSubParameter();
 
 public:
+
+	static constexpr int kMaxLevel = 20;
+
+	int GetExperience() const { return experience_; }
+
+	float GetMainGrowth() const {
+
+		switch (mainParameter_.parameter) {
+
+		case EquipUpParametersType::HPRealValue:
+			return 100.0f;
+
+		case EquipUpParametersType::AttackRealValue:
+			return 5.0f;
+
+		case EquipUpParametersType::DefenseRealValue:
+			return 5.0f;
+
+		case EquipUpParametersType::HPPercent:
+		case EquipUpParametersType::AttackPercent:
+		case EquipUpParametersType::DefensePercent:
+			return 2.0f;
+
+		case EquipUpParametersType::CriticalRate:
+			return 1.0f;
+
+		case EquipUpParametersType::CriticalDamage:
+			return 2.0f;
+
+		case EquipUpParametersType::AttributeAffinity:
+			return 5.0f;
+
+		default:
+			return 0.0f;
+		}
+	}
+
+	EquipParameters GetFinalMainParameter() const {
+
+		EquipParameters result = mainParameter_;
+
+		result.initialValue_ += GetMainGrowth() * static_cast<float>(level_);
+
+		return result;
+	}
+
 	// 初期化
 	void Initialize(EquipmentName name, EquipmentTypes type, EquipUpParametersType mainType, float mainValue);
 

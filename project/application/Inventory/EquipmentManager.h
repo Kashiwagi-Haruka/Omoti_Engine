@@ -27,5 +27,7 @@ class EquipmentManager {
 	//誰が装備しているか取得
 	std::optional<std::string> GetEquipmentOwner(uint64_t equipmentID)const ;
 	bool RemoveEquipment(uint64_t equipmentID) const;
+	bool TransferEquipment(const std::string& characterName, std::uint64_t equipmentID, const std::string& expectedOwner);
 
+	int GetSetCount(const std::string& characterName, EquipmentName name) const;
 };
