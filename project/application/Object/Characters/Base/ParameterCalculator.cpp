@@ -86,8 +86,8 @@ Parameter ParameterCalculator::Calculate(const BaseParameter& base, const Parame
 	result.Deffence += base.Deffence * (bonus.defensePercent / 100.0f) + bonus.defenseFlat;
 	result.HP += base.HP * (bonus.hpPercent / 100.0f) + bonus.hpFlat;
 	result.CriticalRate += bonus.criticalRate;
-	result.CriticalDamage += bonus.criticalDamage;
-	result.AttributeAffinity += bonus.attributeAffinity;
+	result.CriticalRate += bonus.criticalRate / 100.0f;
+	result.CriticalDamage += bonus.criticalDamage / 100.0f;
 
 
 	return result;
