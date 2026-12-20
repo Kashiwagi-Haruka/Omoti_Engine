@@ -69,7 +69,7 @@ private:
 
 public:
 	// 初期化
-	void Initialize(EquipmentTypes types, EquipUpParametersType mainType, float mainValue);
+	void Initialize(EquipmentName name, EquipmentTypes type, EquipUpParametersType mainType, float mainValue);
 
 	// 強化
 	void UpGrade();

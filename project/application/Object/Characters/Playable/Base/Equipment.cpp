@@ -65,7 +65,7 @@ float GetRandomValue(EquipUpParametersType type) {
 }
 
 } // namespace
-void BaseEquipment::Initialize(EquipmentTypes type, EquipUpParametersType mainType, float mainValue) {
+void BaseEquipment::Initialize(EquipmentName name, EquipmentTypes type, EquipUpParametersType mainType, float mainValue) {
 
 	level_ = 0;
 	experience_ = 0;
