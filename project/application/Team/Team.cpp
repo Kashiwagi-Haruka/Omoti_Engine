@@ -314,7 +314,7 @@ void Team::ConfirmComposition() {
 		base.Attack *= attackMultiplier;
 		combat.Attack *= attackMultiplier;
 		combat.Speed *= moveSpeedMultiplier_;
-		combat.CriticalRate = std::clamp(combat.CriticalRate + criticalRateBonus, 0.0f, 1.0f);
+		combat.CriticalRate += criticalRateBonus;
 		combat.AttributeAffinity *= affinityMultiplier;
 
 		if (allAttributesDifferent) {
