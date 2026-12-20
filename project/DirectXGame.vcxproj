@@ -383,6 +383,7 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
     <ClCompile Include="application\Object\Player\Move\PlayerMove.cpp" />
     <ClCompile Include="application\SpecialText\SpecialText.cpp" />
     <ClCompile Include="application\Object\Characters\Base\ParameterCalculator.cpp" />
+    <ClCompile Include="application\GameData\GameData.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />
@@ -649,6 +650,7 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
     <ClInclude Include="application\Object\Player\Move\PlayerMove.h" />
     <ClInclude Include="application\SpecialText\SpecialText.h" />
     <ClInclude Include="application\Object\Characters\Base\ParameterCalculator.h" />
+    <ClInclude Include="application\GameData\GameData.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Resources\shader\FullScreenCopy\CopyImage.PS.hlsl">

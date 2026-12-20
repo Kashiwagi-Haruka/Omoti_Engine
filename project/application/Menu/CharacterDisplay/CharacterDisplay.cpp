@@ -8,6 +8,9 @@
 #include "Team/Team.h"
 #include "Text/FreeTypeManager/FreeTypeManager.h"
 #include "TextureManager.h"
+#include "GameData/GameData.h"
+#include "Team/Team.h"
+#include <algorithm>
 #include <algorithm>
 #include <imgui.h>
 #include <numbers>
@@ -104,7 +107,7 @@ void CharacterDisplay::ChangeDisplayedCharacter(size_t characterIndex) {
 	characterNameText_.UpdateLayout(false);
 }
 
-void CharacterDisplay::Update() {
+void CharacterDisplay::Update(Team& team) {
 	if (!currentPlayable_ || !camera_) {
 		Input::GetInstance()->SetIsCursorStability(true);
 		Input::GetInstance()->SetIsCursorVisible(false);
@@ -153,12 +156,20 @@ void CharacterDisplay::Update() {
 	}
 
 	switch (selectMenuType_) {
-	case CharacterDisplayMenuType::STATUS:
+	case CharacterDisplayMenuType::STATUS: {
 		if (PlayCommand::GetInstance()->GetDownUI()) {
+
 			selectMenuType_ = CharacterDisplayMenuType::WEAPON;
 		}
+
+		Parameter parameter = team.GetCharacterParameter(static_cast<int>(selectedCharacterIndex_));
+
+		status_->SetParameter(parameter);
+
 		status_->Update();
+
 		break;
+	}
 	case CharacterDisplayMenuType::WEAPON:
 		if (PlayCommand::GetInstance()->GetUpUI()) {
 			selectMenuType_ = CharacterDisplayMenuType::STATUS;
@@ -169,15 +180,26 @@ void CharacterDisplay::Update() {
 		weapon_->Update();
 		break;
 	case CharacterDisplayMenuType::EQUIP:
+
 		if (PlayCommand::GetInstance()->GetUpUI()) {
+
 			selectMenuType_ = CharacterDisplayMenuType::WEAPON;
 		}
+
 		if (PlayCommand::GetInstance()->GetDownUI()) {
+
 			selectMenuType_ = CharacterDisplayMenuType::SKILLTREE;
 		}
+
+		// 装備操作
+		UpdateEquipmentInput(team);
+
 		equip_->SetCamera(camera_.get());
+
 		equip_->SetTranslate(characterTransform_.translate);
+
 		equip_->Update();
+
 		break;
 	case CharacterDisplayMenuType::SKILLTREE:
 		if (PlayCommand::GetInstance()->GetUpUI()) {
@@ -263,4 +285,100 @@ void CharacterDisplay::Draw() {
 	characterNameText_.Draw();
 
 	menuText_->Draw();
+}
+void CharacterDisplay::UpdateEquipmentInput(Team& team) {
+
+	if (!currentPlayable_) {
+		return;
+	}
+
+	auto& gameData = GameData::GetInstance();
+
+	auto& equipmentManager = gameData.GetEquipmentManager();
+
+	const auto& bag = gameData.GetBag();
+
+	auto* input = Input::GetInstance();
+
+	const auto& characterName = currentPlayable_->GetRomanizationName();
+
+	// 部位選択
+	const int keys[] = {DIK_1, DIK_2, DIK_3, DIK_4, DIK_5};
+
+	for (int i = 0; i < 5; ++i) {
+
+		if (input->TriggerKey(keys[i])) {
+
+			selectedEquipmentType_ = i;
+			selectedEquipmentIndex_ = 0;
+		}
+	}
+
+	EquipmentTypes type = static_cast<EquipmentTypes>(selectedEquipmentType_);
+
+	// 選択部位の装備一覧
+	auto ids = bag.GetEquipmentList(type);
+
+	// 装備解除
+	if (input->TriggerKey(DIK_X)) {
+
+		if (equipmentManager.UnEquip(characterName, type)) {
+			team.ConfirmComposition();
+		}
+
+		return;
+	}
+
+	if (ids.empty()) {
+		selectedEquipmentIndex_ = 0;
+		return;
+	}
+
+	const int count = static_cast<int>(ids.size());
+
+	// 範囲チェック
+	selectedEquipmentIndex_ = std::clamp(selectedEquipmentIndex_, 0, count - 1);
+
+	// 前の装備
+	if (input->TriggerKey(DIK_LEFT)) {
+
+		selectedEquipmentIndex_ = (selectedEquipmentIndex_ + count - 1) % count;
+	}
+
+	// 次の装備
+	if (input->TriggerKey(DIK_RIGHT)) {
+
+		selectedEquipmentIndex_ = (selectedEquipmentIndex_ + 1) % count;
+	}
+
+	const std::uint64_t selectedID = ids[selectedEquipmentIndex_];
+
+	// 装備
+	if (input->TriggerKey(DIK_RETURN)) {
+
+		if (equipmentManager.Equip(characterName, selectedID)) {
+
+			team.ConfirmComposition();
+		}
+	}
+
+	// 装備強化
+	if (input->TriggerKey(DIK_U)) {
+
+		if (gameData.UpgradeEquipment(selectedID)) {
+
+			team.ConfirmComposition();
+		}
+	}
+
+	// ロック変更
+	if (input->TriggerKey(DIK_L)) {
+
+		const auto* equipment = bag.GetEquipment(selectedID);
+
+		if (equipment) {
+
+			gameData.SetEquipmentLocked(selectedID, !equipment->IsLocked());
+		}
+	}
 }

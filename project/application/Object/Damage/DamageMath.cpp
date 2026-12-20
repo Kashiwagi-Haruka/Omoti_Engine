@@ -36,7 +36,7 @@ void DamageMath::SubtractDamage(int amount) {
 
 int DamageMath::CalculatePlayerToEnemyDamage(
     const BaseParameter& playerBase, const Parameter& playerParameter, const BaseParameter& enemyBase, const Parameter& enemyParameter, Attribute attackAttribute, bool* outIsCritical) {
-	const float attack = playerBase.Attack;
+	const float attack = playerParameter.Attack;
 	const float defence = enemyBase.Deffence;
 	const float attributeDamageRate = GetAttributeRate(playerParameter.AttributeDamageRate, attackAttribute);
 	const float attributeResistanceRate = GetAttributeRate(enemyParameter.AttributeResistanceRate, attackAttribute);

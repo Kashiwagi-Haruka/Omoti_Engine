@@ -1,15 +1,22 @@
 #pragma once
-#include "Text/Text.h"
-class CharacterDisplayStatus {
-	std::string name_;
 
-	Text nameText_;
-	Text levelText_;
-	Text expText_;
-	Text statusText_;
+#include "Object/Characters/Base/CharacterParameters.h"
+#include "Text/Text.h"
+
+#include <array>
+#include <string>
+
+class CharacterDisplayStatus {
+
+private:
+	std::array<Text, 7> parameterTexts_;
 
 public:
 	void Initialize();
+
+	void SetParameter(const Parameter& parameter);
+
 	void Update();
+
 	void Draw();
 };

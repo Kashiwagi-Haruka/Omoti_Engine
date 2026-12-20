@@ -6,6 +6,8 @@
 #include "Object/Characters/Playable/Individual/Sizuku/Sizuku.h"
 #include "Object/Characters/Playable/Individual/Yuzuki/Yuzuki.h"
 #include "PlayCommand/PlayCommand.h"
+#include "GameData/GameData.h"
+#include "Object/Characters/Base/ParameterCalculator.h"
 #include "StringUtility.h"
 #include "TextureManager.h"
 #include <algorithm>
@@ -187,7 +189,7 @@ bool Team::HealTeamBySizukuImaginarySpecial() {
 		return false;
 	}
 
-	const Parameter& sizukuParameter = ownedCharacters_[0]->GetParameter();
+	const Parameter sizukuParameter = GetCharacterParameter(0);
 	const float healingMultiplier = 1.0f + std::max(0.0f, sizukuParameter.HealingEffect) / 100.0f;
 	const int healAmount = std::max(0, static_cast<int>(std::ceil(sizukuParameter.HP * 0.2f * healingMultiplier)));
 	bool healedAnyMember = false;
@@ -307,9 +309,15 @@ void Team::ConfirmComposition() {
 			continue;
 		}
 
-		const auto& character = *ownedCharacters_[teamMemberCharacterIndices_[slot]];
+const int characterIndex = teamMemberCharacterIndices_[slot];
+
+		const auto& character = *ownedCharacters_[characterIndex];
+
+		// 基礎能力
 		BaseParameter base = character.GetBaseParameter();
-		Parameter combat = character.GetParameter();
+
+		// 装備込み能力
+		Parameter combat = GetCharacterParameter(characterIndex);
 
 		base.Attack *= attackMultiplier;
 		combat.Attack *= attackMultiplier;
@@ -334,4 +342,34 @@ void Team::ConfirmComposition() {
 		confirmedBaseParameters_[slot] = base;
 		confirmedCombatParameters_[slot] = combat;
 	}
+}
+Parameter Team::GetCharacterParameter(int characterIndex) const {
+
+	// 範囲チェック
+	if (characterIndex < 0 || characterIndex >= static_cast<int>(ownedCharacters_.size())) {
+
+		return {};
+	}
+
+	const auto& character = ownedCharacters_[characterIndex];
+
+	if (!character) {
+		return {};
+	}
+
+	// ゲームデータ取得
+	const auto& gameData = GameData::GetInstance();
+
+	const auto& bag = gameData.GetBag();
+
+	const auto& equipmentManager = gameData.GetEquipmentManager();
+
+	// キャラクターの内部名
+	const auto& name = character->GetRomanizationName();
+
+	// 装備補正の取得
+	EquipmentBonus bonus = ParameterCalculator::CalculateEquipmentBonus(name, equipmentManager, bag);
+
+	// 最終能力値の計算
+	return ParameterCalculator::Calculate(character->GetBaseParameter(), character->GetParameter(), bonus);
 }

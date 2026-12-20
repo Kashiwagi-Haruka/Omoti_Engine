@@ -4,6 +4,7 @@
 #include "CameraController/CameraController.h"
 #include "Engine/Editor/EditorManager/EditorManager.h"
 #include "GameTimer/GameTimer.h"
+#include "GameData/GameData.h"
 #include "Object/Background/Sky.h"
 #include "Object/Boss/Boss.h"
 #include "Object/Characters/Enemy/EnemyManager.h"
@@ -142,6 +143,7 @@ void GameScene::Initialize() {
 	isGameOverPending_ = false;
 	gameOverDelayTimer_ = 0.0f;
 	nextSceneName.clear();
+	GameData::GetInstance().Initialize();
 	team_->Initialize();
 	player->SetTeam(team_.get());
 	uimanager->SetTeam(team_.get());

@@ -71,6 +71,15 @@ class CharacterDisplay {
 	uint32_t characterNameFontHandle_ = 0;
 	size_t selectedCharacterIndex_ = 0;
 
+	// 選択中の装備部位
+	int selectedEquipmentType_ = 0;
+
+	// 選択中の装備番号
+	int selectedEquipmentIndex_ = 0;
+
+	// 装備操作
+	void UpdateEquipmentInput(Team& team);
+
 	void RebuildOwnedCharacters(const Team& team);
 	void ChangeDisplayedCharacter(size_t characterIndex);
 
@@ -83,7 +92,7 @@ public:
 	/// <summary>
 	/// 更新
 	/// </summary>
-	void Update();
+	void Update(Team& team);
 
 	/// <summary>
 	/// 描画

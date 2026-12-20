@@ -66,6 +66,8 @@ public:
 	const Parameter& GetActiveCombatParameter() const { return confirmedCombatParameters_[activeSlotIndex_]; }
 
 	float GetMoveSpeedMultiplier() const { return moveSpeedMultiplier_; }
+	// 装備込みのキャラクター能力値
+	Parameter GetCharacterParameter(int characterIndex) const;
 
 private:
 	/// 所持しているプレイアブルキャラクター実体の一覧。
