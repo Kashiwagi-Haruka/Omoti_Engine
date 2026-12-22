@@ -194,10 +194,19 @@ void CharacterDisplayEquip::ApplyChange(Team& team) {
 
 	auto& gameData = GameData::GetInstance();
 
+	// ステータス再計算
 	team.ConfirmComposition();
 
+	// セーブ要求
+	gameData.RequestSave();
 
+	// セーブ実行
+	if (!gameData.Save()) {
 
+		message_ = U"セーブに失敗しました";
+	}
+
+	// 装備一覧更新
 	RefreshList();
 }
 void CharacterDisplayEquip::UpdateSlotInput(Team& team) {
@@ -492,7 +501,14 @@ void CharacterDisplayEquip::UpdateEquipmentUI(Team& team, const std::string& cha
 	}
 
 	auto& gameData = GameData::GetInstance();
+	if (gameData.IsSaveBlocked()) {
 
+		message_ = U"セーブデータを読み込めませんでした";
+
+		RefreshTexts();
+
+		return;
+	}
 
 
 	if (PlayCommand::GetInstance()->GetESCAPE() && IsSubMenuOpen()) {

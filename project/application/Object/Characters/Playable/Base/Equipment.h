@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include <numeric>
+#include <nlohmann/json_fwd.hpp>
 enum class EquipmentTypes{
 	HEAD,//頭
 	NECK,//首
@@ -137,4 +138,9 @@ public:
 
 	// ロック状態変更
 	void SetLocked(bool locked) { isLocked_ = locked; }
+	// セーブデータ出力
+	nlohmann::json ExportSaveData() const;
+
+	// セーブデータ復元
+	bool ImportSaveData(const nlohmann::json& data);
 };

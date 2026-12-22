@@ -54,4 +54,10 @@ public:
 	int GetItemCount(ItemID id) const;
 
 	const std::unordered_map<ItemID, int>& GetItems() const { return items_; }
+
+// セーブ
+	nlohmann::json ExportSaveData() const;
+
+	// ロード
+	bool ImportSaveData(const nlohmann::json& data);
 };
