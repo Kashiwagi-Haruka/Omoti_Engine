@@ -30,4 +30,12 @@ class EquipmentManager {
 	bool TransferEquipment(const std::string& characterName, std::uint64_t equipmentID, const std::string& expectedOwner);
 
 	int GetSetCount(const std::string& characterName, EquipmentName name) const;
+	// 装備状態保存
+	nlohmann::json ExportSaveData() const;
+
+	// 装備状態復元
+	bool ImportSaveData(const nlohmann::json& data);
+
+	// 復元成功後に装備情報を交換
+	void SwapEquipmentData(EquipmentManager& other) noexcept { equippedItems_.swap(other.equippedItems_); }
 };

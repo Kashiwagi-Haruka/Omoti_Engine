@@ -1,6 +1,7 @@
 #include "Equipment.h"
 #include "Engine/math/Random.h"
-
+#include <nlohmann/json.hpp>
+#include <cmath>
 #include <array>
 #include <vector>
 
@@ -64,6 +65,167 @@ float GetRandomValue(EquipUpParametersType type) {
 	return values[index];
 }
 
+using Json = nlohmann::json;
+
+// パラメーター保存
+Json SaveParameter(const EquipParameters& parameter) {
+
+	Json data;
+
+	data["type"] = static_cast<int>(parameter.parameter);
+
+	data["initialValue"] = parameter.initialValue_;
+
+	data["upgradeValues"] = parameter.upGradeValue_;
+
+	data["upgradeCount"] = parameter.upGradeCount;
+
+	return data;
+}
+
+// パラメーター復元
+bool LoadParameter(const Json& data, EquipParameters& parameter) {
+
+	EquipParameters temp{};
+
+	const int type = data.at("type").get<int>();
+
+	if (type < 0 || type > 9) {
+		return false;
+	}
+
+	temp.parameter = static_cast<EquipUpParametersType>(type);
+
+	temp.initialValue_ = data.at("initialValue").get<float>();
+
+	temp.upGradeCount = data.at("upgradeCount").get<int>();
+
+	const auto& values = data.at("upgradeValues");
+
+	if (!values.is_array() || values.size() != 5) {
+		return false;
+	}
+
+	if (temp.upGradeCount < 0 || temp.upGradeCount > 5) {
+		return false;
+	}
+
+	temp.upGradeValue_ = values.get<std::array<float, 5>>();
+
+	if (!std::isfinite(temp.initialValue_) || temp.initialValue_ < 0.0f) {
+		return false;
+	}
+
+	for (std::size_t i = 0; i < temp.upGradeValue_.size(); ++i) {
+
+		const float value = temp.upGradeValue_[i];
+
+		if (!std::isfinite(value) || value < 0.0f) {
+			return false;
+		}
+
+		if (i >= static_cast<std::size_t>(temp.upGradeCount) && value != 0.0f) {
+			return false;
+		}
+	}
+
+	parameter = temp;
+
+	return true;
+}
+nlohmann::json BaseEquipment::ExportSaveData() const {
+
+	Json data;
+
+	data["name"] = static_cast<int>(name_);
+
+	data["type"] = static_cast<int>(type_);
+
+	data["rarity"] = rarity_;
+
+	data["level"] = level_;
+
+	data["experience"] = experience_;
+
+	data["locked"] = isLocked_;
+
+	// メインステータス
+	data["mainParameter"] = SaveParameter(mainParameter_);
+
+	// サブステータス
+	data["subParameters"] = Json::array();
+
+	for (const auto& sub : subParameters_) {
+
+		data["subParameters"].push_back(SaveParameter(sub));
+	}
+
+	return data;
+}
+
+bool BaseEquipment::ImportSaveData(const nlohmann::json& data) {
+
+	try {
+
+		BaseEquipment temp;
+
+		const int name = data.at("name").get<int>();
+
+		const int type = data.at("type").get<int>();
+
+		if (name < 0 || name > 1 || type < 0 || type >= 5) {
+			return false;
+		}
+
+		temp.name_ = static_cast<EquipmentName>(name);
+
+		temp.type_ = static_cast<EquipmentTypes>(type);
+
+		temp.rarity_ = data.at("rarity").get<int>();
+
+		temp.level_ = data.at("level").get<int>();
+
+		temp.experience_ = data.at("experience").get<int>();
+
+		temp.isLocked_ = data.at("locked").get<bool>();
+
+		if (temp.level_ < 0 || temp.level_ > kMaxLevel || temp.rarity_ < 1 || temp.rarity_ > 5 || temp.experience_ < 0) {
+			return false;
+		}
+
+		// メインステータス復元
+		if (!LoadParameter(data.at("mainParameter"), temp.mainParameter_)) {
+			return false;
+		}
+
+		if (temp.mainParameter_.parameter == EquipUpParametersType::NONE) {
+			return false;
+		}
+
+		// サブステータス復元
+		const auto& subs = data.at("subParameters");
+
+		if (!subs.is_array() || subs.size() != 4) {
+			return false;
+		}
+
+		for (std::size_t i = 0; i < 4; ++i) {
+
+			if (!LoadParameter(subs.at(i), temp.subParameters_[i])) {
+				return false;
+			}
+		}
+
+		// 全て成功したら反映
+		*this = temp;
+
+		return true;
+
+	} catch (const nlohmann::json::exception&) {
+
+		return false;
+	}
+}
 } // namespace
 void BaseEquipment::Initialize(EquipmentName name, EquipmentTypes type, EquipUpParametersType mainType, float mainValue) {
 

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <utility>
+#include <nlohmann/json.hpp>
 
 // 装備追加
 std::uint64_t Bag::AddEquipment(BaseEquipment equipment) {
@@ -193,4 +194,121 @@ int Bag::GetItemCount(ItemID id) const {
 	}
 
 	return it->second;
+}
+nlohmann::json Bag::ExportSaveData() const {
+
+	using Json = nlohmann::json;
+
+	Json data;
+
+	// 次に発行する装備ID
+	data["nextEquipmentID"] = nextEquipmentId_;
+
+	// 装備一覧
+	data["equipments"] = Json::array();
+
+	for (const auto& [id, equipment] : equipments_) {
+
+		Json entry;
+
+		entry["id"] = id;
+
+		entry["equipment"] = equipment.ExportSaveData();
+
+		data["equipments"].push_back(entry);
+	}
+
+	// 通常アイテム
+	data["items"] = Json::array();
+
+	for (const auto& [id, count] : items_) {
+
+		Json entry;
+
+		entry["id"] = static_cast<std::uint32_t>(id);
+
+		entry["count"] = count;
+
+		data["items"].push_back(entry);
+	}
+
+	return data;
+}
+
+bool Bag::ImportSaveData(const nlohmann::json& data) {
+
+	try {
+
+		Bag temp;
+
+		if (!data.at("nextEquipmentID").is_number_unsigned()) {
+			return false;
+		}
+
+		temp.nextEquipmentId_ = data.at("nextEquipmentID").get<std::uint64_t>();
+
+		if (temp.nextEquipmentId_ == 0 || temp.nextEquipmentId_ == (std::numeric_limits<std::uint64_t>::max)()) {
+			return false;
+		}
+
+		const auto& equipmentData = data.at("equipments");
+
+		const auto& itemData = data.at("items");
+
+		if (!equipmentData.is_array() || !itemData.is_array()) {
+			return false;
+		}
+
+		// 装備復元
+		for (const auto& entry : equipmentData) {
+
+			if (!entry.at("id").is_number_unsigned()) {
+				return false;
+			}
+
+			const auto id = entry.at("id").get<std::uint64_t>();
+
+			// 不正ID・重複チェック
+			if (id == 0 || id >= temp.nextEquipmentId_ || temp.HasEquipment(id)) {
+				return false;
+			}
+
+			BaseEquipment equipment;
+
+			if (!equipment.ImportSaveData(entry.at("equipment"))) {
+				return false;
+			}
+
+			temp.equipments_.emplace(id, std::move(equipment));
+		}
+
+		// 通常アイテム復元
+		for (const auto& entry : itemData) {
+
+			const int rawID = entry.at("id").get<int>();
+
+			const int count = entry.at("count").get<int>();
+
+			if (rawID < 1 || rawID > 4 || count <= 0) {
+				return false;
+			}
+
+			const auto id = static_cast<ItemID>(rawID);
+
+			if (temp.items_.contains(id)) {
+				return false;
+			}
+
+			temp.items_.emplace(id, count);
+		}
+
+		// 全データが正常なら反映
+		*this = std::move(temp);
+
+		return true;
+
+	} catch (const nlohmann::json::exception&) {
+
+		return false;
+	}
 }

@@ -115,6 +115,7 @@ GameScene::GameScene() {
 GameScene::~GameScene() {}
 
 void GameScene::Finalize() {
+	GameData::GetInstance().Save();
 	menuManager_->Close();
 	rasen_->Finalize();
 	openWorld_->Finalize();

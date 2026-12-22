@@ -6,46 +6,61 @@
 class GameData {
 
 private:
-	// バッグ
 	Bag bag_;
 
-	// 装備管理
 	EquipmentManager equipmentManager_;
 
-	// 初期化済みか
+	// 初期化済み
 	bool initialized_ = false;
 
-	// コンストラクタ
+	// セーブ要求
+	bool saveDirty_ = false;
+
+	// 読み込み失敗時の上書き防止
+	bool saveBlocked_ = false;
+
 	GameData();
 
-	// コピー禁止
 	GameData(const GameData&) = delete;
+
 	GameData& operator=(const GameData&) = delete;
 
+	// 初回プレイ用データ
+	void CreateInitialData();
+
+	// ロード
+	bool Load();
+
 public:
-	// インスタンス取得
 	static GameData& GetInstance();
 
-	// 初期化
 	void Initialize();
 
-	// バッグ取得
 	const Bag& GetBag() const { return bag_; }
 
-	// 装備管理取得
 	EquipmentManager& GetEquipmentManager() { return equipmentManager_; }
 
 	const EquipmentManager& GetEquipmentManager() const { return equipmentManager_; }
 
-	// 装備追加
 	std::uint64_t AddEquipment(BaseEquipment equipment);
 
-	// 装備削除
 	bool RemoveEquipment(std::uint64_t id);
 
-	// 装備強化
 	bool UpgradeEquipment(std::uint64_t id);
 
-	// 装備ロック
 	bool SetEquipmentLocked(std::uint64_t id, bool locked);
+
+	bool AddItem(ItemID id, int count);
+
+	bool RemoveItem(ItemID id, int count);
+
+	// セーブ要求
+	void RequestSave() { saveDirty_ = true; }
+
+	// 保存
+	bool Save();
+
+	bool IsSaveDirty() const { return saveDirty_; }
+
+	bool IsSaveBlocked() const { return saveBlocked_; }
 };

@@ -1,6 +1,7 @@
 #include "EquipmentManager.h"
 #include <utility>
-
+#include <nlohmann/json.hpp>
+#include <unordered_set>
 bool EquipmentManager::Equip(const std::string& characterName, uint64_t equipmentID) { 
 const BaseEquipment* equipment = bag_.GetEquipment(equipmentID);
 
@@ -163,4 +164,81 @@ int EquipmentManager::GetSetCount(const std::string& characterName, EquipmentNam
 	}
 
 	return count;
+}
+nlohmann::json EquipmentManager::ExportSaveData() const {
+
+	nlohmann::json data = nlohmann::json::object();
+
+	for (const auto& [name, slots] : equippedItems_) {
+
+		data[name] = slots;
+	}
+
+	return data;
+}
+
+bool EquipmentManager::ImportSaveData(const nlohmann::json& data) {
+
+	try {
+
+		if (!data.is_object()) {
+			return false;
+		}
+
+		decltype(equippedItems_) temp;
+
+		std::unordered_set<std::uint64_t> usedIDs;
+
+		for (const auto& [name, values] : data.items()) {
+
+			if (name.empty() || !values.is_array() || values.size() != 5) {
+				return false;
+			}
+
+			EquipmentSlots slots{};
+
+			for (std::size_t i = 0; i < slots.size(); ++i) {
+
+				if (!values.at(i).is_number_unsigned()) {
+					return false;
+				}
+
+				const auto id = values.at(i).get<std::uint64_t>();
+
+				// 未装備
+				if (id == 0) {
+					continue;
+				}
+
+				// バッグ内に存在するか
+				const auto* equipment = bag_.GetEquipment(id);
+
+				if (!equipment) {
+					return false;
+				}
+
+				// 装備部位チェック
+				if (static_cast<std::size_t>(equipment->GetType()) != i) {
+					return false;
+				}
+
+				// 二重装備チェック
+				if (!usedIDs.insert(id).second) {
+					return false;
+				}
+
+				slots[i] = id;
+			}
+
+			temp.emplace(name, slots);
+		}
+
+		equippedItems_.swap(temp);
+
+		return true;
+
+	} catch (const nlohmann::json::exception&) {
+
+		return false;
+	}
 }
