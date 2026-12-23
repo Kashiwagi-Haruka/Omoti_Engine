@@ -322,7 +322,9 @@ void GameScene::Update() {
 	if (playAreaMode_ == PlayAreaMode::kSpiral && player->GetIsAlive()) {
 		for (auto& ball : specialGaugeBallManager_->SpecialGaugeBalls()) {
 			if (ball) {
-				ball->TryAutoCollect(player->GetPosition());
+				if (ball->TryAutoCollect(player->GetPosition())) {
+					
+				}
 			}
 		}
 	}

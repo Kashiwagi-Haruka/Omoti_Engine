@@ -154,7 +154,7 @@ public:
 		pendingDamage_ = 0;
 		return damage;
 	}
-	bool GetSelect() { return isSelect_; };
+	bool GetSelect() const{ return isSelect_; };
 	int GetHP() const { return hp_; }
 	int GetHPMax() const { return parameters_.hpMax_; }
 	float GetDashGauge() const { return dashGauge_; }
@@ -162,7 +162,7 @@ public:
 	Vector3 GetMovementLimitCenter() const { return movementLimitCenter_; }
 	float GetMovementLimitRadius() const { return movementLimitRadius_; }
 	void IsLevelUp(bool lv) { isLevelUP = lv; }
-	bool GetLv() { return isLevelUP; }
+	bool GetLv() const{ return isLevelUP; }
 	
 	PlayerSword* GetSword() { return attack_->GetSword(); }
 	int GetComboStep() const { return attack_->GetComboStep(); }           // コンボ段階取得用
