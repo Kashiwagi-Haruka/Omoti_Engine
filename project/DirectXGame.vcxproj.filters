@@ -315,9 +315,6 @@
     <ClCompile Include="application\Object\Player\Weapon\PlayerWeapon.cpp">
       <Filter>Application\Object\Player</Filter>
     </ClCompile>
-    <ClCompile Include="application\Scene\Scenes\TutorialScene\TutorialScene.cpp">
-      <Filter>Application\Scene</Filter>
-    </ClCompile>
     <ClCompile Include="application\Object\Characters\Playable\PlayableManager.cpp">
       <Filter>Application\Object\Character\Playable</Filter>
     </ClCompile>
@@ -528,31 +525,7 @@
     <ClCompile Include="Engine\Editor\EditorTool\ToolBar\ToolBar.cpp">
       <Filter>Engine\Editor\ToolBar</Filter>
     </ClCompile>
-    <ClCompile Include="application\UI\Attribute\AttributeUI.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
     <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\ChangeAttribute\ChangeAttribute.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Menu\CharacterDisplay\Menu\Equip\CharacterDisplayEquip.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Menu\CharacterDisplay\Icon\CharacterDisplayIcon.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Menu\CharacterDisplay\Menu\Profile\CharacterDisplayProfile.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Menu\CharacterDisplay\Menu\Reinforcement\CharacterDisplayReinforcement.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Menu\CharacterDisplay\Menu\Skilltree\CharacterDisplaySkilltree.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Menu\CharacterDisplay\Menu\Status\CharacterDisplayStatus.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Menu\CharacterDisplay\Menu\Weapon\CharacterDisplayWeapon.cpp">
       <Filter>Application</Filter>
     </ClCompile>
     <ClCompile Include="application\Object\Characters\Base\CharacterParameterLoader.cpp">
@@ -560,15 +533,6 @@
     </ClCompile>
     <ClCompile Include="application\UI\DangerUI\DangerUI.cpp">
       <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\math\Easing.cpp">
-      <Filter>Engine</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Object\Characters\Enemy\HostileIndicator\EnemyHostileIndicator.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="Engine\FPS\FPSChecker.cpp">
-      <Filter>Engine</Filter>
     </ClCompile>
     <ClCompile Include="application\Object\Load\GameLoad.cpp">
       <Filter>Application</Filter>
@@ -588,12 +552,6 @@
     <ClCompile Include="application\Object\Characters\Enemy\LockOn\LockOnEnemy.cpp">
       <Filter>Application</Filter>
     </ClCompile>
-    <ClCompile Include="application\Object\Characters\Playable\Individual\Mei\MeiSkill.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Object\Characters\Playable\Individual\Mei\MeiSpecial.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
     <ClCompile Include="application\Menu\MenuManager.cpp">
       <Filter>Application</Filter>
     </ClCompile>
@@ -606,76 +564,162 @@
     <ClCompile Include="application\Object\RemoteCamera\RemoteCamera.cpp">
       <Filter>Application</Filter>
     </ClCompile>
-    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillFire.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillIce.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillImaginary.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillQuantum.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillThunder.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillWind.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\CameraController\CharacterCamera\SizukuSpecialCamera.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Fire\SizukuSpecialFire.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Ice\SizukuSpecialIce.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Imaginary\SizukuSpecialImaginary.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Quantum\SizukuSpecialQuantum.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Thunder\SizukuSpecialThunder.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Thunder\SizukuSpecialThunderHitEffect.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
-    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Wind\SizukuSpecialWind.cpp">
-      <Filter>Application</Filter>
-    </ClCompile>
     <ClCompile Include="application\Object\StageSelect\Gate\StageSelectGate.cpp">
       <Filter>Application</Filter>
     </ClCompile>
-    <ClCompile Include="application\Scene\Scenes\StageSelectScene\StageSelectScene.cpp">
+    <ClCompile Include="application\Inventory\Bag.cpp">
       <Filter>Application</Filter>
     </ClCompile>
-    <ClCompile Include="application\Scene\Scenes\CharacterScene\CharacterScene.cpp" />
-    <ClCompile Include="application\Scene\Scenes\TutorialScene\TutorialFlow\TutorialFlow.cpp" />
-    <ClCompile Include="application\Scene\Scenes\TutorialScene\TutorialStep\TutorialState.cpp" />
-    <ClCompile Include="application\CameraController\LockOnCamera\AutoLockOnCamera\AutoLockOnCamera.cpp" />
-    <ClCompile Include="application\CameraController\LockOnCamera\SelfLockOnCamera\SelfLockOnCamera.cpp" />
-    <ClCompile Include="application\Object\Characters\Enemy\Individual\Switch\SwitchEnemy.cpp" />
-    <ClCompile Include="application\Object\Characters\Enemy\Individual\BrainStealer\BrainStealer.cpp" />
-    <ClCompile Include="application\Object\Characters\Enemy\EnemyFactory.cpp" />
-    <ClCompile Include="application\Object\Characters\Enemy\StageEnemyLayout.cpp" />
-    <ClCompile Include="application\Object\Characters\Enemy\Base\Parameter\EnemyParameter.cpp" />
-    <ClCompile Include="application\Scene\Scenes\TutorialScene\TutorialProgressWindow\TutorialProgressWindow.cpp" />
-    <ClCompile Include="application\Object\Characters\Enemy\EnemyReactions.cpp" />
-    <ClCompile Include="application\Object\Characters\Enemy\Base\EnemyFreezingEffect.cpp" />
-    <ClCompile Include="application\Object\Player\Move\PlayerMove.cpp" />
-    <ClCompile Include="application\SpecialText\SpecialText.cpp" />
-    <ClCompile Include="application\Inventory\Bag.cpp" />
-    <ClCompile Include="application\Inventory\EquipmentManager.cpp" />
-    <ClCompile Include="application\Menu\Bag\BagMenu.cpp" />
-    <ClCompile Include="application\Object\Characters\Playable\Base\Equipment.cpp" />
-    <ClCompile Include="application\Inventory\EquipmentSetEffect.cpp" />
-    <ClCompile Include="application\Object\Characters\Base\ParameterCalculator.cpp" />
-    <ClCompile Include="application\GameData\GameData.cpp" />
+    <ClCompile Include="application\Menu\Bag\BagMenu.cpp">
+      <Filter>Application</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Enemy\Individual\BrainStealer\BrainStealer.cpp">
+      <Filter>Application</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Playable\Base\Equipment.cpp">
+      <Filter>Application</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Inventory\EquipmentManager.cpp">
+      <Filter>Application</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Inventory\EquipmentSetEffect.cpp">
+      <Filter>Application</Filter>
+    </ClCompile>
+    <ClCompile Include="application\GameData\GameData.cpp">
+      <Filter>Application</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Base\ParameterCalculator.cpp">
+      <Filter>Application</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Player\Move\PlayerMove.cpp">
+      <Filter>Application</Filter>
+    </ClCompile>
+    <ClCompile Include="application\CameraController\LockOnCamera\SelfLockOnCamera\SelfLockOnCamera.cpp">
+      <Filter>Application</Filter>
+    </ClCompile>
+    <ClCompile Include="application\SpecialText\SpecialText.cpp">
+      <Filter>Application</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Enemy\Individual\Switch\SwitchEnemy.cpp">
+      <Filter>Application</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\FPS\FPSChecker.cpp">
+      <Filter>Engine\FPS</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\math\Easing.cpp">
+      <Filter>Engine\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="application\UI\Attribute\AttributeUI.cpp">
+      <Filter>Application\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="application\CameraController\LockOnCamera\AutoLockOnCamera\AutoLockOnCamera.cpp">
+      <Filter>Application\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Menu\CharacterDisplay\Menu\Equip\CharacterDisplayEquip.cpp">
+      <Filter>Application\Menu\CharacterDisplay</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Menu\CharacterDisplay\Icon\CharacterDisplayIcon.cpp">
+      <Filter>Application\Menu\CharacterDisplay</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Menu\CharacterDisplay\Menu\Profile\CharacterDisplayProfile.cpp">
+      <Filter>Application\Menu\CharacterDisplay</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Menu\CharacterDisplay\Menu\Reinforcement\CharacterDisplayReinforcement.cpp">
+      <Filter>Application\Menu\CharacterDisplay</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Menu\CharacterDisplay\Menu\Skilltree\CharacterDisplaySkilltree.cpp">
+      <Filter>Application\Menu\CharacterDisplay</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Menu\CharacterDisplay\Menu\Status\CharacterDisplayStatus.cpp">
+      <Filter>Application\Menu\CharacterDisplay</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Menu\CharacterDisplay\Menu\Weapon\CharacterDisplayWeapon.cpp">
+      <Filter>Application\Menu\CharacterDisplay</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Enemy\EnemyFactory.cpp">
+      <Filter>Application\Object\Character\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Enemy\Base\EnemyFreezingEffect.cpp">
+      <Filter>Application\Object\Character\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Enemy\HostileIndicator\EnemyHostileIndicator.cpp">
+      <Filter>Application\Object\Character\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Enemy\Base\Parameter\EnemyParameter.cpp">
+      <Filter>Application\Object\Character\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Enemy\EnemyReactions.cpp">
+      <Filter>Application\Object\Character\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillFire.cpp">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillIce.cpp">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillImaginary.cpp">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillQuantum.cpp">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillThunder.cpp">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillWind.cpp">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClCompile>
+    <ClCompile Include="application\CameraController\CharacterCamera\SizukuSpecialCamera.cpp">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Fire\SizukuSpecialFire.cpp">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Ice\SizukuSpecialIce.cpp">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Imaginary\SizukuSpecialImaginary.cpp">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Quantum\SizukuSpecialQuantum.cpp">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Thunder\SizukuSpecialThunder.cpp">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Thunder\SizukuSpecialThunderHitEffect.cpp">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Wind\SizukuSpecialWind.cpp">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Playable\Individual\Mei\MeiSkill.cpp">
+      <Filter>Application\Object\Character\Playable\Mei</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Playable\Individual\Mei\MeiSpecial.cpp">
+      <Filter>Application\Object\Character\Playable\Mei</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Scene\Scenes\TutorialScene\TutorialFlow\TutorialFlow.cpp">
+      <Filter>Application\Scene\TutorialScene</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Scene\Scenes\TutorialScene\TutorialProgressWindow\TutorialProgressWindow.cpp">
+      <Filter>Application\Scene\TutorialScene</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Scene\Scenes\TutorialScene\TutorialStep\TutorialState.cpp">
+      <Filter>Application\Scene\TutorialScene</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Scene\Scenes\TutorialScene\TutorialScene.cpp">
+      <Filter>Application\Scene\TutorialScene</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Scene\Scenes\StageSelectScene\StageSelectScene.cpp">
+      <Filter>Application\Scene\StageSelectScene</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Scene\Scenes\CharacterScene\CharacterScene.cpp">
+      <Filter>Application\Scene\CharacterScene</Filter>
+    </ClCompile>
+    <ClCompile Include="application\Object\Characters\Enemy\StageEnemyLayout.cpp">
+      <Filter>Application\Scene\CharacterScene</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Camera\Camera.h">
@@ -933,9 +977,6 @@
     <ClInclude Include="application\Object\Player\Weapon\playerSwordTrail.h">
       <Filter>Application\Object\Player</Filter>
     </ClInclude>
-    <ClInclude Include="application\Scene\Scenes\TutorialScene\TutorialScene.h">
-      <Filter>Application\Scene</Filter>
-    </ClInclude>
     <ClInclude Include="application\Object\Characters\Playable\Base\WeaponTypes.h">
       <Filter>Application\Object\Character\Playable\Weapon</Filter>
     </ClInclude>
@@ -1185,37 +1226,7 @@
     <ClInclude Include="Engine\Editor\EditorTool\ToolBar\ToolBar.h">
       <Filter>Engine\Editor\ToolBar</Filter>
     </ClInclude>
-    <ClInclude Include="application\Object\Characters\Playable\Base\Arcana.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\UI\Attribute\AttributeUI.h">
-      <Filter>Application</Filter>
-    </ClInclude>
     <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\ChangeAttribute\ChangeAttribute.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Menu\CharacterDisplay\Menu\Equip\CharacterDisplayEquip.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Menu\CharacterDisplay\Icon\CharacterDisplayIcon.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Menu\CharacterDisplay\CharacterDisplayMenuType.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Menu\CharacterDisplay\Menu\Profile\CharacterDisplayProfile.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Menu\CharacterDisplay\Menu\Reinforcement\CharacterDisplayReinforcement.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Menu\CharacterDisplay\Menu\Skilltree\CharacterDisplaySkilltree.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Menu\CharacterDisplay\Menu\Status\CharacterDisplayStatus.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Menu\CharacterDisplay\Menu\Weapon\CharacterDisplayWeapon.h">
       <Filter>Application</Filter>
     </ClInclude>
     <ClInclude Include="application\Object\Characters\Base\CharacterParameterLoader.h">
@@ -1223,15 +1234,6 @@
     </ClInclude>
     <ClInclude Include="application\UI\DangerUI\DangerUI.h">
       <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\math\Easing.h">
-      <Filter>Engine</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Object\Characters\Enemy\HostileIndicator\EnemyHostileIndicator.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="Engine\FPS\FPSChecker.h">
-      <Filter>Engine</Filter>
     </ClInclude>
     <ClInclude Include="application\Object\Load\GameLoad.h">
       <Filter>Application</Filter>
@@ -1251,12 +1253,6 @@
     <ClInclude Include="application\Object\Characters\Enemy\LockOn\LockOnEnemy.h">
       <Filter>Application</Filter>
     </ClInclude>
-    <ClInclude Include="application\Object\Characters\Playable\Individual\Mei\MeiSkill.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Object\Characters\Playable\Individual\Mei\MeiSpecial.h">
-      <Filter>Application</Filter>
-    </ClInclude>
     <ClInclude Include="application\Menu\MenuManager.h">
       <Filter>Application</Filter>
     </ClInclude>
@@ -1269,97 +1265,201 @@
     <ClInclude Include="application\Object\RemoteCamera\RemoteCamera.h">
       <Filter>Application</Filter>
     </ClInclude>
-    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillAttributeBase.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillFire.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillIce.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillImaginary.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillQuantum.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillThunder.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillWind.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Special\SizukuSpecialAttributeBase.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\CameraController\CharacterCamera\SizukuSpecialCamera.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Fire\SizukuSpecialFire.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Ice\SizukuSpecialIce.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Imaginary\SizukuSpecialImaginary.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Special\SIzukuSpecialParticle.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Quantum\SizukuSpecialQuantum.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Thunder\SizukuSpecialThunder.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Thunder\SizukuSpecialThunderHitEffect.h">
-      <Filter>Application</Filter>
-    </ClInclude>
-    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Wind\SizukuSpecialWind.h">
-      <Filter>Application</Filter>
-    </ClInclude>
     <ClInclude Include="application\Object\Characters\Playable\Base\SkilltreeType.h">
       <Filter>Application</Filter>
     </ClInclude>
     <ClInclude Include="application\Object\StageSelect\Gate\StageSelectGate.h">
       <Filter>Application</Filter>
     </ClInclude>
-    <ClInclude Include="application\Scene\Scenes\StageSelectScene\StageSelectScene.h">
-      <Filter>Application</Filter>
-    </ClInclude>
     <ClInclude Include="application\Object\Characters\Playable\Base\UPParametersType.h">
       <Filter>Application</Filter>
     </ClInclude>
-    <ClInclude Include="application\Scene\Scenes\CharacterScene\CharacterScene.h" />
-    <ClInclude Include="application\Scene\Scenes\TutorialScene\TutorialFlow\TutorialFlow.h" />
-    <ClInclude Include="application\Scene\Scenes\TutorialScene\TutorialStep\TutorialState.h" />
-    <ClInclude Include="application\CameraController\LockOnCamera\AutoLockOnCamera\AutoLockOnCamera.h" />
-    <ClInclude Include="application\CameraController\LockOnCamera\SelfLockOnCamera\SelfLockOnCamera.h" />
-    <ClInclude Include="application\Object\Characters\Enemy\Individual\Switch\SwitchEnemy.h" />
-    <ClInclude Include="application\Object\Characters\Enemy\Individual\BrainStealer\BrainStealer.h" />
-    <ClInclude Include="application\Object\Characters\Enemy\EnemyFactory.h" />
-    <ClInclude Include="application\Object\Characters\Enemy\StageEnemyLayout.h" />
-    <ClInclude Include="application\Object\Characters\Enemy\Base\Parameter\EnemyParameter.h" />
-    <ClInclude Include="application\Scene\Scenes\TutorialScene\TutorialProgressWindow\TutorialProgressWindow.h" />
-    <ClInclude Include="application\CameraController\TargetOrbitCamera.h" />
-    <ClInclude Include="application\Object\Characters\Enemy\EnemyReactions.h" />
-    <ClInclude Include="application\Object\Characters\Enemy\Base\EnemyFreezingEffect.h" />
-    <ClInclude Include="application\Object\Player\Move\PlayerMove.h" />
-    <ClInclude Include="application\SpecialText\SpecialText.h" />
-    <ClInclude Include="application\Object\Characters\Playable\PlayableAnimationDefinition.h" />
-    <ClInclude Include="application\Option\CameraSettings.h" />
-    <ClInclude Include="application\Option\GameSettings.h" />
-    <ClInclude Include="application\Inventory\Bag.h" />
-    <ClInclude Include="application\Inventory\EquipmentManager.h" />
-    <ClInclude Include="application\Inventory\Item.h" />
-    <ClInclude Include="application\Menu\Bag\BagMenu.h" />
-    <ClInclude Include="Engine\math\Random.h" />
-    <ClInclude Include="application\Inventory\EquipmentSetEffect.h" />
-    <ClInclude Include="application\Object\Characters\Base\ParameterCalculator.h" />
-    <ClInclude Include="application\GameData\GameData.h" />
-    <ClInclude Include="application\Inventory\EquipmentDatabase.h" />
+    <ClInclude Include="application\Option\GameSettings.h">
+      <Filter>Application</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Inventory\Bag.h">
+      <Filter>Application</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Menu\Bag\BagMenu.h">
+      <Filter>Application</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Enemy\Individual\BrainStealer\BrainStealer.h">
+      <Filter>Application</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Option\CameraSettings.h">
+      <Filter>Application</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Inventory\EquipmentDatabase.h">
+      <Filter>Application</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Inventory\EquipmentManager.h">
+      <Filter>Application</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Inventory\EquipmentSetEffect.h">
+      <Filter>Application</Filter>
+    </ClInclude>
+    <ClInclude Include="application\GameData\GameData.h">
+      <Filter>Application</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Base\ParameterCalculator.h">
+      <Filter>Application</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Playable\PlayableAnimationDefinition.h">
+      <Filter>Application</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Player\Move\PlayerMove.h">
+      <Filter>Application</Filter>
+    </ClInclude>
+    <ClInclude Include="application\CameraController\LockOnCamera\SelfLockOnCamera\SelfLockOnCamera.h">
+      <Filter>Application</Filter>
+    </ClInclude>
+    <ClInclude Include="application\SpecialText\SpecialText.h">
+      <Filter>Application</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Enemy\Individual\Switch\SwitchEnemy.h">
+      <Filter>Application</Filter>
+    </ClInclude>
+    <ClInclude Include="application\CameraController\TargetOrbitCamera.h">
+      <Filter>Application</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Inventory\Item.h">
+      <Filter>Application</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\FPS\FPSChecker.h">
+      <Filter>Engine\FPS</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\math\Random.h">
+      <Filter>Engine\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\math\Easing.h">
+      <Filter>Engine\Math</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Playable\Base\Arcana.h">
+      <Filter>Application\Object\Character</Filter>
+    </ClInclude>
+    <ClInclude Include="application\UI\Attribute\AttributeUI.h">
+      <Filter>Application\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="application\CameraController\LockOnCamera\AutoLockOnCamera\AutoLockOnCamera.h">
+      <Filter>Application\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Menu\CharacterDisplay\Menu\Equip\CharacterDisplayEquip.h">
+      <Filter>Application\Menu\CharacterDisplay</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Menu\CharacterDisplay\Icon\CharacterDisplayIcon.h">
+      <Filter>Application\Menu\CharacterDisplay</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Menu\CharacterDisplay\CharacterDisplayMenuType.h">
+      <Filter>Application\Menu\CharacterDisplay</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Menu\CharacterDisplay\Menu\Profile\CharacterDisplayProfile.h">
+      <Filter>Application\Menu\CharacterDisplay</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Menu\CharacterDisplay\Menu\Reinforcement\CharacterDisplayReinforcement.h">
+      <Filter>Application\Menu\CharacterDisplay</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Menu\CharacterDisplay\Menu\Skilltree\CharacterDisplaySkilltree.h">
+      <Filter>Application\Menu\CharacterDisplay</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Menu\CharacterDisplay\Menu\Status\CharacterDisplayStatus.h">
+      <Filter>Application\Menu\CharacterDisplay</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Menu\CharacterDisplay\Menu\Weapon\CharacterDisplayWeapon.h">
+      <Filter>Application\Menu\CharacterDisplay</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Enemy\EnemyFactory.h">
+      <Filter>Application\Object\Character\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Enemy\Base\EnemyFreezingEffect.h">
+      <Filter>Application\Object\Character\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Enemy\HostileIndicator\EnemyHostileIndicator.h">
+      <Filter>Application\Object\Character\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Enemy\Base\Parameter\EnemyParameter.h">
+      <Filter>Application\Object\Character\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Enemy\EnemyReactions.h">
+      <Filter>Application\Object\Character\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillAttributeBase.h">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillFire.h">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillIce.h">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillImaginary.h">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillQuantum.h">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillThunder.h">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Skill\SizukuSkillWind.h">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Special\SizukuSpecialAttributeBase.h">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClInclude>
+    <ClInclude Include="application\CameraController\CharacterCamera\SizukuSpecialCamera.h">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Fire\SizukuSpecialFire.h">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Ice\SizukuSpecialIce.h">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Imaginary\SizukuSpecialImaginary.h">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Special\SIzukuSpecialParticle.h">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Quantum\SizukuSpecialQuantum.h">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Thunder\SizukuSpecialThunder.h">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Thunder\SizukuSpecialThunderHitEffect.h">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Playable\Individual\Sizuku\Special\Wind\SizukuSpecialWind.h">
+      <Filter>Application\Object\Character\Playable\Sizuku</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Playable\Individual\Mei\MeiSpecial.h">
+      <Filter>Application\Object\Character\Playable\Mei</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Playable\Individual\Mei\MeiSkill.h">
+      <Filter>Application\Object\Character\Playable\Mei</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Scene\Scenes\TutorialScene\TutorialStep\TutorialState.h">
+      <Filter>Application\Scene\TutorialScene</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Scene\Scenes\TutorialScene\TutorialFlow\TutorialFlow.h">
+      <Filter>Application\Scene\TutorialScene</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Scene\Scenes\TutorialScene\TutorialProgressWindow\TutorialProgressWindow.h">
+      <Filter>Application\Scene\TutorialScene</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Scene\Scenes\TutorialScene\TutorialScene.h">
+      <Filter>Application\Scene\TutorialScene</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Scene\Scenes\StageSelectScene\StageSelectScene.h">
+      <Filter>Application\Scene\StageSelectScene</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Scene\Scenes\CharacterScene\CharacterScene.h">
+      <Filter>Application\Scene\CharacterScene</Filter>
+    </ClInclude>
+    <ClInclude Include="application\Object\Characters\Enemy\StageEnemyLayout.h">
+      <Filter>Application\Scene\CharacterScene</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />
@@ -1733,6 +1833,18 @@
     </Filter>
     <Filter Include="Resources\Object3d\hlsli">
       <UniqueIdentifier>{edf6a26d-e1af-47f2-bb78-1d4000bf0a4d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\FPS">
+      <UniqueIdentifier>{89cc2efa-6d3c-4979-a574-701874d56e27}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Application\Scene\TutorialScene">
+      <UniqueIdentifier>{3cca9b04-0e8a-4009-9b78-af48aff3fcc7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Application\Scene\StageSelectScene">
+      <UniqueIdentifier>{d2656169-dffd-471e-afb3-e2c5d6c57d2b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Application\Scene\CharacterScene">
+      <UniqueIdentifier>{752a5e89-5c12-42ad-b00d-1b0b817e3048}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

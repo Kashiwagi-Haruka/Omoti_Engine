@@ -133,6 +133,7 @@ bool LoadParameter(const Json& data, EquipParameters& parameter) {
 
 	return true;
 }
+} // namespace
 nlohmann::json BaseEquipment::ExportSaveData() const {
 
 	Json data;
@@ -226,7 +227,7 @@ bool BaseEquipment::ImportSaveData(const nlohmann::json& data) {
 		return false;
 	}
 }
-} // namespace
+
 void BaseEquipment::Initialize(EquipmentName name, EquipmentTypes type, EquipUpParametersType mainType, float mainValue) {
 
 	level_ = 0;
