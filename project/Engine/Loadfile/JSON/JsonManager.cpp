@@ -92,5 +92,5 @@ const nlohmann::json* JsonManager::Find(const std::string& filename,const std::s
         return nullptr;
     }
 
-    return json;
+    return &(*it);
 }
