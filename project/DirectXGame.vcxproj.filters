@@ -1460,6 +1460,7 @@
     <ClInclude Include="application\Object\Characters\Enemy\StageEnemyLayout.h">
       <Filter>Application\Scene\CharacterScene</Filter>
     </ClInclude>
+    <ClInclude Include="application\Menu\MenuConfig.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />

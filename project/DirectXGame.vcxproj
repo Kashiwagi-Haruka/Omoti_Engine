@@ -411,6 +411,7 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
     <ClInclude Include="application\Inventory\EquipmentDatabase.h" />
     <ClInclude Include="application\Inventory\Item.h" />
     <ClInclude Include="application\Menu\CharacterDisplay\CharacterDisplayMenuType.h" />
+    <ClInclude Include="application\Menu\MenuConfig.h" />
     <ClInclude Include="application\Object\Characters\Enemy\Base\Parameter\EnemyParameter.h" />
     <ClInclude Include="application\Object\Characters\Enemy\EnemyFactory.h" />
     <ClInclude Include="application\Object\Characters\Enemy\Individual\BrainStealer\BrainStealer.h" />
