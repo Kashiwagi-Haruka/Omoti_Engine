@@ -38,7 +38,13 @@ bool JsonManager::LoadJson(const std::string& filename) {
 
     return true;
 }
-bool JsonManager::SaveJson(const std::string& filename) const {
+bool JsonManager::SaveJson(const std::string& filename) {
+    
+    auto data = data_.find(filename);
+	if (data == data_.end()) {
+		return false;
+    }
+    
     const std::filesystem::path jsonPath = ResolveJsonPath(filename);
     std::filesystem::create_directories(jsonPath.parent_path());
 
@@ -48,7 +54,9 @@ bool JsonManager::SaveJson(const std::string& filename) const {
         return false;
     }
 
-    file << data_.dump(2);
+    file << data->second.dump(2);
+
+
     return true;
 }
 const nlohmann::json* JsonManager::Find(const std::string& key) const {
