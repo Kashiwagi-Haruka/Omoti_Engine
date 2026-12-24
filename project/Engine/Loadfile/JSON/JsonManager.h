@@ -19,7 +19,8 @@ public:
 	bool SaveJson(const std::string& filename);
 
 	// JSON データを設定する
-	void SetData(const nlohmann::json& data) { data_ = data; }
+	void SetData(const std::string& filename, const nlohmann::json& data);
+
 
 	// ルートオブジェクト内のキー検索
 	const nlohmann::json* Find(const std::string& key) const;
