@@ -25,7 +25,7 @@ public:
 	const nlohmann::json* Find(const std::string& key) const;
 
 	template<typename T> 
-	T GetVelue(std::string name)const;
+	T GetValue(std::string name)const;
 	void SetValue(std::string name);
 	void SaveAll();
 	bool HasValue();
