@@ -23,7 +23,7 @@ public:
 
 
 	// ルートオブジェクト内のキー検索
-	const nlohmann::json* Find(const std::string& key) const;
+	const nlohmann::json* Find(const std::string& filename,const std::string& key) const;
 
 	template<typename T> 
 	T GetValue(std::string name)const;
