@@ -1,10 +1,12 @@
 #include "PlayerParameters.h"
 #include "Engine/Loadfile/JSON/JsonManager.h"
 Parameters SetInit() {
+	Parameters p{};
+	if (JsonManager::GetInstance()->LoadJson("Player/Player.json")) {
+		
+	}
 
-	JsonManager::GetInstance()->LoadJson("Player/Player.json");
 
-	Parameters p;
 
 	p.accelationRate = 0.1f;          // 移動時の加速量（フレームごとに加速する値）
 	p.accelationMax = 0.25f;          // 横移動の最大速度

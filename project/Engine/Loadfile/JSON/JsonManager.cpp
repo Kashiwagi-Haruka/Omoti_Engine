@@ -6,8 +6,7 @@
 namespace {
     std::filesystem::path ResolveJsonPath(const std::string& filename) {
         const std::filesystem::path inputPath(filename);
-        const std::filesystem::path fileNameOnly = inputPath.filename();
-        return std::filesystem::path("Resources") / "JSON" / fileNameOnly;
+        return std::filesystem::path("Resources") / "JSON" / inputPath;
     }
 } // namespace
 
