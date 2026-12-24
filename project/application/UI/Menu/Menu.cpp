@@ -4,6 +4,7 @@
 #include "Input.h"
 #include "GameBase.h"
 #include "PlayCommand/PlayCommand.h"
+#include "Menu/MenuConfig.h"
 #include <cmath>
 namespace{
 constexpr Vector2 kIconMargin = { 20.0f, 20.0f };
@@ -46,9 +47,14 @@ void Menu::Initialize() {
 	teamSelectSprite_->SetPosition({characterDisplaySprite_->GetPosition().x - (kIconSize.x + kIconMargin.x),kIconMargin.y});
 	teamSelectSprite_->SetAnchorPoint({1.0f, 0.0f});
 
-	helpSprite_->SetScale(kIconSize);
-	helpSprite_->SetPosition({teamSelectSprite_->GetPosition().x - (kIconSize.x + kIconMargin.x), kIconMargin.y});
-	helpSprite_->SetAnchorPoint({1.0f, 0.0f});
+	if (MenuConfig::kEnableCharacterMenu) {
+
+		helpSprite_->SetPosition({teamSelectSprite_->GetPosition().x - (kIconSize.x + kIconMargin.x), kIconMargin.y});
+
+	} else {
+
+		helpSprite_->SetPosition({GameBase::GetInstance()->GetScreenWidth() - kIconMargin.x, kIconMargin.y});
+	}
 
 	pauseSprite_->SetScale(kIconSize);
 	pauseSprite_->SetPosition({helpSprite_->GetPosition().x - (kIconSize.x + kIconMargin.x), kIconMargin.y});
@@ -99,43 +105,53 @@ void Menu::Initialize() {
 }
 void Menu::Update() {
 
-	// 操作デバイスの更新
 	UpdateInputDevice();
 
 	UpdateIcon(pauseSprite_.get(), pauseKeyboardSprite_.get());
-
-	UpdateIcon(characterDisplaySprite_.get(), characterDisplayKeyboardSprite_.get());
-
-	UpdateIcon(teamSelectSprite_.get(), teamSelectKeyboardSprite_.get());
-
 	UpdateIcon(helpSprite_.get(), helpKeyboardSprite_.get());
+
+	if (MenuConfig::kEnableCharacterMenu) {
+
+		UpdateIcon(characterDisplaySprite_.get(), characterDisplayKeyboardSprite_.get());
+
+		UpdateIcon(teamSelectSprite_.get(), teamSelectKeyboardSprite_.get());
+	}
 }
-void Menu::Draw() { 
-	if (pauseSprite_){
-		pauseSprite_->Draw(); 
+void Menu::Draw() {
+
+	if (pauseSprite_) {
+		pauseSprite_->Draw();
 	}
-	if (characterDisplaySprite_) {
-		characterDisplaySprite_->Draw();
-	}
-	if (teamSelectSprite_) {
-		teamSelectSprite_->Draw();
-	}
+
 	if (helpSprite_) {
 		helpSprite_->Draw();
 	}
 
-	
 	if (pauseKeyboardSprite_) {
 		pauseKeyboardSprite_->Draw();
 	}
-	if (characterDisplayKeyboardSprite_) {
-		characterDisplayKeyboardSprite_->Draw();
-	}
-	if (teamSelectKeyboardSprite_) {
-		teamSelectKeyboardSprite_->Draw();
-	}
+
 	if (helpKeyboardSprite_) {
 		helpKeyboardSprite_->Draw();
+	}
+
+	if (MenuConfig::kEnableCharacterMenu) {
+
+		if (characterDisplaySprite_) {
+			characterDisplaySprite_->Draw();
+		}
+
+		if (teamSelectSprite_) {
+			teamSelectSprite_->Draw();
+		}
+
+		if (characterDisplayKeyboardSprite_) {
+			characterDisplayKeyboardSprite_->Draw();
+		}
+
+		if (teamSelectKeyboardSprite_) {
+			teamSelectKeyboardSprite_->Draw();
+		}
 	}
 }
 void Menu::UpdateIcon(Sprite* sprite,Sprite* keySprite){ 

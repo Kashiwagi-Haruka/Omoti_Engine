@@ -5,6 +5,7 @@
 #include <numbers>
 #include "WinApp.h"
 #include "GameBase.h"
+#include "Menu/MenuConfig.h"
 #include <cmath>
 namespace{
 float padMenuSize = 500.0f;
@@ -71,6 +72,15 @@ void PadMenu::Update(){
 		return;
 	}
 	isMenuSelect = true;
+	if (!MenuConfig::kEnableCharacterMenu) {
+
+		auto* input = Input::GetInstance();
+
+		if (input->IsJoyStickSelectDirectionL(Input::JoyconStickDirection::UP) || input->IsJoyStickSelectDirectionL(Input::JoyconStickDirection::UPRIGHT)) {
+
+			isMenuSelect = false;
+		}
+	}
 	if (Input::GetInstance()->IsJoyStickSelectDirectionL(Input::JoyconStickDirection::UPRIGHT)) {
 		selectRotation_ = std::numbers::pi_v<float> / 4.0f;
 	} else if (Input::GetInstance()->IsJoyStickSelectDirectionL(Input::JoyconStickDirection::RIGHT)) {
@@ -94,16 +104,23 @@ void PadMenu::Update(){
 	selectSprite_->SetRotation(selectRotation_);
 	selectSprite_->Update();
 }
-void PadMenu::Draw(){
+void PadMenu::Draw() {
+
 	if (!PlayCommand::GetInstance()->GetPadMenuOpen()) {
 		return;
 	}
+
 	backgroundSprite_->Draw();
+
 	if (isMenuSelect) {
-	selectSprite_->Draw();
+		selectSprite_->Draw();
 	}
-	teamDisplayIcon_->Draw();
-	characterDisplayIcon_->Draw();
+
+	if (MenuConfig::kEnableCharacterMenu) {
+		teamDisplayIcon_->Draw();
+		characterDisplayIcon_->Draw();
+	}
+
 	helpIcon_->Draw();
 	flameSprite_->Draw();
 }

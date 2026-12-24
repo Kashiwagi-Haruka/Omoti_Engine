@@ -3,6 +3,7 @@
 #include "PlayCommand/PlayCommand.h"
 #include "SpriteCommon.h"
 #include "Team/Team.h"
+#include "Menu/MenuConfig.h"
 
 MenuManager::MenuManager() {
 	characterDisplay_ = std::make_unique<CharacterDisplay>();
@@ -56,7 +57,6 @@ void MenuManager::Update() {
 	switch (menuType_) {
 	case Menu::NONE:
 
-		// キャラクター画面とチーム編成画面への移動を禁止
 		if (command->GetPause()) {
 			menuType_ = Menu::Pause;
 			pause_->Start();
@@ -64,14 +64,17 @@ void MenuManager::Update() {
 		} else if (command->GetHelpDisplay()) {
 			OpenHelpDisplay();
 
-		} else if(command->GetCharacterDisplay()){
+		} else if (MenuConfig::kEnableCharacterMenu && command->GetCharacterDisplay()) {
 			menuType_ = Menu::CharacterDisplay;
-		}
-		else {
+
+		} else if (MenuConfig::kEnableCharacterMenu && command->GetTeamSelectDisplay()) {
+			menuType_ = Menu::TeamDisplay;
+			LoadTeamDisplay();
+
+		} else {
 			pause_->Update();
 		}
 		break;
-
 	case Menu::Pause:
 		pause_->Update();
 
