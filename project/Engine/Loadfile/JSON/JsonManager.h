@@ -1,9 +1,13 @@
 #pragma once
 #include <nlohmann/json.hpp>
 #include <string>
+#include <unordered_map>
 
 class JsonManager {
 public:
+	
+
+
 	static JsonManager* GetInstance();
 
 	// JSON を読み込む
@@ -19,7 +23,16 @@ public:
 
 	// ルートオブジェクト内のキー検索
 	const nlohmann::json* Find(const std::string& key) const;
+
+	template<typename T> 
+	T GetVelue(std::string name)const;
+	void SetValue(std::string name);
+	void SaveAll();
+	bool HasValue();
+	void ReloadJson();
+
 private:
 	JsonManager() = default;
-	nlohmann::json data_;
+	std::unordered_map<std::string,nlohmann::json> data_;
+	std::unordered_map<std::string, bool> flag_;
 };
