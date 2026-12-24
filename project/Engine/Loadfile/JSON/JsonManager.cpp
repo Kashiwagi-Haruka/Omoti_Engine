@@ -74,23 +74,7 @@ const nlohmann::json* JsonManager::GetData(const std::string& filename) const {
 }
 
 void JsonManager::SetData(const std::string& filename, const nlohmann::json& data){
-	const std::filesystem::path jsonPath = ResolveJsonPath(filename);
-	std::ifstream file(jsonPath);
-	if (!file.is_open()) {
-		Logger::Log(std::string("JSON ファイルを開けません: ") + jsonPath.string() + "\n");
-		return;
-	}
-	nlohmann::json json;
-
-	try {
-		file >> json;
-	} catch (const nlohmann::json::parse_error& e) {
-		Logger::Log(std::string("JSON の解析に失敗しました: ") + e.what() + "\n");
-
-		return;
-	}
-
-	data_.insert_or_assign(filename, json);
+	data_.insert_or_assign(filename, data);
 	flag_.insert_or_assign(filename, true);
 }
 
