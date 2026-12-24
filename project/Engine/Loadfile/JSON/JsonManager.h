@@ -14,7 +14,7 @@ public:
 	bool LoadJson(const std::string& filename);
 
 	// 読み込んだ JSON を返す
-	const nlohmann::json& GetData() const { return data_; }
+	const nlohmann::json* GetData(const std::string& filename) const;
 	// JSON を保存する
 	bool SaveJson(const std::string& filename);
 
