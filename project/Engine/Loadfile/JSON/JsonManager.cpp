@@ -80,18 +80,17 @@ void JsonManager::SetData(const std::string& filename, const nlohmann::json& dat
 
 
 const nlohmann::json* JsonManager::Find(const std::string& filename,const std::string& key) const {
-	nlohmann::json json{};
-    json = *GetData(filename);
+	auto json = GetData(filename);
     if (!json) {
         return nullptr;
     }
-	if (!json.is_object()) {
+	if (!json->is_object()) {
 		return nullptr;
     }
-    auto it = json.find(key);
-    if (it == json.end()) {
+    auto it = json->find(key);
+    if (it == json->end()) {
         return nullptr;
     }
 
-    return &json;
+    return json;
 }
