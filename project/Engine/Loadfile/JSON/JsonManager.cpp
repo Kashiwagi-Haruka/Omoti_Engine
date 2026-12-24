@@ -16,7 +16,6 @@ JsonManager* JsonManager::GetInstance() {
 }
 
 bool JsonManager::LoadJson(const std::string& filename) {
-    data_.clear();
 
     const std::filesystem::path jsonPath = ResolveJsonPath(filename);
     std::ifstream file(jsonPath);
@@ -24,14 +23,18 @@ bool JsonManager::LoadJson(const std::string& filename) {
         Logger::Log(std::string("JSON ファイルを開けません: ") + jsonPath.string() + "\n");
         return false;
     }
+	nlohmann::json json;
 
     try {
-        file >> data_;
+		file >> json;
     } catch (const nlohmann::json::parse_error& e) {
         Logger::Log(std::string("JSON の解析に失敗しました: ") + e.what() + "\n");
-        data_.clear();
+     
         return false;
     }
+
+    data_.insert_or_assign(filename, json);
+	flag_.insert_or_assign(filename, false);
 
     return true;
 }
