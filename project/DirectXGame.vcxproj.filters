@@ -1485,6 +1485,7 @@
     <None Include="Resources\shader\Skybox\Skybox.hlsli">
       <Filter>Resources\SkyBox</Filter>
     </None>
+    <None Include="Resources\JSON\Player\Player.json" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt" />

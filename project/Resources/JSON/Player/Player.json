@@ -1,0 +1,25 @@
+{
+  "Movement": {
+    "accelationRate": 0.1,
+    "accelationMax": 0.25,
+    "decelerationRate": 0.15,
+    "dashMagnification": 2.0
+  },
+
+  "Jump": {
+    "jumpPower": 0.7,
+    "jumpDuration": 0.5,
+    "jumpTimerMax": 0.01,
+    "gravity": 0.049
+  },
+
+  "Status": {
+    "hpMax": 40,
+    "maxLevel": 10,
+    "maxExp": 200
+  },
+
+  "Bullet": {
+    "bulletRadius": 0.01
+  }
+}

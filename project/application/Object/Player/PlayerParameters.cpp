@@ -1,5 +1,8 @@
 #include "PlayerParameters.h"
+#include "Engine/Loadfile/JSON/JsonManager.h"
 Parameters SetInit() {
+
+	JsonManager::GetInstance()->LoadJson("Player/Player.json");
 
 	Parameters p;
 
