@@ -49,7 +49,10 @@ bool JsonManager::SaveJson(const std::string& filename) {
     std::filesystem::create_directories(jsonPath.parent_path());
 
     std::ofstream file(jsonPath);
-
+	if (!file.is_open()) {
+		Logger::Log(std::string("JSON ファイルを書き込めません: ") + jsonPath.string() + "\n");
+		return false;
+	}
 
     file << data->second.dump(2);
 	file.close();
@@ -58,8 +61,18 @@ bool JsonManager::SaveJson(const std::string& filename) {
 		return false;
 	}
 	flag_.insert_or_assign(filename, false);
+
     return true;
 }
+
+const nlohmann::json* JsonManager::GetData(const std::string& filename) const {
+	auto data = data_.find(filename);
+	if (data == data_.end()) {
+		return nullptr;
+	}
+	return &data->second;
+};
+
 const nlohmann::json* JsonManager::Find(const std::string& key) const {
     if (!data_.is_object()) {
         return nullptr;
