@@ -121,8 +121,13 @@ bool JsonManager::HasValue(const std::string& filename, const std::string& group
 	if (!json->is_object()) {
 		return false;
     }
-	if (!json->contains(key)) {
-		return false;
+	
+	return json->contains(key);
+}
+void JsonManager::SaveAll(){ 
+    for (auto& flag : flag_) {
+		if (flag.second) {
+			SaveJson(flag.first);
+        }
     }
-	return true;
 }
