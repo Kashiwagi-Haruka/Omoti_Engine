@@ -112,3 +112,17 @@ nlohmann::json* JsonManager::FindMutable(const std::string& filename, const std:
 
 	return &(*it);
 }
+bool JsonManager::HasValue(const std::string& filename, const std::string& group, const std::string& key) const{ 
+    auto json = Find(filename, group);
+    
+    if (!json) {
+		return false;
+    }
+	if (!json->is_object()) {
+		return false;
+    }
+	if (!json->contains(key)) {
+		return false;
+    }
+	return true;
+}
