@@ -26,7 +26,7 @@ public:
 	// ルートオブジェクト内のキー検索
 	const nlohmann::json* Find(const std::string& filename,const std::string& key) const;
 
-	nlohmann::json* FindMutable(const std::string& filename, const std::string& key);
+	
 
 	template<typename T> 
 	T GetValue(const std::string& filename, const std::string& group, const std::string& key, T defaultValue) const{ 
@@ -41,10 +41,10 @@ public:
 		if (data == json->end()) {
 			return defaultValue;
 		}
-		T result {}:
+		T result{};
 		try {
 			result = data->get<T>(); } 
-		catch (const nlohmann::json::parse_error& e) {
+		catch (const nlohmann::json::exception& e) {
 			Logger::Log(std::string("データの取得に失敗しました: ") + e.what() + "\n");
 			result = defaultValue;
 		};
@@ -67,7 +67,7 @@ public:
 		try {
 			*data = value;
 			flag_.insert_or_assign(filename, true);
-		} catch (const nlohmann::json::parse_error& e) {
+		} catch (const nlohmann::json::exception& e) {
 			Logger::Log(std::string("データの変更に失敗しました: ") + e.what() + "\n");
 			return false;
 		};
@@ -79,6 +79,7 @@ public:
 
 private:
 	JsonManager() = default;
+	nlohmann::json* FindMutable(const std::string& filename, const std::string& key);
 	std::unordered_map<std::string,nlohmann::json> data_;
 	std::unordered_map<std::string, bool> flag_;
 };
