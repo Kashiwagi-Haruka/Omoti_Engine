@@ -74,7 +74,7 @@ public:
 		return true;
 	}
 	void SaveAll();
-	bool HasValue();
+	bool HasValue(const std::string& filename, const std::string& group, const std::string& key)const;
 	void ReloadJson();
 
 private:
