@@ -75,7 +75,7 @@ public:
 	}
 	void SaveAll();
 	bool HasValue(const std::string& filename, const std::string& group, const std::string& key)const;
-	void ReloadJson();
+	bool ReloadJson(const std::string& filename);
 
 private:
 	JsonManager() = default;
