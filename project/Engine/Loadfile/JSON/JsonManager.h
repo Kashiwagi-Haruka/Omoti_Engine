@@ -41,16 +41,18 @@ public:
 		if (data == json->end()) {
 			return defaultValue;
 		}
+		T result {}:
 		try {
-			T result = data->get<T>();
-		} catch {
+			result = data->get<T>(); } 
+		catch (const nlohmann::json::parse_error& e) {
 			Logger::Log(std::string("データの取得に失敗しました: ") + e.what() + "\n");
+			result = defaultValue;
 		};
 		
 		return result;
 	}
 	template<typename T> 
-	bool SetValue(const std::string& filename, const std::string& group, const std::string& key, T defaultValue){
+	bool SetValue(const std::string& filename, const std::string& group, const std::string& key, T value){
 		auto json = FindMutable(filename, group);
 		if (!json) {
 			return false;
@@ -63,10 +65,10 @@ public:
 			return false;
 		}
 		try {
-			data_.insert_or_assign(data);
-			flag_ = true;
-		} catch {
-			Logger::Log(std::string("データの取得に失敗しました: ") + e.what() + "\n");
+			*data = value;
+			flag_.insert_or_assign(filename, true);
+		} catch (const nlohmann::json::parse_error& e) {
+			Logger::Log(std::string("データの変更に失敗しました: ") + e.what() + "\n");
 			return false;
 		};
 		return true;

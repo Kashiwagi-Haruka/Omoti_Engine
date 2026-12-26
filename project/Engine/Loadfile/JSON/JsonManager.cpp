@@ -100,7 +100,7 @@ nlohmann::json* JsonManager::FindMutable(const std::string& filename, const std:
 	if (data == data_.end()) {
 		return nullptr;
 	}
-	auto json = data->second;
+	auto& json = data->second;
 
     if (!json.is_object()) {
 		return nullptr;
