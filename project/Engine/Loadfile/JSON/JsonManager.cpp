@@ -131,3 +131,15 @@ void JsonManager::SaveAll(){
         }
     }
 }
+bool JsonManager::ReloadJson(const std::string& filename) { 
+    auto flag = flag_.find(filename);
+
+    if (flag != flag_.end()) {
+		if (flag->second) {
+			Logger::Log(std::string("未保存のJSONがあります ") +"\n");
+			return false;
+        }
+    }
+
+    return LoadJson(filename); 
+}
