@@ -1,5 +1,5 @@
 #include "JsonManager.h"
-#include "Engine/Logger/Logger.h"
+
 #include <filesystem>
 #include <fstream>
 
@@ -91,6 +91,24 @@ const nlohmann::json* JsonManager::Find(const std::string& filename,const std::s
     if (it == json->end()) {
         return nullptr;
     }
-
+ 
     return &(*it);
+}
+
+nlohmann::json* JsonManager::FindMutable(const std::string& filename, const std::string& key){
+	auto data = data_.find(filename);
+	if (data == data_.end()) {
+		return nullptr;
+	}
+	auto json = data->second;
+
+    if (!json.is_object()) {
+		return nullptr;
+    }
+	auto it = json.find(key);
+	if (it == json.end()) {
+		return nullptr;
+    }
+
+	return &(*it);
 }
