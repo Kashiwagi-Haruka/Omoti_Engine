@@ -234,8 +234,19 @@ void BaseEnemy::Update(const Vector3& housePosition, const Vector3& houseScale, 
 		attackTimer_ += deltaTime;
 	}
 
+	// ダメージ時の赤色の表示時間
+	constexpr float kDamageFlashDuration = 0.15f;
+
+	// 無敵時間の更新
 	damageInvincibleTimer_ = std::max(0.0f, damageInvincibleTimer_ - deltaTime);
-	object_->SetColor(damageInvincibleTimer_ > 0.0f ? kDamageInvincibleColor : kDefaultColor);
+
+	// 被弾してからの経過時間
+	const float damageElapsedTime = damageInvincibleDuration_ - damageInvincibleTimer_;
+
+	// 被弾直後だけ赤色にする
+	const bool isDamageFlash = damageInvincibleTimer_ > 0.0f && damageElapsedTime < kDamageFlashDuration;
+
+	object_->SetColor(isDamageFlash ? kDamageInvincibleColor : kDefaultColor);
 	if (IsReactionFrozen()) {
 		freezeSeconds_ = std::max(0.0f, freezeSeconds_ - deltaTime);
 		if (IsReactionFrozen()) {
