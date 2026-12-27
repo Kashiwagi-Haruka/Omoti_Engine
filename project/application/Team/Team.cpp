@@ -262,6 +262,16 @@ void Team::SetActiveMemberAttribute(Attribute attribute) {
 	ownedCharacters_[characterIndex]->SetAttribute(attribute);
 }
 
+void Team::AddActiveMemberSpecialGauge(float addValue) {
+
+	if (!GetHasMember(activeSlotIndex_)) {
+		return;
+	}
+
+	const int characterIndex = teamMemberCharacterIndices_[activeSlotIndex_];
+	ownedCharacters_[characterIndex]->AddSpecialGauge(addValue);
+}
+
 void Team::ConfirmComposition() {
 	constexpr auto kFirstElement = static_cast<std::size_t>(Attribute::Fire);
 	constexpr auto kElementEnd = static_cast<std::size_t>(Attribute::MAXATTRIBUTE);

@@ -61,6 +61,8 @@ public:
 	Attribute GetActiveMemberAttribute() const;
 	void SetActiveMemberAttribute(Attribute attribute);
 
+	void AddActiveMemberSpecialGauge(float addValue);
+
 	const BaseParameter& GetActiveBaseParameter() const { return confirmedBaseParameters_[activeSlotIndex_]; }
 
 	const Parameter& GetActiveCombatParameter() const { return confirmedCombatParameters_[activeSlotIndex_]; }
