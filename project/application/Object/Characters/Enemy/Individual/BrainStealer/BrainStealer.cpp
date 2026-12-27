@@ -6,9 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
-#include <filesystem>
-#include <fstream>
-#include <nlohmann/json.hpp>
+#include "Engine/Loadfile/JSON/JsonManager.h"
 #include <stdexcept>
 #include <utility>
 
@@ -51,16 +49,25 @@ BrainStealer::BrainStealer(const EnemyParameter& common, const SpecificParameter
 	ValidateSpecificParameter(specific);
 }
 
-const char* BrainStealer::ParameterPath() { return "Resources/JSON/Enemy/BrainStealer/parameters.json"; }
+const char* BrainStealer::ParameterPath() { return "Enemy/BrainStealer/parameters.json"; }
 
 bool BrainStealer::LoadParameter(EnemyParameter& outCommon, SpecificParameter& outSpecific, std::string& error) {
 	try {
-		std::ifstream stream(ParameterPath());
-		if (!stream) {
-			throw std::runtime_error(std::string("Cannot open: ") + ParameterPath());
+		JsonManager* jsonManager = JsonManager::GetInstance();
+
+		const std::string filename = ParameterPath();
+
+		if (!jsonManager->ReloadJson(filename)) {
+			throw std::runtime_error("Cannot load: " + filename);
 		}
 
-		const Json root = Json::parse(stream);
+		const auto* data = jsonManager->GetData(filename);
+
+		if (!data || !data->is_object()) {
+			throw std::runtime_error("Invalid JSON: " + filename);
+		}
+
+		const Json& root = *data;
 		const auto& version = root.at("schemaVersion");
 		if (!version.is_number_integer() || version != 1) {
 			throw std::runtime_error("Unsupported enemy parameter version.");
@@ -96,26 +103,14 @@ bool BrainStealer::SaveParameter(const EnemyParameter& common, const SpecificPar
 		    {"specific",      SpecificParameterToJson(specific)},
 		};
 
-		const std::filesystem::path destination(ParameterPath());
-		std::filesystem::create_directories(destination.parent_path());
+		JsonManager* jsonManager = JsonManager::GetInstance();
 
-		auto temporary = destination;
-		temporary += ".tmp";
-		try {
-			std::ofstream stream(temporary, std::ios::trunc);
-			if (!stream) {
-				throw std::runtime_error("Cannot open: " + temporary.string());
-			}
-			stream << root.dump(2) << '\n';
-			stream.close();
-			if (!stream) {
-				throw std::runtime_error("Write failed: " + temporary.string());
-			}
-			std::filesystem::rename(temporary, destination);
-		} catch (...) {
-			std::error_code removeError;
-			std::filesystem::remove(temporary, removeError);
-			throw;
+		const std::string filename = ParameterPath();
+
+		jsonManager->SetData(filename, root);
+
+		if (!jsonManager->SaveJson(filename)) {
+			throw std::runtime_error("Failed to save: " + filename);
 		}
 
 		error.clear();

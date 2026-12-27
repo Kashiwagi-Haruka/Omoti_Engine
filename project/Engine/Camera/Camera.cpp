@@ -106,11 +106,18 @@ void Camera::UpdateViewProjection(const Matrix4x4& worldMatrix) {
 bool Camera::LoadEditorData() {
 	JsonManager* jsonManager = JsonManager::GetInstance();
 
-	if (!jsonManager->LoadJson("cameraEditor.json")) {
+	const std::string filename = "cameraEditor.json";
+
+	if (!jsonManager->ReloadJson(filename)) {
 		return false;
 	}
 
-	const nlohmann::json& root = jsonManager->GetData();
+	const auto* data = jsonManager->GetData(filename);
+	if (!data) {
+		return false;
+	}
+
+	const nlohmann::json& root = *data;
 
 	// camera項目がオブジェクトとして存在することを確認する。
 	if (!root.contains("camera") || !root["camera"].is_object()) {
@@ -184,8 +191,10 @@ bool Camera::SaveEditorData() const {
 	    {"farZ",        farZ	                                                                },
 	};
 
-	jsonManager->SetData(root);
-	return jsonManager->SaveJson("cameraEditor.json");
+	const std::string filename = "cameraEditor.json";
+
+	jsonManager->SetData(filename, root);
+	return jsonManager->SaveJson(filename);
 }
 
 // 外部で作成されたビュー行列と投影行列を採用する。
