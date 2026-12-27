@@ -1,8 +1,8 @@
 #define NOMINMAX
 #include "Object3d/Object3dCommon.h"
 #include "DirectXCommon.h"
-#include "Function.h"
 #include "Engine/Logger/Logger.h"
+#include "Function.h"
 #include "Model/ModelManager.h"
 #include "SrvManager/SrvManager.h"
 #include "TextureManager.h"
@@ -80,7 +80,7 @@ Matrix4x4 MakeLightViewProjection(const Vector3& lightPosition, const Vector3& r
 	Matrix4x4 projection = Function::MakePerspectiveFovMatrix(clampedFov, 1.0f, clampedNearPlane, clampedFarPlane);
 	return Function::Multiply(view, projection);
 }
-}
+} // namespace
 std::unique_ptr<Object3dCommon> Object3dCommon::instance = nullptr;
 
 Object3dCommon::Object3dCommon() {}
@@ -107,8 +107,12 @@ void Object3dCommon::Initialize(DirectXCommon* dxCommon) {
 	psoEmissive_ = std::make_unique<CreatePSO>(dxCommon_);
 	psoEmissive_->Create(D3D12_CULL_MODE_NONE, true, D3D12_FILL_MODE_SOLID, D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, L"Resources/shader/Object3d/PS_Shader/Object3dEmissive.PS.hlsl");
 
-		psoSpecialGaugeEmissive_ = std::make_unique<CreatePSO>(dxCommon_);
+	psoSpecialGaugeEmissive_ = std::make_unique<CreatePSO>(dxCommon_);
+	psoSpecialGaugeEmissive_->SetDepthWriteEnabled(false);
 	psoSpecialGaugeEmissive_->Create(D3D12_CULL_MODE_NONE, true, D3D12_FILL_MODE_SOLID, D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, L"Resources/shader/Object3d/PS_Shader/SpecialGaugeEmissive.PS.hlsl");
+
+	psoSpecialGaugeCollect_ = std::make_unique<CreatePSO>(dxCommon_);
+	psoSpecialGaugeCollect_->Create(D3D12_CULL_MODE_NONE, false, D3D12_FILL_MODE_SOLID, D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, L"Resources/shader/Object3d/PS_Shader/SpecialGaugeEmissive.PS.hlsl");
 
 	psoNoCull_ = std::make_unique<CreatePSO>(dxCommon_);
 	psoNoCull_->Create(D3D12_CULL_MODE_NONE);
@@ -139,7 +143,7 @@ void Object3dCommon::Initialize(DirectXCommon* dxCommon) {
 
 	psoSkinningToon_ = std::make_unique<CreatePSO>(dxCommon_, true);
 	psoSkinningToon_->Create(D3D12_CULL_MODE_BACK, true, D3D12_FILL_MODE_SOLID, D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, L"Resources/shader/Object3d/PS_Shader/Object3dToon.PS.hlsl");
-	
+
 	psoSkinningOutline_ = std::make_unique<CreatePSO>(dxCommon_, true);
 	psoSkinningOutline_->Create(
 	    D3D12_CULL_MODE_BACK, true, D3D12_FILL_MODE_SOLID, D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, L"Resources/shader/Object3d/PS_Shader/Object3dOutline.PS.hlsl",
@@ -150,14 +154,14 @@ void Object3dCommon::Initialize(DirectXCommon* dxCommon) {
 	    D3D12_CULL_MODE_FRONT, true, D3D12_FILL_MODE_SOLID, D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, L"Resources/shader/Object3d/PS_Shader/SkinningObject3dToonOutline.PS.hlsl",
 	    L"Resources/shader/Object3d/VS_Shader/SkinningObject3dToonOutline.VS.hlsl");
 
-	psoMaterialColorSkinning_ = std::make_unique<CreatePSO>(dxCommon_,true);
+	psoMaterialColorSkinning_ = std::make_unique<CreatePSO>(dxCommon_, true);
 	psoMaterialColorSkinning_->Create(
-		D3D12_CULL_MODE_BACK, true, D3D12_FILL_MODE_SOLID, D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, L"Resources/shader/Object3d/PS_Shader/MaterialColorOnlyObject3d.PS.hlsl",
+	    D3D12_CULL_MODE_BACK, true, D3D12_FILL_MODE_SOLID, D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, L"Resources/shader/Object3d/PS_Shader/MaterialColorOnlyObject3d.PS.hlsl",
 	    L"Resources/shader/Object3d/VS_Shader/SkinningObject3d.VS.hlsl");
 
-		psoSkybox_ = std::make_unique<CreatePSO>(dxCommon_);
+	psoSkybox_ = std::make_unique<CreatePSO>(dxCommon_);
 	psoSkybox_->Create(
-	        D3D12_CULL_MODE_FRONT, false, D3D12_FILL_MODE_SOLID, D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, L"Resources/shader/Skybox/Skybox.PS.hlsl", L"Resources/shader/Skybox/Skybox.VS.hlsl");
+	    D3D12_CULL_MODE_FRONT, false, D3D12_FILL_MODE_SOLID, D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, L"Resources/shader/Skybox/Skybox.PS.hlsl", L"Resources/shader/Skybox/Skybox.VS.hlsl");
 
 	SetEnvironmentMapTexture("Resources/SkyBox/sky.dds");
 	ModelManager::GetInstance()->LoadModel("Resources/3d/Cube", "Cube");
@@ -166,8 +170,7 @@ void Object3dCommon::Initialize(DirectXCommon* dxCommon) {
 	psoMirror_->Create(D3D12_CULL_MODE_BACK, true, D3D12_FILL_MODE_SOLID, D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, L"Resources/shader/Object3d/PS_Shader/Object3dMirror.PS.hlsl");
 
 	psoOutline_ = std::make_unique<CreatePSO>(dxCommon_);
-	psoOutline_->Create(
-	    D3D12_CULL_MODE_BACK, true, D3D12_FILL_MODE_SOLID, D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, L"Resources/shader/Object3d/PS_Shader/Object3dOutline.PS.hlsl");
+	psoOutline_->Create(D3D12_CULL_MODE_BACK, true, D3D12_FILL_MODE_SOLID, D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE, L"Resources/shader/Object3d/PS_Shader/Object3dOutline.PS.hlsl");
 
 	psoPortal_ = std::make_unique<CreatePSO>(dxCommon_);
 	psoPortal_->Create(
@@ -212,7 +215,7 @@ void Object3dCommon::Initialize(DirectXCommon* dxCommon) {
 
 	areaLightSrvIndex_ = TextureManager::GetInstance()->GetSrvManager()->Allocate();
 	TextureManager::GetInstance()->GetSrvManager()->CreateSRVforStructuredBuffer(areaLightSrvIndex_, areaLightResource_.Get(), static_cast<UINT>(kMaxAreaLights), sizeof(AreaCommonLight));
-	
+
 	shadowMapPassSettingsResource_ = CreateBufferResource(sizeof(ShadowMapPassSettings));
 	assert(shadowMapPassSettingsResource_);
 	shadowMapPassSettingsResource_->Map(0, nullptr, reinterpret_cast<void**>(&shadowMapPassSettingsData_));
@@ -281,7 +284,7 @@ void Object3dCommon::SetEnvironmentMapTextureResource(ID3D12Resource* resource, 
 	const UINT mipLevels = resourceDesc.MipLevels > 0 ? static_cast<UINT>(resourceDesc.MipLevels) : 1;
 	TextureManager::GetInstance()->GetSrvManager()->CreateSRVforTextureCube(environmentMapSrvIndex_, resource, format, mipLevels);
 }
-void Object3dCommon::DrawSet(){
+void Object3dCommon::DrawSet() {
 	if (useEditorLights_) {
 		SetDirectionalLight(editorDirectionalLight_);
 		SetPointLights(editorPointLights_.data(), editorPointLightCount_);
@@ -298,7 +301,6 @@ void Object3dCommon::DrawSet(){
 		TextureManager::GetInstance()->GetSrvManager()->SetGraphicsRootDescriptorTable(13, pointShadowMapSrvIndex_);
 		TextureManager::GetInstance()->GetSrvManager()->SetGraphicsRootDescriptorTable(14, spotShadowMapSrvIndex_);
 		TextureManager::GetInstance()->GetSrvManager()->SetGraphicsRootDescriptorTable(15, areaShadowMapSrvIndex_);
-
 	}
 }
 void Object3dCommon::DrawCommon(DrawCommonType type) {
@@ -322,6 +324,10 @@ void Object3dCommon::DrawCommon(DrawCommonType type) {
 	case DrawCommonType::SpecialGaugeEmissive:
 		rootSignature = psoSpecialGaugeEmissive_->GetRootSignature().Get();
 		pipelineState = psoSpecialGaugeEmissive_->GetGraphicsPipelineState(blendMode_);
+		break;
+	case DrawCommonType::SpecialGaugeCollect:
+		rootSignature = psoSpecialGaugeCollect_->GetRootSignature().Get();
+		pipelineState = psoSpecialGaugeCollect_->GetGraphicsPipelineState(blendMode_);
 		break;
 	case DrawCommonType::NoCull:
 		rootSignature = psoNoCull_->GetRootSignature().Get();
@@ -614,7 +620,8 @@ void Object3dCommon::SetAreaLights(const AreaCommonLight* areaLights, uint32_t c
 	areaLightCountResource_->Unmap(0, nullptr);
 }
 void Object3dCommon::SetEditorLights(
-    const DirectionalCommonLight& directionalLight, const PointCommonLight* pointLights, uint32_t pointCount, const SpotCommonLight* spotLights, uint32_t spotCount, const AreaCommonLight* areaLights, uint32_t areaCount) {
+    const DirectionalCommonLight& directionalLight, const PointCommonLight* pointLights, uint32_t pointCount, const SpotCommonLight* spotLights, uint32_t spotCount, const AreaCommonLight* areaLights,
+    uint32_t areaCount) {
 	editorDirectionalLight_ = directionalLight;
 	editorDirectionalLight_.direction = Function::Normalize(editorDirectionalLight_.direction);
 	if (Function::Length(editorDirectionalLight_.direction) < 1.0e-5f) {

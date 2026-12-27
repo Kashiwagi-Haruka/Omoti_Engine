@@ -87,21 +87,18 @@ float3 BlurEmission(float2 texcoord, float2 texelSize, float radius, float sigma
 {
     float3 blurredColor = float3(0.0f, 0.0f, 0.0f);
     float totalWeight = 0.0f;
-    const int kernelRadius = 3;
-
+    // 固定した円盤状のサンプル配置
+    const int sampleCount = 49;
     [unroll]
-    for (int y = -kernelRadius; y <= kernelRadius; ++y)
+    for (int i = 0; i < sampleCount; ++i)
     {
-        [unroll]
-        for (int x = -kernelRadius; x <= kernelRadius; ++x)
-        {
-            float2 kernelPosition = float2(x, y);
-            float2 normalizedPosition = kernelPosition * rcp((float) kernelRadius);
-            float weight = exp(-dot(normalizedPosition, normalizedPosition) * sigma);
-            float2 sampleOffset = normalizedPosition * texelSize * radius;
-            blurredColor += gEmissionTexture.Sample(gSampler, saturate(texcoord + sampleOffset)).rgb * weight;
-            totalWeight += weight;
-        }
+        float r2 = (float) i / (float) (sampleCount - 1);
+        float angle = (float) i * 2.39996323f + sigma;
+        float2 direction = float2(cos(angle), sin(angle));
+        float2 offset = direction * sqrt(r2) * radius * texelSize;
+        float weight = exp(-r2 * sigma);
+        blurredColor += gEmissionTexture.Sample(gSampler, saturate(texcoord + offset)).rgb * weight;
+        totalWeight += weight;
     }
 
     return blurredColor * rcp(max(totalWeight, 0.0001f));

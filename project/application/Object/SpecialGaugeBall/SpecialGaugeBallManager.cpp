@@ -31,7 +31,13 @@ void SpecialGaugeBallManager::Draw() {
 	object3dCommon->BeginEmissionDraw();
 	object3dCommon->DrawCommon(Object3dCommon::DrawCommonType::SpecialGaugeEmissive);
 	for (auto& cube : SpecialGaugeBalls_) {
-		cube->Draw();
+		if (!cube->IsAutoCollecting())
+			cube->Draw();
+	}
+	object3dCommon->DrawCommon(Object3dCommon::DrawCommonType::SpecialGaugeCollect);
+	for (auto& cube : SpecialGaugeBalls_) {
+		if (cube->IsAutoCollecting())
+			cube->Draw();
 	}
 	object3dCommon->EndEmissionDraw();
 
@@ -53,5 +59,6 @@ void SpecialGaugeBallManager::SpawnDrops(const Vector3& position, int count) {
 }
 
 void SpecialGaugeBallManager::RemoveCollected() {
-	SpecialGaugeBalls_.erase(std::remove_if(SpecialGaugeBalls_.begin(), SpecialGaugeBalls_.end(), [](const std::unique_ptr<SpecialGaugeBall>& cube) { return cube->IsCollected(); }), SpecialGaugeBalls_.end());
+	SpecialGaugeBalls_.erase(
+	    std::remove_if(SpecialGaugeBalls_.begin(), SpecialGaugeBalls_.end(), [](const std::unique_ptr<SpecialGaugeBall>& cube) { return cube->IsCollected(); }), SpecialGaugeBalls_.end());
 }

@@ -3,8 +3,8 @@
 #include "Transform.h"
 #include "Vector3.h"
 #include "Vector4.h"
-#include <memory>
 #include <array>
+#include <memory>
 
 class Camera;
 
@@ -16,6 +16,7 @@ public:
 	void SetCamera(Camera* camera) { camera_ = camera; }
 	Vector3 GetPosition() const { return baseTransform_.translate; }
 	Vector3 GetScale() const { return baseTransform_.scale; }
+	bool IsAutoCollecting() const { return isAutoCollecting_; }
 	bool IsCollected() const { return isCollected_; }
 	void Collect() { isCollected_ = true; }
 	bool TryAutoCollect(const Vector3& playerPosition);

@@ -348,7 +348,7 @@ void CreatePSO::CreateGraphicsPipeline(D3D12_CULL_MODE cullMode, bool depthEnabl
 	// --- DepthStencil ---
 	D3D12_DEPTH_STENCIL_DESC depthStencilDesc{};
 	depthStencilDesc.DepthEnable = depthEnable;
-	if (depthEnable) {
+	if (depthEnable && depthWriteEnabled_) {
 		depthStencilDesc.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL; // ★ 深度書き込みを有効
 	} else {
 		depthStencilDesc.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO; // ★ 深度書き込みを無効
