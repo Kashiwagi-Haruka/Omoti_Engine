@@ -76,7 +76,7 @@ public:
 		specialGauge_ += value; 
 		specialGauge_ = std::clamp(specialGauge_, 0.0f, specialGaugeMax_);
 	};
-	void ConsumeSpecialGauge();
+	void ConsumeSpecialGauge() { specialGauge_ = 0.0f; };
 	bool IsSpecialGaugeFull() const { return specialGauge_ >= specialGaugeMax_; };
 	float GetSpecialGauge() const { return specialGauge_; };
 	float GetSpecialGaugeMax() const { return specialGaugeMax_; };
