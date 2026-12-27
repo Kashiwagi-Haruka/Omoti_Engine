@@ -407,6 +407,7 @@ void EnemyReactions::DrawVisual(CameraVisuals& visuals, VisualKind kind, Camera*
 }
 
 void EnemyReactions::Update(EnemyManager& manager, float deltaTime) {
+	slowEffect_.BeginUpdate(deltaTime);
 	for (auto& entry : timedVisuals_) {
 		entry.seconds = std::max(0.0f, entry.seconds - deltaTime);
 	}
@@ -430,8 +431,15 @@ void EnemyReactions::Update(EnemyManager& manager, float deltaTime) {
 		});
 
 		enemy.SetReactionMoveRate(inField ? kSlowRate : 1.0f);
+
+		// 減速エフェクト
+		if (inField) {
+			slowEffect_.AddEnemy(position, enemy.GetScale());
+		}
+
 		if (inField && emitSlowParticles) {
 			const Vector3 effectPosition{position.x, (position.y + feetY) * 0.5f, position.z};
+
 			EmitReactionParticle(ReactionParticle::Slow, effectPosition);
 		}
 
@@ -495,6 +503,12 @@ void EnemyReactions::Draw(Camera* camera) {
 		particles->Draw(effect.group, camera);
 	}
 
+	common->SetBlendMode(BlendMode::kBlendModeAlpha);
+	common->DrawCommon(Object3dCommon::DrawCommonType::NoCullDepth);
+
+	// 減速エフェクト
+	slowEffect_.Draw(camera);
+
 	common->SetBlendMode(previousBlendMode);
 	common->DrawCommon();
 }
@@ -505,6 +519,7 @@ void EnemyReactions::Clear() {
 	nextSlowField_ = 0;
 	timedVisuals_.clear();
 	slowParticleTimer_ = 0.0f;
+	slowEffect_.Clear();
 }
 
 void EnemyReactions::DiscardPending() { pendingReactions_.clear(); }
