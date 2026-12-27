@@ -2,8 +2,7 @@
 
 #include <algorithm>
 #include <array>
-#include <fstream>
-#include <nlohmann/json.hpp>
+#include "Engine/Loadfile/JSON/JsonManager.h"
 
 namespace {
 BaseParameter LoadBaseParameter(const nlohmann::json& baseJson) {
@@ -42,12 +41,17 @@ Parameter LoadParameter(const nlohmann::json& parameterJson) {
 }
 
 bool LoadJsonFile(const std::string& filePath, nlohmann::json& outRoot) {
-	std::ifstream ifs(filePath);
-	if (!ifs.is_open()) {
+
+	JsonManager* jsonManager = JsonManager::GetInstance();
+	if (!jsonManager->ReloadJson(filePath)) {
 		return false;
 	}
+	const auto* data = jsonManager->GetData(filePath);
+	if (!data || !data->is_object()) {
+		return false;
+	}
+	outRoot = *data;
 
-	ifs >> outRoot;
 	return true;
 }
 } // namespace
@@ -55,7 +59,7 @@ bool LoadJsonFile(const std::string& filePath, nlohmann::json& outRoot) {
 namespace CharacterParameterLoader {
 
 bool LoadCurrentParameters(const std::string& characterName, BaseParameter& outBaseParameter, Parameter& outParameter, int& outReinforcementAmount) {
-	const std::string characterDirectory = "Resources/JSON/Character/" + characterName + "/";
+	const std::string characterDirectory = "Character/" + characterName + "/";
 	const std::array<std::string, 2> filePaths{
 	    characterDirectory + "current_parameters.json",
 	    characterDirectory + "current_parameter.json",

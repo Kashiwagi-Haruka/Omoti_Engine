@@ -34,14 +34,6 @@
 namespace {
 constexpr const char* kDragDropPayloadType = "OMOTI_EDITOR_ASSET";
 
-using json = nlohmann::json;
-
-void SaveJson(const std::string& path, const json& j) {
-	std::ofstream ofs(path);
-	if (ofs.is_open()) {
-		ofs << j.dump(2);
-	}
-}
 constexpr const char* kDefaultObjectModelName = "debugBox";
 constexpr float kDegreesToRadians = 3.14159265358979323846f / 180.0f;
 std::filesystem::path ResolveObjectEditorJsonPath(const std::string& filePath) { return std::filesystem::path("Resources") / "JSON" / std::filesystem::path(filePath).filename(); }
@@ -625,26 +617,25 @@ bool Hierarchy::SaveObjectEditorsToJson(const std::string& filePath) const {
 
 	editorAudio_.SaveToJson(root["audio"]);
 	JsonManager* jsonManager = JsonManager::GetInstance();
-	jsonManager->SetData(root);
+
+	jsonManager->SetData(filePath, root);
 	return jsonManager->SaveJson(filePath);
 }
 
 bool Hierarchy::LoadObjectEditorsFromJson(const std::string& filePath) {
-	const std::filesystem::path jsonPath = ResolveObjectEditorJsonPath(filePath);
-	std::ifstream file(jsonPath);
-	if (!file.is_open()) {
+	JsonManager* jsonManager = JsonManager::GetInstance();
+
+	if (!jsonManager->ReloadJson(filePath)) {
 		return false;
 	}
 
-	nlohmann::json root;
-	try {
-		file >> root;
-	} catch (const nlohmann::json::parse_error&) {
+	const auto* data = jsonManager->GetData(filePath);
+
+	if (!data || !data->is_object()) {
 		return false;
 	}
-	if (!root.is_object()) {
-		return false;
-	}
+
+	const nlohmann::json& root = *data;
 
 	std::unordered_map<std::string, size_t> objectIdToIndex;
 	for (size_t i = 0; i < objects_.size(); ++i) {
