@@ -7,6 +7,7 @@
 #include "Object/Characters/Playable/Base/WeaponTypes.h"
 #include "Object3d/Object3d.h"
 #include "SkilltreeType.h"
+#include <algorithm>
 #include <optional>
 #include <string>
 
@@ -32,9 +33,9 @@ protected:
 	// スキルツリー
 	SkilltreeType skilltree_{};
 	// 今の必殺技ゲージ
-	int specialGauge_;
+	float specialGauge_ = 0.0f;
 	// 最大必殺技ゲージ
-	int specialGaugeMax_;
+	float specialGaugeMax_ = 60.0f;
 
 	// 強化量
 	int reinforcementAmount_ = 0;
@@ -70,11 +71,15 @@ public:
 	const SkilltreeType& GetSkilltreeType() const { return skilltree_; }
 	void SetReinforcementAmount(int reinforcementAmount) { reinforcementAmount_ = reinforcementAmount; }
 	const int GetReinforcement() const { return reinforcementAmount_; }
-	void AddSpecialGauge();
+	// 必殺技ゲージ加算
+	void AddSpecialGauge(float value) { 
+		specialGauge_ += value; 
+		specialGauge_ = std::clamp(specialGauge_, 0.0f, specialGaugeMax_);
+	};
 	void ConsumeSpecialGauge();
-	bool IsSpecialGaugeFull()const;
-	float GetSpecialGauge() const;
-	float GetSpecialGaugeMax() const;
-	float GetSpecialGaugeRatio() const;
+	bool IsSpecialGaugeFull() const { return specialGauge_ >= specialGaugeMax_; };
+	float GetSpecialGauge() const { return specialGauge_; };
+	float GetSpecialGaugeMax() const { return specialGaugeMax_; };
+	float GetSpecialGaugeRatio() const { return specialGauge_ / specialGaugeMax_; };
 
 };

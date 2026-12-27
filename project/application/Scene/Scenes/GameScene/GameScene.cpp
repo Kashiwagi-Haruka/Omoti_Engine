@@ -323,7 +323,7 @@ void GameScene::Update() {
 		for (auto& ball : specialGaugeBallManager_->SpecialGaugeBalls()) {
 			if (ball) {
 				if (ball->TryAutoCollect(player->GetPosition())) {
-					
+				
 				}
 			}
 		}
