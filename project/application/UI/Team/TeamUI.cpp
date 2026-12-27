@@ -1,11 +1,11 @@
 #include "TeamUI.h"
 #include "Function.h"
+#include "GameBase.h"
 #include "Input.h"
 #include "SpriteCommon.h"
 #include "Text/FreeTypeManager/FreeTypeManager.h"
 #include "TextureManager.h"
 #include "WinApp.h"
-#include "GameBase.h"
 #include <algorithm>
 namespace {
 constexpr Vector2 kIconSize{35.0f, 35.0f};
@@ -131,9 +131,9 @@ void TeamUI::Initialize(const Team& team) {
 
 		specialGaugeSprites_[i] = std::make_unique<Sprite>();
 		specialGaugeSprites_[i]->Initialize(specialGaugeTextureHandle);
-		specialGaugeSprites_[i]->SetAnchorPoint({1.0f, 0.5f});
-		specialGaugeSprites_[i]->SetPosition(iconPositions_[i] + kHpBarOffset + Vector2{-kHpBarMaxSize.x * 1.2f, -kHpBarOffset.y * 0.4f});
-		specialGaugeSprites_[i]->SetScale(kIconSize);
+		specialGaugeSprites_[i]->SetAnchorPoint({1.0f, 1.0f});
+		specialGaugeSprites_[i]->SetPosition(specialGaugeFlameSprites_[i]->GetPosition() + Vector2{0.0f, kIconSize.y * 0.5f});
+		specialGaugeSprites_[i]->SetVerticalGauge(0.0f, kIconSize);
 		specialGaugeSprites_[i]->Update();
 
 		characterNameTexts_[i].SetString(team.GetCharacterNameByIndex(characterIndex));
@@ -151,7 +151,6 @@ void TeamUI::Initialize(const Team& team) {
 	selectedBackgroundSprite_->Update();
 }
 
-
 void TeamUI::Update(const Team& team) {
 	UpdateInputDisplayMode();
 	for (int i = 0; i < kMaxMembersCount; ++i) {
@@ -160,7 +159,6 @@ void TeamUI::Update(const Team& team) {
 			ClearSlotDisplay(i);
 			continue;
 		}
-
 
 		if (!iconSprites_[i]) {
 			iconSprites_[i] = std::make_unique<Sprite>();
@@ -207,7 +205,7 @@ void TeamUI::Update(const Team& team) {
 			const uint32_t specialGaugeTextureHandle = TextureManager::GetInstance()->GetTextureIndexByfilePath("Resources/2d/AttackOperation/specialGauge.png");
 			specialGaugeSprites_[i] = std::make_unique<Sprite>();
 			specialGaugeSprites_[i]->Initialize(specialGaugeTextureHandle);
-			specialGaugeSprites_[i]->SetAnchorPoint({1.0f, 0.5f});
+			specialGaugeSprites_[i]->SetAnchorPoint({1.0f, 1.0f});
 		}
 
 		displayedCharacterIndices_[i] = characterIndex;
@@ -243,8 +241,8 @@ void TeamUI::Update(const Team& team) {
 		specialGaugeFlameSprites_[i]->SetScale(kIconSize);
 		specialGaugeFlameSprites_[i]->Update();
 
-		specialGaugeSprites_[i]->SetPosition(specialGaugePosition);
-		specialGaugeSprites_[i]->SetScale(kIconSize);
+		specialGaugeSprites_[i]->SetPosition(specialGaugePosition + Vector2{0.0f, kIconSize.y * 0.5f});
+		specialGaugeSprites_[i]->SetVerticalGauge(team.GetMemberSpecialGaugeRatio(i), kIconSize);
 		specialGaugeSprites_[i]->Update();
 
 		characterNameTexts_[i].SetString(team.GetCharacterNameByIndex(characterIndex));
@@ -256,7 +254,6 @@ void TeamUI::Update(const Team& team) {
 	selectedBackgroundSprite_->SetPosition(iconPositions_[team.GetActiveSlot()]);
 	selectedBackgroundSprite_->Update();
 }
-
 
 void TeamUI::Draw() {
 	selectedBackgroundSprite_->Draw();
@@ -279,7 +276,7 @@ void TeamUI::Draw() {
 			}
 		}
 	}
-	
+
 	for (auto& characterNameText : characterNameTexts_) {
 		characterNameText.Draw();
 	}
@@ -326,7 +323,7 @@ void TeamUI::UpdateInputDisplayMode() {
 	}
 }
 
-void TeamUI::ClearSlotDisplay(int index){
+void TeamUI::ClearSlotDisplay(int index) {
 	characterNameTexts_[index].SetString(U"");
 	characterNameTexts_[index].UpdateLayout(false);
 	iconSprites_[index].reset();

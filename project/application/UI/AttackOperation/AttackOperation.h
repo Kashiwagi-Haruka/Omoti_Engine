@@ -1,6 +1,6 @@
 #pragma once
-#include "Text/Text.h"
 #include "Object/Characters/Base/Attribute.h"
+#include "Text/Text.h"
 #include "Vector2.h"
 #include <cstdint>
 #include <memory>
@@ -53,6 +53,7 @@ class AttackOperation {
 
 	InputDisplayMode inputDisplayMode_ = InputDisplayMode::Keyboard;
 	Text specialCooldownText_;
+	float specialGaugeRatio_ = 0.0f;
 	float specialCooldownRemaining_ = 0.0f;
 	Text skillCooldownText_;
 	float skillCooldownRemaining_ = 0.0f;
@@ -65,6 +66,7 @@ public:
 	void Initialize();
 	void Update();
 	void Draw();
+	void SetSpecialGaugeRatio(float value) { specialGaugeRatio_ = value; }
 	void SetSpecialCooldownRemaining(float remainingSeconds) { specialCooldownRemaining_ = remainingSeconds; }
 	void SetSkillCooldownRemaining(float remainingSeconds) { skillCooldownRemaining_ = remainingSeconds; }
 	void SetCurrentAttribute(Attribute attribute) { currentAttribute_ = attribute; }

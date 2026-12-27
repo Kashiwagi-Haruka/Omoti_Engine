@@ -71,7 +71,31 @@ public:
 	// 装備込みのキャラクター能力値
 	Parameter GetCharacterParameter(int characterIndex) const;
 
+	bool TryConsumeActiveSpecialGauge() {
+		auto* member = GaugeMember(activeSlotIndex_);
+		if (!member || !member->IsSpecialGaugeFull())
+			return false;
+		member->ConsumeSpecialGauge();
+		return true;
+	}
+
+	float GetMemberSpecialGaugeRatio(int slot) const {
+		const auto* member = GaugeMember(slot);
+		return member ? member->GetSpecialGaugeRatio() : 0.0f;
+	}
+
+	float GetActiveMemberSpecialGaugeRatio() const { return GetMemberSpecialGaugeRatio(activeSlotIndex_); }
+
 private:
+	PlayableBase* GaugeMember(int slot) const {
+		if (!GetHasMember(slot))
+			return nullptr;
+		const int index = teamMemberCharacterIndices_[slot];
+		if (index < 0 || index >= static_cast<int>(ownedCharacters_.size()))
+			return nullptr;
+		return ownedCharacters_[index].get();
+	}
+
 	/// 所持しているプレイアブルキャラクター実体の一覧。
 	std::vector<std::unique_ptr<PlayableBase>> ownedCharacters_{};
 	/// 所持キャラクターのアイコンテクスチャハンドル一覧。

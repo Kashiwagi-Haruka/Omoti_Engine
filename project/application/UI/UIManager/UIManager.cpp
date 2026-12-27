@@ -1,15 +1,16 @@
 #define NOMINMAX
 #include "UIManager.h"
-#include "Input.h"
-#include "Option/GameSettings.h"
-#include "Object/Player/Player.h"
-#include "PlayCommand/PlayCommand.h"
 #include "GameBase.h"
-#include "Sprite/SpriteCommon.h"
+#include "Input.h"
 #include "Object/Load/GameLoad.h"
+#include "Object/Player/Player.h"
+#include "Option/GameSettings.h"
+#include "PlayCommand/PlayCommand.h"
+#include "Sprite/SpriteCommon.h"
+#include "Team/Team.h"
 
 UIManager::UIManager() {
-	//生成
+	// 生成
 	cursolSprite_ = std::make_unique<Sprite>();
 	controllerSprite_ = std::make_unique<Sprite>();
 	hpBarUI_ = std::make_unique<HPBarUI>();
@@ -62,6 +63,7 @@ void UIManager::Update() {
 		attackOperationUI_->SetCurrentAttribute(player_->GetCurrentAttribute());
 	}
 
+	attackOperationUI_->SetSpecialGaugeRatio(team_ ? team_->GetActiveMemberSpecialGaugeRatio() : 0.0f);
 	attackOperationUI_->Update();
 
 	dashGaugeUI_->Update();
@@ -75,7 +77,6 @@ void UIManager::Update() {
 	if (team_) {
 		teamUI_->Update(*team_);
 	}
-	
 }
 void UIManager::AttributeUIUpdate() {
 	attributeUI_->SetPlayer(player_);

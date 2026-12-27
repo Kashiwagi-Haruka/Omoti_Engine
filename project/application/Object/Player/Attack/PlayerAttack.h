@@ -9,6 +9,8 @@
 #include <string>
 #include <unordered_map>
 
+class Team;
+
 class PlayerAttack {
 
 	bool isfalling = false;
@@ -59,17 +61,18 @@ class PlayerAttack {
 	std::unique_ptr<PlayerKey> key_;
 	Camera* camera_ = nullptr;
 	PlayerModels* models_ = nullptr;
+	Team* team_ = nullptr;
 
 	Transform playerTransform_;
 	// private
 	bool normalAttackStartedThisFrame_ = false;
-
 
 public:
 	PlayerAttack();
 	~PlayerAttack();
 	void Initialize();
 	void SetAttackName(std::string AttackName);
+	void SetTeam(Team* team) { team_ = team; }
 	void Update();
 	void UpdateAttachments();
 	void Draw();
@@ -84,7 +87,7 @@ public:
 	bool isSpecialAttacking() const { return isSpecialAttack; }  // 必殺技攻撃中かどうかを返す関数
 	bool IsSpecialAnimationPlaying() const { return isSpecialAttack && !special_->IsAnimationFinished(); }
 	bool IsSkillAttackReady() const { return GetSkillAttackCooldownRemaining() <= 0.0f; }
-	float GetSkillAttackCooldownRemaining() const { 
+	float GetSkillAttackCooldownRemaining() const {
 		const auto it = skillAttackCooldowns_.find(characterName_);
 		return it == skillAttackCooldowns_.end() ? 0.0f : it->second;
 	}

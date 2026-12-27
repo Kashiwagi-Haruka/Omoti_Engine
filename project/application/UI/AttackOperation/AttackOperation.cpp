@@ -5,9 +5,9 @@
 #include "PlayCommand/PlayCommand.h"
 #include "Sprite/Sprite.h"
 #include "Sprite/SpriteCommon.h"
+#include "Text/FreetypeManager/FreeTypeManager.h"
 #include "TextureManager.h"
 #include "WinApp.h"
-#include "Text/FreetypeManager/FreeTypeManager.h"
 #include <algorithm>
 #include <cmath>
 #include <string>
@@ -149,7 +149,7 @@ void AttackOperation::Update() {
 
 	specialAttackSPData_.translate = {dashSPData_.translate.x - 80.0f, dashSPData_.translate.y + dashSPData_.size.y};
 	if (specialAttackSPData_.sprite) {
-		specialAttackSPData_.sprite->SetColor(specialCooldownRemaining_ > 0.0f ? Vector4{0.55f, 0.55f, 0.55f, 1.0f} : Vector4{1.0f, 1.0f, 1.0f, 1.0f});
+		specialAttackSPData_.sprite->SetColor((specialCooldownRemaining_ > 0.0f || specialGaugeRatio_ < 1.0f) ? Vector4{0.55f, 0.55f, 0.55f, 1.0f} : Vector4{1.0f, 1.0f, 1.0f, 1.0f});
 	}
 	UpdateOperationSprite(specialAttackSPData_, PlayCommand::GetInstance()->GetSPECIAL_ATTACK());
 
@@ -159,16 +159,20 @@ void AttackOperation::Update() {
 	UpdateOperationSprite(jumpSPData_, PlayCommand::GetInstance()->GetJUMP());
 	specialGaugeSPData_.translate = specialAttackSPData_.translate;
 	if (specialGaugeSPData_.sprite) {
-		specialGaugeSPData_.sprite->SetColor(GetSpecialGaugeColor(currentAttribute_));
+		auto& gauge = *specialGaugeSPData_.sprite;
+		const auto fullSize = specialAttackSPData_.sprite ? specialAttackSPData_.sprite->GetScale() : specialGaugeSPData_.size;
+		gauge.SetPosition(specialGaugeSPData_.translate);
+		gauge.SetColor(GetSpecialGaugeColor(currentAttribute_));
+		gauge.SetVerticalGauge(specialGaugeRatio_, fullSize);
+		gauge.Update();
 	}
-	UpdateOperationSprite(specialGaugeSPData_, PlayCommand::GetInstance()->GetSPECIAL_ATTACK());
 	attributeChangeSPData_.translate = {
 	    normalAttackSPData_.translate.x - normalAttackSPData_.size.x - 20.0f,
 	    jumpSPData_.translate.y,
 	};
 	UpdateOperationSprite(attributeChangeSPData_, Input::GetInstance()->PushLeftTrigger() || Input::GetInstance()->PushKey(DIK_Y));
 	if (specialCooldownRemaining_ > 0.0f) {
-		const Vector2 specialGaugeScale = specialGaugeSPData_.sprite ? specialGaugeSPData_.sprite->GetScale() : specialGaugeSPData_.size;
+		const Vector2 specialGaugeScale = specialAttackSPData_.sprite ? specialAttackSPData_.sprite->GetScale() : specialAttackSPData_.size;
 		specialCooldownText_.SetPosition({
 		    specialGaugeSPData_.translate.x - specialGaugeScale.x / 2.0f,
 		    specialGaugeSPData_.translate.y - specialGaugeScale.y / 2.0f,
@@ -307,9 +311,7 @@ void AttackOperation::UpdateInputDisplayMode() {
 
 	const bool isKeyboardInput = input->PushKey(DIK_W) || input->PushKey(DIK_A) || input->PushKey(DIK_S) || input->PushKey(DIK_D) || input->PushKey(DIK_SPACE) || input->PushKey(DIK_E) ||
 	                             input->PushKey(DIK_Q) || input->PushKey(DIK_ESCAPE) || input->PushKey(DIK_RETURN) || input->PushKey(DIK_1) || input->PushKey(DIK_2) || input->PushKey(DIK_3) ||
-	                             input->PushKey(DIK_4) ||
-	                             input->PushMouseButton(Input::MouseButton::kLeft) ||
-	                             input->PushMouseButton(Input::MouseButton::kRight);
+	                             input->PushKey(DIK_4) || input->PushMouseButton(Input::MouseButton::kLeft) || input->PushMouseButton(Input::MouseButton::kRight);
 	if (isKeyboardInput) {
 		inputDisplayMode_ = InputDisplayMode::Keyboard;
 	}
