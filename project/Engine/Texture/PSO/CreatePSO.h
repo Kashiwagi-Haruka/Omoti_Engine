@@ -17,6 +17,7 @@ class CreatePSO {
 	bool useSkinning_ = false;
 	bool isShadowPass_ = false;
 	std::wstring vertexShaderPath_;
+	bool depthWriteEnabled_ = true;
 	std::wstring pixelShaderPath_;
 
 	HRESULT hr_;
@@ -28,6 +29,7 @@ class CreatePSO {
 	void CreateGraphicsPipeline(D3D12_CULL_MODE cullMode, bool depthEnable, D3D12_FILL_MODE fillMode, D3D12_PRIMITIVE_TOPOLOGY_TYPE topologyType);
 
 public:
+	void SetDepthWriteEnabled(bool enabled) { depthWriteEnabled_ = enabled; }
 	explicit CreatePSO(DirectXCommon* dxCommom, bool useSkinning = false);
 	void CreateInstancedObject3d(const std::wstring& pixelShaderPath, const std::wstring& vertexShaderPath);
 	void Create(

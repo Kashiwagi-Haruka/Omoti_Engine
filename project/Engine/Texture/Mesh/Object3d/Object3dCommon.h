@@ -4,8 +4,8 @@
 #include "Light/CommonLight/PointCommonLight.h"
 #include "Light/CommonLight/SpotCommonLight.h"
 #include "Matrix4x4.h"
-#include "Vector2.h"
 #include "PSO/CreatePSO.h"
+#include "Vector2.h"
 #include <Windows.h>
 #include <array>
 #include <cstdint>
@@ -45,6 +45,7 @@ private:
 	std::unique_ptr<CreatePSO> psoEmissive_;
 	// スペシャルゲージ発光描画用PSO
 	std::unique_ptr<CreatePSO> psoSpecialGaugeEmissive_;
+	std::unique_ptr<CreatePSO> psoSpecialGaugeCollect_;
 	// カリングなし描画用PSO
 	std::unique_ptr<CreatePSO> psoNoCull_;
 	// 深度なし描画用PSO
@@ -221,6 +222,7 @@ public:
 		Shadow,
 		MaterialColorOnlySkinning,
 		Skybox,
+		SpecialGaugeCollect,
 	};
 
 public:
@@ -252,7 +254,6 @@ public:
 	// アウトライン描画ターゲットを通常シーンへ戻す
 	void EndOutlineDraw();
 #pragma endregion
-
 
 	// シャドウマップパス開始
 	void BeginShadowMapPass();
@@ -316,7 +317,8 @@ public:
 	bool IsEditorLightOverrideEnabled() const { return useEditorLights_; }
 	// エディタライト一式を設定
 	void SetEditorLights(
-	    const DirectionalCommonLight& directionalLight, const PointCommonLight* pointLights, uint32_t pointCount, const SpotCommonLight* spotLights, uint32_t spotCount, const AreaCommonLight* areaLights, uint32_t areaCount);
+	    const DirectionalCommonLight& directionalLight, const PointCommonLight* pointLights, uint32_t pointCount, const SpotCommonLight* spotLights, uint32_t spotCount,
+	    const AreaCommonLight* areaLights, uint32_t areaCount);
 
 	// ディレクショナルライト視点のViewProjection行列取得
 	Matrix4x4 GetDirectionalLightViewProjectionMatrix() const;
@@ -354,7 +356,7 @@ public:
 	void SetGlitchEnabled(bool enabled);
 	bool GetGlitchEnabled() const;
 	void SetGlitchIntensity(float intensity);
-	float GetGlitchIntensity() const;	
+	float GetGlitchIntensity() const;
 	// 全画面グレースケール状態取得
 	bool IsFullScreenGrayscaleEnabled() const { return fullScreenGrayscaleEnabled_; }
 	// 全画面セピアの有効化切り替え
