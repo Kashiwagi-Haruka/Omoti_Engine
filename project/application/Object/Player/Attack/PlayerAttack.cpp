@@ -1,5 +1,6 @@
 #define NOMINMAX
 #include "PlayerAttack.h"
+#include "Team/Team.h"
 
 #include "AudioManager/SEManager/SEManager.h"
 #include "GameBase.h"
@@ -218,7 +219,7 @@ void PlayerAttack::Update() {
 		comboTimer_ = 0.0f;
 	}
 
-	if (command->GetSPECIAL_ATTACK() && !isSpecialAttack && IsSpecialAttackReady()) {
+	if (command->GetSPECIAL_ATTACK() && !isSpecialAttack && IsSpecialAttackReady() && team_ && team_->TryConsumeActiveSpecialGauge()) {
 		ResetNormalAttackState();
 		isSpecialAttack = true;
 		specialAttackCooldowns_[characterName_] = kSpecialAttackCooldownDuration_;

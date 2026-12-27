@@ -1,38 +1,31 @@
 #define NOMINMAX
 #include "Player.h"
-#include "GameBase.h"
 #include "Camera.h"
 #include "Function.h"
+#include "GameBase.h"
 #include "Input.h"
 #include "Model/ModelManager.h"
 #include "Object/Characters/Enemy/Base/BaseEnemy.h"
-#include <algorithm>
-#include <numbers>
 #include "Object3d/Object3dCommon.h"
 #include "PlayCommand/PlayCommand.h"
 #include "Team/Team.h"
+#include <algorithm>
+#include <numbers>
 #ifdef USE_IMGUI
 #include <imgui.h>
 #endif // USE_IMGUI
 
-Player::Player() {
+Player::Player() { models_ = std::make_unique<PlayerModels>(); }
 
-
-	models_ = std::make_unique<PlayerModels>();
-	
-}
-
-Player::~Player() { 
-
-}
+Player::~Player() {}
 
 void Player::Initialize(Camera* camera) {
 
 	state_ = State::kIdle;
 	velocity_ = {0.0f, 0.0f, 0.0f};
 	transform_ = {
-	    .scale{1.0f, 1.0f, 1.0f},
-        .rotate{0.0f, 0.0f, 0.0f},
+	    .scale{1.0f,  1.0f, 1.0f },
+        .rotate{0.0f,  0.0f, 0.0f },
         .translate{-5.0f, 3.6f, -5.0f}
     };
 	camera_ = camera;
@@ -281,9 +274,9 @@ void Player::Move() {
 	}
 	if (isDash) {
 		if (!isDashGaugeRecovery_) {
-		dashGauge_ -= dashGaugeDecrease_;
-		velocity_.x *= parameters_.dashMagnification;
-		velocity_.z *= parameters_.dashMagnification;
+			dashGauge_ -= dashGaugeDecrease_;
+			velocity_.x *= parameters_.dashMagnification;
+			velocity_.z *= parameters_.dashMagnification;
 		}
 	} else {
 		dashGauge_ += dashGaugeRecovery_;
@@ -293,9 +286,7 @@ void Player::Move() {
 				isDashGaugeRecovery_ = false;
 			}
 		}
-
 	}
-	
 
 	if (inputAxis.x < 0.0f) {
 		bulletVelocity_.x = -1;
@@ -382,6 +373,7 @@ void Player::Falling() {
 void Player::Update() {
 	attack_->SetTransform(transform_);
 	attack_->SetAirState(isJump, isfalling);
+	attack_->SetTeam(team_);
 	attack_->Update();
 	Move();
 	FaceLockOnTarget();
@@ -403,7 +395,6 @@ void Player::Update() {
 			parameters_.EXP = parameters_.MaxEXP;
 		}
 	}
-
 
 	transform_.translate += velocity_;
 	{

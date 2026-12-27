@@ -1,9 +1,9 @@
 #pragma once
+#include "Data/VertexData.h"
 #include "Matrix4x4.h"
 #include "Transform.h"
 #include "Vector3.h"
 #include "Vector4.h"
-#include "Data/VertexData.h"
 #include <Windows.h>
 #include <d3d12.h>
 #include <stdint.h>
@@ -21,7 +21,7 @@ class Sprite {
 		                 // sizeof(TransformationMatrix) == 256 になる
 	};
 
-struct Material {
+	struct Material {
 
 		Vector4 color;
 
@@ -111,6 +111,7 @@ public:
 	Vector2 GetRotation() const { return {transform_.rotate.x, transform_.rotate.y}; }
 	void SetColor(const Vector4& color);
 	Vector4 GetColor() const { return materialData_.color; }
+	void SetVerticalGauge(float ratio, const Vector2& fullSize);
 	void SetTextureRange(const Vector2& leftTop, const Vector2& TextureSize);
 	Vector2 GetTextureLeftTop() const { return textureLeftTop; };
 	Vector2 GetTextureSize() const { return textureSize; };
