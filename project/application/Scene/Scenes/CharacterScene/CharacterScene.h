@@ -2,12 +2,13 @@
 
 #include "BaseScene.h"
 #include "Object/Characters/Enemy/StageEnemyLayout.h"
-
+#include "Object/Characters/Enemy/Individual/BrainStealer/BrainStealer.h"
+#include "Object/Characters/Enemy/Base/Parameter/EnemyParameter.h"
 #include <array>
 #include <cstddef>
 #include <string>
 
-#include <nlohmann/json.hpp>
+#include "Engine/Loadfile/JSON/JsonManager.h"
 
 class CharacterScene : public BaseScene {
 public:
@@ -25,12 +26,22 @@ private:
 		bool loaded = false;
 		bool dirty = false;
 	};
+	struct BrainStealerData{
+		EnemyParameter commonParameter{};
+		BrainStealer::SpecificParameter specific{};
+		bool loaded = false;
+		bool dirty = false;
+		std::string status{};
+	};
 
 	void Load(CharacterData& data);
 	void Save(CharacterData& data);
 	void Recalculate(CharacterData& data);
 	void LoadStageEnemies();
 	void DrawStageEnemyEditor();
+	void LoadBrainStealer();
+	void SaveBrainStealer();
+	void DrawBrainStealerEditor();
 
 	std::array<CharacterData, 4> characters_{};
 	std::size_t selectedIndex_ = 0;
@@ -41,4 +52,6 @@ private:
 	int selectedEnemyPhase_ = 0;
 	bool stageEnemiesLoaded_ = false;
 	std::string stageEnemyStatus_;
+
+	BrainStealerData brainStealer_{};
 };
