@@ -252,7 +252,7 @@ MeshData BuildTorus(uint32_t slices, uint32_t stacks) {
 }
 
 // 側面+上下蓋付き円柱を生成
-MeshData BuildCylinder(uint32_t slices) {
+MeshData BuildCylinder(uint32_t slices, bool createCaps = true) {
 	MeshData mesh;
 	const float height = kHalfSize;
 	const float radius = kHalfSize;
@@ -284,7 +284,10 @@ MeshData BuildCylinder(uint32_t slices) {
 		mesh.indices.push_back(base + 1);
 		mesh.indices.push_back(base + 3);
 	}
-
+	// 上下面を生成しない
+	if (!createCaps) {
+		return mesh;
+	}
 	uint32_t baseIndex = static_cast<uint32_t>(mesh.vertices.size());
 	mesh.vertices.push_back({
 	    {0.0f, -height, 0.0f, 1.0f},
@@ -499,6 +502,8 @@ MeshData BuildMeshByPrimitiveName(Primitive::PrimitiveName primitiveName, uint32
 		return BuildBox();
 	case Primitive::Band:
 		return BuildBand(slices);
+	case Primitive::OpenCylinder:
+		return BuildCylinder(slices, false);
 	default:
 		return BuildPlane();
 	}

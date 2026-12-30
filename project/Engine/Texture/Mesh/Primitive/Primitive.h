@@ -31,6 +31,7 @@ public:
 		Triangle, // 単純な三角形
 		Box,      // 6 面で構成した直方体
 		Band,     // 表裏を持つ帯ポリゴン
+		OpenCylinder, // 上下面なし円柱
 	};
 
 private:

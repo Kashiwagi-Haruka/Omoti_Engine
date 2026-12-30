@@ -4,7 +4,7 @@
 #include "Object/Characters/Base/Attribute.h"
 #include "Transform.h"
 #include "Vector3.h"
-
+#include "EnemySlowEffect.h"
 #include <array>
 #include <cstddef>
 #include <memory>
@@ -75,6 +75,7 @@ private:
 
 	std::vector<PendingReaction> pendingReactions_;
 	std::array<SlowField, 5> slowFields_{};
+	EnemySlowEffect slowEffect_;
 	std::size_t nextSlowField_ = 0;
 	std::vector<TimedVisual> timedVisuals_;
 	float slowParticleTimer_ = 0.0f;

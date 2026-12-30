@@ -225,6 +225,7 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
     <ClCompile Include="application\Object\Characters\Enemy\Base\EnemyFreezingEffect.cpp" />
     <ClCompile Include="application\Inventory\Bag.cpp" />
     <ClCompile Include="application\Menu\Bag\BagMenu.cpp" />
+    <ClCompile Include="application\Object\Characters\Enemy\EnemySlowEffect.cpp" />
     <ClCompile Include="Engine\math\Easing.cpp" />
     <ClCompile Include="Engine\Editor\EditorTool\Command\EditorCommand.cpp" />
     <ClCompile Include="Engine\Audio\AudioMixer.cpp" />
@@ -387,7 +388,6 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />
-    <None Include="Resources\JSON\Player\Player.json" />
     <None Include="Resources\shader\FullScreenCopy\CopyImage.hlsli" />
     <None Include="Resources\shader\Object3d\hlsliCommon\Dissolve.hlsli" />
     <None Include="Resources\shader\Object3d\Object3d.hlsli" />
@@ -491,6 +491,7 @@ copy "$(WindowsSdkDir)\bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)\
     <ClInclude Include="application\Object\Characters\Enemy\Base\EnemyFreezingEffect.h" />
     <ClInclude Include="application\Inventory\Bag.h" />
     <ClInclude Include="application\Menu\Bag\BagMenu.h" />
+    <ClInclude Include="application\Object\Characters\Enemy\EnemySlowEffect.h" />
     <ClInclude Include="Engine\math\Easing.h" />
     <ClInclude Include="Engine\Editor\EditorTool\Command\EditorCommand.h" />
     <ClInclude Include="Engine\Audio\AudioMixer.h" />

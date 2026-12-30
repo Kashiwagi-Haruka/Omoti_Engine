@@ -720,6 +720,7 @@
     <ClCompile Include="application\Object\Characters\Enemy\StageEnemyLayout.cpp">
       <Filter>Application\Scene\CharacterScene</Filter>
     </ClCompile>
+    <ClCompile Include="application\Object\Characters\Enemy\EnemySlowEffect.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Camera\Camera.h">
@@ -1461,6 +1462,7 @@
       <Filter>Application\Scene\CharacterScene</Filter>
     </ClInclude>
     <ClInclude Include="application\Menu\MenuConfig.h" />
+    <ClInclude Include="application\Object\Characters\Enemy\EnemySlowEffect.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />
@@ -1485,7 +1487,6 @@
     <None Include="Resources\shader\Skybox\Skybox.hlsli">
       <Filter>Resources\SkyBox</Filter>
     </None>
-    <None Include="Resources\JSON\Player\Player.json" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt" />
