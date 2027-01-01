@@ -154,6 +154,14 @@ void CharacterScene::LoadStageEnemies() {
 	}
 }
 
+void CharacterScene::LoadBrainStealer(){ 
+	if (BrainStealer::LoadParameter(brainStealer_.commonParameter, brainStealer_.specific,brainStealer_.status)) {
+		brainStealer_.loaded = true;
+		brainStealer_.dirty = false;
+		brainStealer_.status = "Loaded BrainStealer parameters.";
+	}
+}
+
 void CharacterScene::DrawStageEnemyEditor() {
 #ifdef USE_IMGUI
 	if (!ImGui::Begin("Stage 1 Enemies")) {
@@ -242,6 +250,7 @@ void CharacterScene::Initialize() {
 		Load(characters_[i]);
 	}
 	LoadStageEnemies();
+	LoadBrainStealer();
 	selectedIndex_ = 0;
 	initialized_ = true;
 }
