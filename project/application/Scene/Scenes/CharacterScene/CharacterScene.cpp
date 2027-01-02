@@ -236,6 +236,210 @@ void CharacterScene::DrawStageEnemyEditor() {
 	ImGui::End();
 #endif
 }
+void CharacterScene::SaveBrainStealer() {
+	// 読み込みが完了していなければ保存しない
+	if (!brainStealer_.loaded) {
+		return;
+	}
+
+	// パラメーターの保存
+	if (BrainStealer::SaveParameter(brainStealer_.commonParameter, brainStealer_.specific, brainStealer_.status)) {
+
+		brainStealer_.dirty = false;
+		brainStealer_.status = "Saved BrainStealer parameters.";
+	}
+}
+void CharacterScene::DrawBrainStealerEditor() {
+#ifdef USE_IMGUI
+
+	if (!ImGui::Begin("BrainStealer Editor")) {
+		ImGui::End();
+		return;
+	}
+
+	// 各パラメーターの参照を取得
+	auto& data = brainStealer_;
+	auto& common = data.commonParameter;
+	auto& base = common.baseParameter;
+	auto& param = common.parameter;
+	auto& specific = data.specific;
+
+	bool changed = false;
+
+	// パラメーターの再読み込み
+	if (ImGui::Button("Reload JSON")) {
+		if (data.dirty) {
+			ImGui::OpenPopup("Discard Changes?");
+		} else {
+			LoadBrainStealer();
+		}
+	}
+
+	ImGui::SameLine();
+
+	// 読み込みが完了するまで保存ボタンを無効化
+	ImGui::BeginDisabled(!data.loaded);
+
+	if (ImGui::Button("Save JSON")) {
+		SaveBrainStealer();
+	}
+
+	ImGui::EndDisabled();
+
+	// 未保存の変更がある場合は確認画面を表示
+	if (ImGui::BeginPopupModal("Discard Changes?", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+
+		ImGui::Text("Discard unsaved changes?");
+		ImGui::Separator();
+
+		if (ImGui::Button("Reload")) {
+			LoadBrainStealer();
+			ImGui::CloseCurrentPopup();
+		}
+
+		ImGui::SameLine();
+
+		if (ImGui::Button("Cancel")) {
+			ImGui::CloseCurrentPopup();
+		}
+
+		ImGui::EndPopup();
+	}
+
+	ImGui::Separator();
+
+	if (data.loaded) {
+
+		// モデル情報の表示とスケールの編集
+		if (ImGui::CollapsingHeader("Model")) {
+
+			ImGui::Text("Model Name : %s", common.modelName.c_str());
+
+			float scale[3] = {common.scale.x, common.scale.y, common.scale.z};
+
+			if (ImGui::DragFloat3("Scale", scale, 0.01f)) {
+				common.scale.x = scale[0];
+				common.scale.y = scale[1];
+				common.scale.z = scale[2];
+
+				changed = true;
+			}
+		}
+
+		// 基礎ステータスの編集
+		if (ImGui::CollapsingHeader("Base Parameter")) {
+
+			ImGui::PushID("BaseParameter");
+
+			changed |= ImGui::DragFloat("HP", &base.HP, 1.0f);
+			changed |= ImGui::DragFloat("Attack", &base.Attack, 0.1f);
+			changed |= ImGui::DragFloat("Defence", &base.Deffence, 0.1f);
+
+			ImGui::PopID();
+		}
+
+		// 戦闘ステータスの編集
+		if (ImGui::CollapsingHeader("Parameter", ImGuiTreeNodeFlags_DefaultOpen)) {
+
+			ImGui::PushID("Parameter");
+
+			changed |= ImGui::DragInt("Level", &param.level, 1.0f);
+			changed |= ImGui::DragFloat("HP", &param.HP, 1.0f, 1.0f, 999999.0f);
+			changed |= ImGui::DragFloat("Attack", &param.Attack, 0.1f);
+			changed |= ImGui::DragFloat("Defence", &param.Deffence, 0.1f);
+			changed |= ImGui::DragFloat("Speed", &param.Speed, 0.01f);
+
+			ImGui::Separator();
+
+			changed |= ImGui::DragFloat("Critical Rate", &param.CriticalRate, 0.001f, 0.0f, 1.0f);
+			changed |= ImGui::DragFloat("Critical Damage", &param.CriticalDamage, 0.01f);
+			changed |= ImGui::DragFloat("Healing Effect", &param.HealingEffect, 0.01f);
+			changed |= ImGui::DragFloat("Attribute Affinity", &param.AttributeAffinity, 0.01f);
+
+			ImGui::PopID();
+		}
+
+		// 属性の表示名
+		static constexpr const char* attributeNames[] = {"None", "Fire", "Ice", "Wind", "Thunder", "Imaginary", "Quantum"};
+
+		// 属性数と表示名の数が一致しているか確認
+		static_assert(IM_ARRAYSIZE(attributeNames) == static_cast<std::size_t>(Attribute::MAXATTRIBUTE));
+
+		// 属性ごとの数値を編集する共通処理
+		auto editAttribute = [&](const char* label, auto& rates) {
+			if (!ImGui::CollapsingHeader(label)) {
+				return;
+			}
+
+			ImGui::PushID(label);
+
+			for (std::size_t i = 0; i < rates.size(); ++i) {
+
+				ImGui::PushID(static_cast<int>(i));
+
+				changed |= ImGui::DragFloat(attributeNames[i], &rates[i], 0.01f);
+
+				ImGui::PopID();
+			}
+
+			ImGui::PopID();
+		};
+
+		// 属性ダメージ倍率の編集
+		editAttribute("Attribute Damage Rate", param.AttributeDamageRate);
+
+		// 属性耐性倍率の編集
+		editAttribute("Attribute Resistance Rate", param.AttributeResistanceRate);
+
+		// 敵の行動パラメーターの編集
+		if (ImGui::CollapsingHeader("Behavior", ImGuiTreeNodeFlags_DefaultOpen)) {
+
+			changed |= ImGui::DragFloat("Player Chase Range", &specific.playerChaseRange, 0.1f);
+			changed |= ImGui::DragFloat("Attack Range", &specific.attackRange, 0.1f);
+			changed |= ImGui::DragFloat("Attack Cooldown", &specific.attackCooldown, 0.01f);
+		}
+
+		// 被ダメージ時のリアクションの編集
+		if (ImGui::CollapsingHeader("Damage Reaction")) {
+
+			changed |= ImGui::DragFloat("Stun Duration", &common.stunDuration, 0.01f);
+			changed |= ImGui::DragFloat("Damage Invincible Duration", &common.damageInvincibleDuration, 0.01f);
+
+			ImGui::Separator();
+
+			changed |= ImGui::DragFloat("BackStep Distance", &common.backStepDistance, 0.1f);
+			changed |= ImGui::DragFloat("BackStep Duration", &common.backStepDuration, 0.01f);
+		}
+
+		// 死亡演出の編集
+		if (ImGui::CollapsingHeader("Death")) {
+
+			changed |= ImGui::DragFloat("Death Duration", &common.deathDuration, 0.01f);
+			changed |= ImGui::DragFloat("Death Rotate Z", &common.deathRotateZ, 0.01f);
+		}
+
+		// 変更があった場合は未保存状態にする
+		if (changed) {
+			data.dirty = true;
+			data.status = "Parameters modified.";
+		}
+	}
+
+	ImGui::Separator();
+
+	// 未保存の変更がある場合は警告を表示
+	if (data.dirty) {
+		ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.0f, 1.0f), "Unsaved Changes");
+	}
+
+	// 読み込みや保存の結果を表示
+	ImGui::TextWrapped("%s", data.status.c_str());
+
+	ImGui::End();
+
+#endif
+}
+
 void CharacterScene::Initialize() {
 	// エディターの再生開始でも Initialize が呼ばれる。
 	// 同じインスタンス内の未保存データは維持する。
@@ -336,6 +540,8 @@ void CharacterScene::Save(CharacterData& data) {
 void CharacterScene::DrawEditorUI() {
 #ifdef USE_IMGUI
 	DrawStageEnemyEditor();
+	// BrainStealerのパラメーター編集
+	DrawBrainStealerEditor();
 	if (!ImGui::Begin("Character Parameters")) {
 		ImGui::End();
 		return;
